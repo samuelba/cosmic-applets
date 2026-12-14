@@ -32,6 +32,28 @@ pub const DEFAULT_SOCKET: &str = "/var/run/netbird.sock";
 /// Overrides the socket, for tests and development.
 pub const SOCKET_ENV: &str = "COSMIC_VPN_NETBIRD_SOCKET";
 
+/// The daemon's socket: [`SOCKET_ENV`], or else [`DEFAULT_SOCKET`].
+pub fn socket_path() -> PathBuf {
+    std::env::var_os(SOCKET_ENV).map_or_else(|| PathBuf::from(DEFAULT_SOCKET), PathBuf::from)
+}
+
+/// Whether NetBird is installed here: its socket or its binary is there. Unlike
+/// [`NetBird::default`], this needs no Tokio runtime.
+pub fn installed() -> bool {
+    installed_at(&socket_path())
+}
+
+fn installed_at(socket: &std::path::Path) -> bool {
+    socket.exists()
+        || [
+            "/usr/bin/netbird",
+            "/usr/local/bin/netbird",
+            "/usr/sbin/netbird",
+        ]
+        .iter()
+        .any(|path| std::path::Path::new(path).is_file())
+}
+
 #[derive(Debug, Clone)]
 pub struct NetBird {
     socket: PathBuf,
@@ -43,9 +65,7 @@ pub struct NetBird {
 
 impl Default for NetBird {
     fn default() -> Self {
-        let socket = std::env::var_os(SOCKET_ENV)
-            .map_or_else(|| PathBuf::from(DEFAULT_SOCKET), PathBuf::from);
-        Self::with_socket(socket)
+        Self::with_socket(socket_path())
     }
 }
 
@@ -345,14 +365,7 @@ impl Backend for NetBird {
     }
 
     fn installed(&self) -> bool {
-        self.socket.exists()
-            || [
-                "/usr/bin/netbird",
-                "/usr/local/bin/netbird",
-                "/usr/sbin/netbird",
-            ]
-            .iter()
-            .any(|path| std::path::Path::new(path).is_file())
+        installed_at(&self.socket)
     }
 
     async fn status(&self) -> Result<Status, Error> {

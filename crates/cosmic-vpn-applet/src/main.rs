@@ -1,6 +1,10 @@
 //! A COSMIC panel applet for Tailscale and NetBird.
 
 mod app;
+mod backends;
+mod config;
+mod icons;
+mod view;
 
 fn main() -> cosmic::iced::Result {
     tracing_subscriber::fmt()
