@@ -43,7 +43,9 @@ pub enum Connection {
     Connecting,
     Connected,
     /// The daemon needs the user to sign in. `url`, when known, is where.
-    NeedsLogin { url: Option<String> },
+    NeedsLogin {
+        url: Option<String>,
+    },
     /// Signed in, but an admin has to approve this device first.
     NeedsApproval,
 }
@@ -234,7 +236,10 @@ pub enum Command {
     Login,
     /// `None` stops using an exit node.
     SetExitNode(Option<String>),
-    SetNetwork { id: String, selected: bool },
+    SetNetwork {
+        id: String,
+        selected: bool,
+    },
     SwitchProfile(String),
     SetToggle(ToggleKey, bool),
 }
@@ -325,7 +330,10 @@ mod tests {
         assert_eq!(status.online_peers(), 1);
         assert_eq!(status.toggle(ToggleKey::Ssh), Some(true));
         assert_eq!(status.toggle(ToggleKey::AcceptDns), None);
-        assert_eq!(status.selected_exit_node().map(|n| n.id.as_str()), Some("2"));
+        assert_eq!(
+            status.selected_exit_node().map(|n| n.id.as_str()),
+            Some("2")
+        );
     }
 
     #[test]

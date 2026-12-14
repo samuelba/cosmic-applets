@@ -1,9 +1,9 @@
+use cosmic::Element;
 use cosmic::app::{Core, Task};
-use cosmic::iced::window::Id;
 use cosmic::iced::Rectangle;
+use cosmic::iced::window::Id;
 use cosmic::surface::action::{app_popup, destroy_popup};
 use cosmic::widget;
-use cosmic::Element;
 
 pub const APP_ID: &str = "dev.samuelba.CosmicVpnApplet";
 
@@ -86,7 +86,10 @@ impl cosmic::Application for App {
                     })),
                 ))
             });
-        self.core.applet.applet_tooltip(button, "VPN", self.popup.is_some(), Message::Surface, None).into()
+        self.core
+            .applet
+            .applet_tooltip(button, "VPN", self.popup.is_some(), Message::Surface, None)
+            .into()
     }
 
     fn view_window(&self, _id: Id) -> Element<'_, Message> {

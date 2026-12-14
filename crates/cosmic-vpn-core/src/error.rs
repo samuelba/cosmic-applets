@@ -52,7 +52,10 @@ mod tests {
 
     #[test]
     fn errors_show_their_message() {
-        assert_eq!(Error::NotRunning("no daemon".into()).to_string(), "no daemon");
+        assert_eq!(
+            Error::NotRunning("no daemon".into()).to_string(),
+            "no daemon"
+        );
         assert_eq!(
             Error::Protocol("bad json".into()).to_string(),
             "unexpected answer from the daemon: bad json"
