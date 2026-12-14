@@ -1,1 +1,16 @@
 # Changelog
+
+## 0.1.0 (2026-12-14)
+
+
+### Features
+
+* **applet:** print the version with --version (@samuelba) ([af0749d](https://github.com/samuelba/cosmic-vpn-applet/commit/af0749d81abe0bc75fd095ffe3c4d556182c3ec2))
+* **applet:** show Tailscale and NetBird in one panel applet (@samuelba) ([4fd9b12](https://github.com/samuelba/cosmic-vpn-applet/commit/4fd9b122ab9691778c35991fb710ee54793bfb44))
+* **core:** add the VPN model and backend trait (@samuelba) ([ed9c49c](https://github.com/samuelba/cosmic-vpn-applet/commit/ed9c49cfb6083e247c9dea3d6a0ae985946bb66a))
+* install with a script, or as a deb or rpm that keeps itself updated (@samuelba) ([da8f9ad](https://github.com/samuelba/cosmic-vpn-applet/commit/da8f9adec3a94d150aaf4d96a3191b30a549b7b7))
+* **netbird:** talk to the NetBird daemon over gRPC (@samuelba) ([e0da17a](https://github.com/samuelba/cosmic-vpn-applet/commit/e0da17a413da398db81397a97b79ea77382899f2))
+* **tailscale:** talk to tailscaled over the LocalAPI, with Taildrop (@samuelba) ([ab0afae](https://github.com/samuelba/cosmic-vpn-applet/commit/ab0afae15fd0322de0a22b585163918e6a11a159))
+* **update:** check for releases and update script installs (@samuelba) ([6ef67bc](https://github.com/samuelba/cosmic-vpn-applet/commit/6ef67bcc264dcd9d8b1f1083384a2f7b76f6cdc4))
+
+## Changelog
