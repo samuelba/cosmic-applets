@@ -1,0 +1,67 @@
+[graph]
+targets = [
+    { triple = "x86_64-unknown-linux-gnu" },
+    { triple = "aarch64-unknown-linux-gnu" },
+]
+
+[advisories]
+version = 2
+yanked = "deny"
+ignore = []
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "ISC",
+    "MPL-2.0",
+    "OFL-1.1",
+    "Unicode-3.0",
+    "Zlib",
+    "CC0-1.0",
+]
+exceptions = [
+    # Mozilla's CA bundle, used by ureq and rustls for the update check.
+    { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
+    # libcosmic's applet support reads the panel's and the settings daemon's configuration with
+    # these GPL-3.0 crates, as every COSMIC applet does. The built applet is therefore a GPL-3.0
+    # work; the packages say so. They have no license field: the text is in their LICENSE files,
+    # which say nothing about later versions.
+    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "cosmic-panel-config" },
+    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "xdg-shell-wrapper-config" },
+    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "cosmic-settings-config" },
+    # Public domain, through libcosmic.
+    { allow = ["Unlicense"], crate = "apply" },
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+# libcosmic is not on crates.io, and neither are the forks it builds on.
+allow-git = [
+    "https://github.com/iced-rs/cryoglyph.git",
+    "https://github.com/jackpot51/rust-atomicwrites",
+    "https://github.com/pop-os/cosmic-panel",
+    "https://github.com/pop-os/cosmic-protocols",
+    "https://github.com/pop-os/cosmic-settings-daemon",
+    "https://github.com/pop-os/dbus-settings-bindings",
+    "https://github.com/pop-os/freedesktop-icons",
+    "https://github.com/pop-os/libcosmic",
+    "https://github.com/pop-os/libcosmic.git",
+    "https://github.com/pop-os/smithay-clipboard",
+    "https://github.com/pop-os/softbuffer",
+    "https://github.com/pop-os/window_clipboard.git",
+    "https://github.com/pop-os/winit.git",
+    "https://github.com/wash2/accesskit",
+]
