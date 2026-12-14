@@ -6,7 +6,7 @@ members = ["crates/*"]
 version = "0.0.0"
 edition = "2024"
 rust-version = "1.90"
-license = "MIT"
+license = "GPL-3.0-only"
 repository = "https://github.com/samuelba/cosmic-vpn-applet"
 authors = ["Samuel Bachmann <samuel.bachmann@gmail.com>"]
 

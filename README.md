@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://github.com/samuelba/cosmic-vpn-applet/actions/workflows/ci.yml"><img src="https://github.com/samuelba/cosmic-vpn-applet/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/samuelba/cosmic-vpn-applet/releases/latest"><img src="https://img.shields.io/github/v/release/samuelba/cosmic-vpn-applet" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/samuelba/cosmic-vpn-applet" alt="License"></a>
 </p>
 
 A panel applet for the [COSMIC](https://system76.com/cosmic) desktop that puts
@@ -124,8 +125,6 @@ for the Tailscale on this machine.
 
 ## License
 
-The applet's code is MIT, see [LICENSE](LICENSE). The built applet includes libcosmic (MPL-2.0)
-and, through libcosmic's applet support, crates from cosmic-panel and cosmic-settings-daemon that
-are GPL-3.0, so the released binaries and packages are distributed under the GPL-3.0.
+GPL-3.0-only, see [LICENSE](LICENSE), like COSMIC's own applets. libcosmic is MPL-2.0.
 `crates/cosmic-vpn-netbird/proto/daemon.proto` is from [NetBird](https://github.com/netbirdio/netbird)
 (BSD-3-Clause).

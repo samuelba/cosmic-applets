@@ -14,6 +14,11 @@ version = 2
 confidence-threshold = 0.9
 allow = [
     "MIT",
+    # The applet's own license, and that of the COSMIC crates libcosmic's applet support reads
+    # the panel's and the settings daemon's configuration with. They have no license field: the
+    # text is in their LICENSE files, which say nothing about later versions.
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
     "Apache-2.0",
     "Apache-2.0 WITH LLVM-exception",
     "BSD-2-Clause",
@@ -29,13 +34,6 @@ allow = [
 exceptions = [
     # Mozilla's CA bundle, used by ureq and rustls for the update check.
     { allow = ["CDLA-Permissive-2.0"], crate = "webpki-roots" },
-    # libcosmic's applet support reads the panel's and the settings daemon's configuration with
-    # these GPL-3.0 crates, as every COSMIC applet does. The built applet is therefore a GPL-3.0
-    # work; the packages say so. They have no license field: the text is in their LICENSE files,
-    # which say nothing about later versions.
-    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "cosmic-panel-config" },
-    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "xdg-shell-wrapper-config" },
-    { allow = ["GPL-3.0-only", "GPL-3.0-or-later"], crate = "cosmic-settings-config" },
     # Public domain, through libcosmic.
     { allow = ["Unlicense"], crate = "apply" },
 ]
