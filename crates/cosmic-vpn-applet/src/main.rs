@@ -7,6 +7,11 @@ mod icons;
 mod view;
 
 fn main() -> cosmic::iced::Result {
+    // The installer reads the version this way, without starting the applet.
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("cosmic-vpn-applet {}", cosmic_vpn_update::CURRENT_VERSION);
+        return Ok(());
+    }
     tracing_subscriber::fmt()
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_default_env()
