@@ -10,7 +10,7 @@ use crate::UpdateError;
 
 /// The release key's public half: the second line of packaging/minisign.pub. CI checks that the
 /// two match. Empty until the key exists; then nothing is installed, as nothing can be checked.
-const RELEASE_KEY: &str = "";
+const RELEASE_KEY: &str = "RWS9nPJ9+Jg6gMqSWh7mTdfAZsTHB9I8KbsDYAlCgfacQXjXFxM5iBwz";
 
 /// The checksums of one release, after their signature was checked. The signature's trusted
 /// comment names the version, so an older release's signed checksums cannot stand in for a
