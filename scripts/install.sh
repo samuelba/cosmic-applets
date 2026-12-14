@@ -23,7 +23,7 @@ repo="https://github.com/samuelba/cosmic-vpn-applet"
 app_id="dev.samuelba.CosmicVpnApplet"
 # The release key's public half, the same as packaging/minisign.pub and RELEASE_KEY in
 # crates/cosmic-vpn-update/src/verify.rs. Empty until the first signed release.
-public_key=""
+public_key="RWS9nPJ9+Jg6gMqSWh7mTdfAZsTHB9I8KbsDYAlCgfacQXjXFxM5iBwz"
 bin_dir="${XDG_BIN_HOME:-$HOME/.local/bin}"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
 config_dir="${XDG_CONFIG_HOME:-$HOME/.config}/cosmic/$app_id"
