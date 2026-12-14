@@ -37,6 +37,8 @@ must_use_candidate = "allow"
 similar_names = "allow"
 missing_errors_doc = "allow"
 missing_panics_doc = "allow"
+assert_is_empty = "allow"
+manual_assert_eq = "allow"
 
 [profile.release]
 lto = "thin"
