@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>COSMIC VPN applet packages</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fafafa;
+        --fg: #1d1d1f;
+        --muted: #5f6368;
+        --code: #ececec;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16171a;
+          --fg: #e6e6e6;
+          --muted: #9aa0a6;
+          --code: #24262b;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          16px/1.55 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 46rem;
+        margin: 0 auto;
+        padding: 2.5rem 1rem 4rem;
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 0.25rem;
+      }
+      h2 {
+        font-size: 1.15rem;
+        margin: 2rem 0 0.5rem;
+      }
+      p {
+        margin: 0.5rem 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      pre {
+        background: var(--code);
+        padding: 0.8rem 1rem;
+        border-radius: 6px;
+        overflow-x: auto;
+        font-size: 0.85rem;
+      }
+      a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>COSMIC VPN applet packages</h1>
+      <p class="muted">
+        The apt and dnf repositories of the
+        <a href="https://samuelba.dev/cosmic-vpn-applet">COSMIC VPN applet</a>, a panel applet for
+        Tailscale and NetBird.
+      </p>
+
+      <p>
+        Installing a <code>.deb</code> or <code>.rpm</code> from the
+        <a href="https://github.com/samuelba/cosmic-vpn-applet/releases/latest">latest release</a> adds the
+        repository for you, and your package manager keeps the applet up to date from then on. To add it
+        without downloading a package first:
+      </p>
+
+      <h2>Ubuntu 24.04+, Pop!_OS 24.04, Debian 13</h2>
+      <pre>
+sudo install -d -m 0755 /etc/apt/keyrings
+sudo curl -fsSLo /etc/apt/keyrings/cosmic-vpn-applet.asc https://samuelba.github.io/cosmic-vpn-applet/cosmic-vpn-applet.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-vpn-applet.sources https://samuelba.github.io/cosmic-vpn-applet/deb/cosmic-vpn-applet.sources
+sudo apt update &amp;&amp; sudo apt install cosmic-vpn-applet</pre>
+
+      <h2>Fedora</h2>
+      <pre>
+sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-vpn-applet https://samuelba.github.io/cosmic-vpn-applet/cosmic-vpn-applet.asc
+sudo curl -fsSLo /etc/yum.repos.d/cosmic-vpn-applet.repo https://samuelba.github.io/cosmic-vpn-applet/rpm/cosmic-vpn-applet.repo
+sudo dnf install cosmic-vpn-applet</pre>
+
+      <p class="muted">
+        The metadata is signed with the key in <a href="cosmic-vpn-applet.asc">cosmic-vpn-applet.asc</a>; the packages are
+        downloaded from the GitHub releases. To stop updates from here, set
+        <code>Enabled: no</code> in <code>/etc/apt/sources.list.d/cosmic-vpn-applet.sources</code> or
+        <code>enabled=0</code> in <code>/etc/yum.repos.d/cosmic-vpn-applet.repo</code>.
+      </p>
+    </main>
+  </body>
+</html>

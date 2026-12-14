@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=VPN
+GenericName=VPN Applet
+Comment=Connect Tailscale and NetBird from the panel
+Exec=cosmic-vpn-applet
+Icon=dev.samuelba.CosmicVpnApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;VPN;Tailscale;NetBird;WireGuard;Taildrop;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto

@@ -27,3 +27,46 @@ tracing-subscriber.workspace = true
 
 [lints]
 workspace = true
+
+[package.metadata.deb]
+name = "cosmic-vpn-applet"
+maintainer = "Samuel Bachmann <samuel.bachmann@gmail.com>"
+copyright = "2026, Samuel Bachmann"
+license-file = ["../../LICENSE", "0"]
+extended-description = """\
+A panel applet for the COSMIC desktop that shows Tailscale and NetBird side by side: connect, \
+pick an exit node, see your devices and copy their addresses, switch accounts and profiles, and \
+send files with Taildrop. It talks to the VPN daemons that are already installed."""
+section = "net"
+priority = "optional"
+# No revision, so the file is cosmic-vpn-applet_<version>_<arch>.deb, as the repository expects.
+revision = ""
+depends = "$auto"
+assets = [
+    ["target/release/cosmic-vpn-applet", "usr/bin/", "755"],
+    ["../../packaging/dev.samuelba.CosmicVpnApplet.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/dev.samuelba.CosmicVpnApplet.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicVpnApplet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicVpnApplet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+    ["../../README.md", "usr/share/doc/cosmic-vpn-applet/", "644"],
+    # The apt repository, so the package updates itself. Under /etc they are conffiles: an
+    # upgrade keeps the user's changes, and a purge removes them.
+    ["../../packaging/repo/cosmic-vpn-applet.sources", "etc/apt/sources.list.d/", "644"],
+    ["../../packaging/repo/cosmic-vpn-applet.asc", "etc/apt/keyrings/", "644"],
+]
+
+[package.metadata.generate-rpm]
+# The applet's own code is MIT; libcosmic is MPL-2.0, and its applet support links GPL-3.0 crates
+# from cosmic-panel and cosmic-settings-daemon, which makes the binary a GPL-3.0 work.
+license = "MIT AND MPL-2.0 AND GPL-3.0-only"
+assets = [
+    { source = "target/release/cosmic-vpn-applet", dest = "/usr/bin/cosmic-vpn-applet", mode = "755" },
+    { source = "../../packaging/dev.samuelba.CosmicVpnApplet.desktop", dest = "/usr/share/applications/dev.samuelba.CosmicVpnApplet.desktop", mode = "644" },
+    { source = "../../packaging/dev.samuelba.CosmicVpnApplet.metainfo.xml", dest = "/usr/share/metainfo/dev.samuelba.CosmicVpnApplet.metainfo.xml", mode = "644" },
+    { source = "../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicVpnApplet.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.samuelba.CosmicVpnApplet.svg", mode = "644" },
+    { source = "../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicVpnApplet-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.samuelba.CosmicVpnApplet-symbolic.svg", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/cosmic-vpn-applet/README.md", mode = "644", doc = true },
+    # The dnf repository, so the package updates itself. An upgrade keeps the user's changes.
+    { source = "../../packaging/repo/cosmic-vpn-applet.repo", dest = "/etc/yum.repos.d/cosmic-vpn-applet.repo", mode = "644", config = "noreplace" },
+    { source = "../../packaging/repo/cosmic-vpn-applet.asc", dest = "/etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-vpn-applet", mode = "644", config = "noreplace" },
+]
