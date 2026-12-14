@@ -3,7 +3,7 @@
   <id>dev.samuelba.CosmicVpnApplet</id>
   <extends>com.system76.CosmicPanel</extends>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>MIT</project_license>
+  <project_license>GPL-3.0-only</project_license>
   <name>VPN Applet</name>
   <summary>Connect Tailscale and NetBird from the COSMIC panel</summary>
   <description>

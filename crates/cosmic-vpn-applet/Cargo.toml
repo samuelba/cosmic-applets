@@ -56,9 +56,7 @@ assets = [
 ]
 
 [package.metadata.generate-rpm]
-# The applet's own code is MIT; libcosmic is MPL-2.0, and its applet support links GPL-3.0 crates
-# from cosmic-panel and cosmic-settings-daemon, which makes the binary a GPL-3.0 work.
-license = "MIT AND MPL-2.0 AND GPL-3.0-only"
+license = "GPL-3.0-only"
 assets = [
     { source = "target/release/cosmic-vpn-applet", dest = "/usr/bin/cosmic-vpn-applet", mode = "755" },
     { source = "../../packaging/dev.samuelba.CosmicVpnApplet.desktop", dest = "/usr/share/applications/dev.samuelba.CosmicVpnApplet.desktop", mode = "644" },
