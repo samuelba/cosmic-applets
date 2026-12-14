@@ -34,6 +34,16 @@ const WATCH_MASK: u32 = 2 | 16;
 const LOGIN_WAIT: Duration = Duration::from_secs(30);
 const LOGIN_POLL: Duration = Duration::from_millis(500);
 
+/// tailscaled's socket: [`SOCKET_ENV`], or else [`DEFAULT_SOCKET`].
+pub fn socket_path() -> PathBuf {
+    std::env::var_os(SOCKET_ENV).map_or_else(|| PathBuf::from(DEFAULT_SOCKET), PathBuf::from)
+}
+
+/// Whether Tailscale is installed here: its socket or its binary is there.
+pub fn installed() -> bool {
+    socket_path().exists() || client::find_program("tailscale").is_some()
+}
+
 #[derive(Debug, Clone)]
 pub struct Tailscale {
     client: Client,
@@ -42,9 +52,7 @@ pub struct Tailscale {
 
 impl Default for Tailscale {
     fn default() -> Self {
-        let socket = std::env::var_os(SOCKET_ENV)
-            .map_or_else(|| PathBuf::from(DEFAULT_SOCKET), PathBuf::from);
-        Self::with_socket(socket)
+        Self::with_socket(socket_path())
     }
 }
 
