@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.1.0...cosmic-vpn-applet-v0.2.0) (2026-12-15)
+
+
+### Bug Fixes
+
+* brace the tag prefix in the installers (@samuelba) ([7b39f04](https://github.com/samuelba/cosmic-applets/commit/7b39f04c2df48dff99578bd5d2277389c3e841a6))
+* **update:** look for the applet's own releases, tagged cosmic-vpn-applet-v&lt;version&gt; (@samuelba) ([73ecdde](https://github.com/samuelba/cosmic-applets/commit/73ecdde13fc9e8fa9764ef53e48a29267cb2f99b))
+
 ## 0.1.0 (2026-12-14)
 
 
