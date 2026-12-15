@@ -10,6 +10,7 @@
 use std::fmt;
 
 use super::clouds::{Layer, looks};
+use super::meteor::meteor;
 use super::pixels::Pixels;
 use super::sky::{self, Star};
 use super::spec::Spec;
@@ -17,6 +18,8 @@ use super::weather::{self, Fall};
 
 /// How round the sky's corners are.
 const CORNER: f32 = 12.0;
+/// The fewest stars a night shows shooting stars with.
+const SHOOTING_STARS: usize = 40;
 
 /// A sky that is painted once and then only moved: its frames differ in nothing but the time.
 #[derive(Clone, PartialEq)]
@@ -110,11 +113,19 @@ impl Scene {
         self.sky.height as u32
     }
 
+    /// Whether shooting stars can be seen: on a night clear enough for many stars.
+    fn shooting(&self) -> bool {
+        self.stars.len() >= SHOOTING_STARS
+    }
+
     /// The sky `time` seconds into its movement, as RGBA pixels.
     pub fn frame(&self, time: f32) -> Vec<u8> {
         let mut pixels = self.sky.clone();
         for star in &self.stars {
             star.draw(&mut pixels, self.size, self.scale, time);
+        }
+        if let Some(meteor) = meteor(self.spec.seed, self.size, time).filter(|_| self.shooting()) {
+            meteor.draw(&mut pixels, self.scale);
         }
         for layer in &self.layers {
             layer.draw(&mut pixels, time);

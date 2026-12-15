@@ -4,6 +4,7 @@
 //! time, so the same moment always looks the same.
 
 mod clouds;
+mod meteor;
 mod noise;
 mod pixels;
 mod render;
@@ -11,6 +12,7 @@ mod sky;
 mod spec;
 mod weather;
 
+pub use meteor::meteor;
 pub use render::Scene;
 pub use spec::{Spec, moon_phase, sun_height};
 pub use weather::flash;

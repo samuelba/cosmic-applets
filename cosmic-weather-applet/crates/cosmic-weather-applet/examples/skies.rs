@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::time::Instant;
 
-use cosmic_weather_applet::scene::{Scene, Spec, flash};
+use cosmic_weather_applet::scene::{Scene, Spec, flash, meteor};
 use cosmic_weather_core::Condition;
 
 const SIZE: (f32, f32) = (424.0, 140.0);
@@ -38,6 +38,14 @@ fn save(path: &Path, scene: &Scene, time: f32) -> std::io::Result<()> {
     writer.write_image_data(&scene.frame(time))?;
     writer.finish()?;
     Ok(())
+}
+
+/// A moment at which a shooting star is at its brightest.
+fn shooting(seed: u32) -> f32 {
+    (0..30_000u16)
+        .map(|step| f32::from(step) * 0.01)
+        .find(|time| meteor(seed, SIZE, *time).is_some_and(|meteor| meteor.brightness > 0.95))
+        .unwrap_or(0.0)
 }
 
 /// A moment at which a flash is at its brightest.
@@ -75,6 +83,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 &scene,
                 6.5,
             )?;
+            if condition == Condition::Clear && name == "night" {
+                save(
+                    &folder.join(format!("{condition:?}-{name}-meteor.png")),
+                    &scene,
+                    shooting(SEED),
+                )?;
+            }
             if condition.thunder() {
                 let time = bright(SEED);
                 save(

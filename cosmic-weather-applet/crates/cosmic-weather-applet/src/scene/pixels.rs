@@ -135,6 +135,31 @@ impl Pixels {
         color: [u8; 3],
         alpha: f32,
     ) {
+        self.line((from, to), (width, glow), color, |_| alpha);
+    }
+
+    /// A line like [`Pixels::stroke`] that fades out towards `from`: the tail of something
+    /// that moves towards `to`.
+    pub fn trail(
+        &mut self,
+        from: Point,
+        to: Point,
+        width: f32,
+        glow: f32,
+        color: [u8; 3],
+        alpha: f32,
+    ) {
+        self.line((from, to), (width, glow), color, |part| alpha * part * part);
+    }
+
+    /// A line whose strength at each point depends on how far along from its start it is.
+    fn line(
+        &mut self,
+        (from, to): (Point, Point),
+        (width, glow): (f32, f32),
+        color: [u8; 3],
+        strength: impl Fn(f32) -> f32,
+    ) {
         let reach = width / 2.0 + glow;
         let left = (from.0.min(to.0) - reach).floor() as i32;
         let right = (from.0.max(to.0) + reach).ceil() as i32;
@@ -151,7 +176,7 @@ impl Pixels {
                 let halo = 0.3 * (1.0 - (distance / reach).min(1.0)).powi(2);
                 let cover = core.max(halo);
                 if cover > 0.0 {
-                    self.blend(x, y, color, alpha * cover);
+                    self.blend(x, y, color, strength(part) * cover);
                 }
             }
         }

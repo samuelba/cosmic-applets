@@ -162,7 +162,10 @@ pub fn stars(spec: &Spec) -> Vec<Star> {
 
 impl Star {
     pub fn draw(&self, pixels: &mut Pixels, size: (f32, f32), scale: f32, time: f32) {
-        let twinkle = 0.72 + 0.28 * (time * self.rate + self.start).sin();
+        let depth = lerp(0.22, 0.5, self.y);
+        let wave = 0.6 * (time * self.rate + self.start).sin()
+            + 0.4 * (time * self.rate * 2.7 + self.start * 1.9).sin();
+        let twinkle = 1.0 - depth * (0.5 + 0.5 * wave);
         let centre = (self.x * size.0 * scale, self.y * size.1 * scale);
         pixels.dot(
             centre,
