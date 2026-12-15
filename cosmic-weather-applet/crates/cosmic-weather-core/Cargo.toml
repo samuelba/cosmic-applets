@@ -1,0 +1,22 @@
+[package]
+name = "cosmic-weather-core"
+description = "The forecast the weather applet shows, its units, and what its providers have in common"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+jiff.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+ureq = { workspace = true, features = ["gzip"] }
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
