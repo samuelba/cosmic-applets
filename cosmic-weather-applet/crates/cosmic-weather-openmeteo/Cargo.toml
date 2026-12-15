@@ -1,0 +1,18 @@
+[package]
+name = "cosmic-weather-openmeteo"
+description = "Open-Meteo's forecasts and place search for the weather applet"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-weather-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
