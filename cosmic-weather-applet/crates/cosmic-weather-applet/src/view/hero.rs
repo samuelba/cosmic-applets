@@ -74,28 +74,104 @@ fn over_sky<'a>(alpha: f32, write: impl Fn(cosmic::theme::Text) -> El<'a>) -> El
     .into()
 }
 
-/// The place's name, and the way to the next place when there are several.
-fn hero_title<'a>(model: &'a Model, location: &'a Location) -> El<'a> {
-    let mut title: Vec<El<'a>> = vec![column(vec![
-        over_sky(1.0, |class| {
-            text::title4(location.name.clone()).class(class).into()
-        }),
-        over_sky(0.85, |class| {
-            text::caption(location.whereabouts()).class(class).into()
-        }),
-    ])];
-    if model.config.locations.len() > 1 {
-        title.push(space::horizontal().width(4).into());
-        for (name, forward) in [("go-previous-symbolic", false), ("go-next-symbolic", true)] {
-            title.push(
-                widget::button::icon(icon::from_name(name))
-                    .extra_small()
-                    .on_press(Message::NextLocation(forward))
-                    .into(),
-            );
-        }
+/// The most places the switcher shows a dot for; more show as a count.
+const MOST_DOTS: usize = 5;
+
+/// A button over the sky: white, with a light disc under it while the pointer is on it.
+fn sky_button<'a>(content: impl Into<El<'a>>, message: Message, padding: u16) -> El<'a> {
+    let look = |lit: f32| widget::button::Style {
+        background: Some(Background::Color(palette::alpha(Color::WHITE, lit))),
+        border_radius: 12.0.into(),
+        icon_color: Some(Color::WHITE),
+        text_color: Some(Color::WHITE),
+        ..widget::button::Style::new()
+    };
+    widget::button::custom(content)
+        .padding(padding)
+        .class(cosmic::theme::Button::Custom {
+            active: Box::new(move |_, _| look(0.0)),
+            disabled: Box::new(move |_| look(0.0)),
+            hovered: Box::new(move |_, _| look(0.2)),
+            pressed: Box::new(move |_, _| look(0.32)),
+        })
+        .on_press(message)
+        .into()
+}
+
+fn dot<'a>(shown: bool) -> El<'a> {
+    let size = if shown { 7.0 } else { 6.0 };
+    widget::container(space::horizontal().width(0))
+        .width(Length::Fixed(size))
+        .height(Length::Fixed(size))
+        .style(move |_| widget::container::Style {
+            background: Some(Background::Color(palette::alpha(
+                Color::WHITE,
+                if shown { 0.95 } else { 0.45 },
+            ))),
+            border: Border {
+                radius: (size / 2.0).into(),
+                ..Border::default()
+            },
+            ..widget::container::Style::default()
+        })
+        .into()
+}
+
+/// The way between the saved places: arrows to either side, and where among them this one is.
+fn switcher<'a>(model: &'a Model, location: &Location) -> Option<El<'a>> {
+    let saved = &model.config.locations;
+    if saved.len() < 2 {
+        return None;
     }
-    row(title).spacing(2).into()
+    let shown = location.id();
+    let place = saved.iter().position(|saved| saved.id() == shown);
+    let arrow = |name: &'static str, forward: bool| {
+        sky_button(
+            icon::from_name(name).size(16).icon(),
+            Message::NextLocation(forward),
+            4,
+        )
+    };
+    let mut parts: Vec<El<'a>> = vec![arrow("go-previous-symbolic", false)];
+    if saved.len() <= MOST_DOTS {
+        parts.extend(
+            (0..saved.len())
+                .map(|index| sky_button(dot(place == Some(index)), Message::SetActive(index), 3)),
+        );
+    } else {
+        let count = format!("{} / {}", place.map_or(0, |index| index + 1), saved.len());
+        parts.push(text::caption(count).class(white(0.95)).into());
+    }
+    parts.push(arrow("go-next-symbolic", true));
+    let pill = widget::container(row(parts).spacing(0))
+        .padding([1, 2])
+        .style(|_| widget::container::Style {
+            background: Some(Background::Color(palette::alpha(SCRIM, 0.38))),
+            border: Border {
+                radius: 14.0.into(),
+                ..Border::default()
+            },
+            ..widget::container::Style::default()
+        });
+    Some(pill.into())
+}
+
+/// The place's name, and the way to the other places when there are several.
+fn hero_title<'a>(model: &'a Model, location: &'a Location) -> El<'a> {
+    let mut title: Vec<El<'a>> = vec![
+        widget::Column::with_children(vec![
+            over_sky(1.0, |class| {
+                text::title4(location.name.clone()).class(class).into()
+            }),
+            over_sky(0.85, |class| {
+                text::caption(location.whereabouts()).class(class).into()
+            }),
+        ])
+        .width(Length::Fill)
+        .into(),
+    ];
+    title.extend(switcher(model, location));
+    row(title).align_y(cosmic::iced::Alignment::Start).into()
 }
 
 /// The temperature in large figures, with the weather in words beside it.
