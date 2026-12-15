@@ -460,11 +460,22 @@ mod tests {
 
     /// The repository files the applets' packages install: their names and their `enabled` keys
     /// are what the updater reads.
-    const PACKAGED: [(&str, &str, &str); 1] = [(
-        "cosmic-vpn-applet",
-        include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.sources"),
-        include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.repo"),
-    )];
+    const PACKAGED: [(&str, &str, &str); 2] = [
+        (
+            "cosmic-vpn-applet",
+            include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.sources"),
+            include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.repo"),
+        ),
+        (
+            "cosmic-weather-applet",
+            include_str!(
+                "../../../../cosmic-weather-applet/packaging/repo/cosmic-weather-applet.sources"
+            ),
+            include_str!(
+                "../../../../cosmic-weather-applet/packaging/repo/cosmic-weather-applet.repo"
+            ),
+        ),
+    ];
 
     fn files<'a>(files: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
         |path| {

@@ -32,3 +32,45 @@ tempfile.workspace = true
 
 [lints]
 workspace = true
+
+[package.metadata.deb]
+name = "cosmic-weather-applet"
+maintainer = "Samuel Bachmann <samuel.bachmann@gmail.com>"
+copyright = "2026, Samuel Bachmann"
+license-file = ["../../../LICENSE", "0"]
+extended-description = """\
+A panel applet for the COSMIC desktop that shows the weather and its forecast: MeteoSwiss's \
+local forecast for places in Switzerland and Open-Meteo's for the rest of the world. The panel \
+shows the temperature, the chance of rain, the wind or the next sunrise; the popup has the hours \
+and the days ahead under a sky that moves."""
+section = "utils"
+priority = "optional"
+# No revision, so the file is cosmic-weather-applet_<version>_<arch>.deb, as the repository expects.
+revision = ""
+depends = "$auto"
+assets = [
+    ["target/release/cosmic-weather-applet", "usr/bin/", "755"],
+    ["../../packaging/dev.samuelba.CosmicWeatherApplet.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/dev.samuelba.CosmicWeatherApplet.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicWeatherApplet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicWeatherApplet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+    ["../../README.md", "usr/share/doc/cosmic-weather-applet/", "644"],
+    # The apt repository, so the package updates itself. Under /etc they are conffiles: an
+    # upgrade keeps the user's changes, and a purge removes them.
+    ["../../packaging/repo/cosmic-weather-applet.sources", "etc/apt/sources.list.d/", "644"],
+    ["../../packaging/repo/cosmic-weather-applet.asc", "etc/apt/keyrings/", "644"],
+]
+
+[package.metadata.generate-rpm]
+license = "GPL-3.0-only"
+assets = [
+    { source = "target/release/cosmic-weather-applet", dest = "/usr/bin/cosmic-weather-applet", mode = "755" },
+    { source = "../../packaging/dev.samuelba.CosmicWeatherApplet.desktop", dest = "/usr/share/applications/dev.samuelba.CosmicWeatherApplet.desktop", mode = "644" },
+    { source = "../../packaging/dev.samuelba.CosmicWeatherApplet.metainfo.xml", dest = "/usr/share/metainfo/dev.samuelba.CosmicWeatherApplet.metainfo.xml", mode = "644" },
+    { source = "../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicWeatherApplet.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.samuelba.CosmicWeatherApplet.svg", mode = "644" },
+    { source = "../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicWeatherApplet-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.samuelba.CosmicWeatherApplet-symbolic.svg", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/cosmic-weather-applet/README.md", mode = "644", doc = true },
+    # The dnf repository, so the package updates itself. An upgrade keeps the user's changes.
+    { source = "../../packaging/repo/cosmic-weather-applet.repo", dest = "/etc/yum.repos.d/cosmic-weather-applet.repo", mode = "644", config = "noreplace" },
+    { source = "../../packaging/repo/cosmic-weather-applet.asc", dest = "/etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-weather-applet", mode = "644", config = "noreplace" },
+]

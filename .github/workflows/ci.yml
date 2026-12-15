@@ -61,7 +61,8 @@ jobs:
       - run: >-
           cargo llvm-cov nextest --locked --fail-under-lines 80
           --package cosmic-vpn-core --package cosmic-vpn-tailscale --package cosmic-vpn-netbird
-          --package cosmic-applet-update
+          --package cosmic-weather-core --package cosmic-weather-meteoswiss
+          --package cosmic-weather-openmeteo --package cosmic-applet-update
 
   deny:
     runs-on: ubuntu-latest

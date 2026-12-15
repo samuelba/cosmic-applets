@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Weather
+GenericName=Weather Applet
+Comment=The weather and its forecast in the panel
+Exec=cosmic-weather-applet
+Icon=dev.samuelba.CosmicWeatherApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Weather;Forecast;Temperature;Rain;MeteoSwiss;Open-Meteo;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto

@@ -24,6 +24,23 @@
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-netbird')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-tailscale')].version" }
       ]
+    },
+    "cosmic-weather-applet": {
+      "release-type": "simple",
+      "component": "cosmic-weather-applet",
+      "package-name": "cosmic-weather-applet",
+      "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
+      "extra-files": [
+        { "type": "toml", "path": "crates/cosmic-weather-applet/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-weather-core/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-weather-meteoswiss/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-weather-openmeteo/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-applet')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-core')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-meteoswiss')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-openmeteo')].version" }
+      ]
     }
   }
 }
