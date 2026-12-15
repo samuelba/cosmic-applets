@@ -9,6 +9,7 @@ folder and is released, packaged and updated on its own.
 | Applet | What it does | Install |
 |---|---|---|
 | [COSMIC VPN applet](cosmic-vpn-applet) | Tailscale and NetBird side by side: connect, pick an exit node, find a device, send it a file | `curl -fsSL https://samuelba.dev/cosmic-vpn-applet/install.sh \| sh` |
+| [COSMIC weather applet](cosmic-weather-applet) | The weather in the panel and its forecast under a moving sky: MeteoSwiss for Switzerland, Open-Meteo for the rest of the world | `curl -fsSL https://samuelba.dev/cosmic-weather-applet/install.sh \| sh` |
 
 ## Layout
 
