@@ -1,4 +1,4 @@
-//! Looking up the latest release on GitHub, and updating an install made by `install.sh`.
+//! Looking up the applet's latest release on GitHub, and updating an install made by `install.sh`.
 
 mod error;
 mod install;
@@ -17,6 +17,9 @@ use serde::Deserialize;
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const GITHUB: &str = "https://github.com/";
+/// The applet's releases are tagged `cosmic-vpn-applet-v<version>`; the repository holds other
+/// applets' releases too.
+pub(crate) const TAG_PREFIX: &str = "cosmic-vpn-applet-v";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 const USER_AGENT: &str = concat!("cosmic-vpn-applet/", env!("CARGO_PKG_VERSION"));
 /// The marker `install.sh` writes: `method=script` and `version=<installed version>`.
@@ -43,12 +46,16 @@ pub struct Release {
 
 /// The fields of GitHub's release object that matter here.
 #[derive(Debug, Deserialize)]
-struct Latest {
+struct GitHubRelease {
     tag_name: String,
     html_url: String,
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    prerelease: bool,
 }
 
-/// Asks GitHub for the latest release; `None` when the running build is up to date.
+/// Asks GitHub for the applet's latest release; `None` when the running build is up to date.
 pub async fn check() -> Result<Option<Release>, UpdateError> {
     off_the_runtime(check_blocking).await
 }
@@ -78,24 +85,24 @@ fn interrupted(error: tokio::task::JoinError) -> UpdateError {
 }
 
 pub fn check_blocking() -> Result<Option<Release>, UpdateError> {
-    let url = latest_release_api(REPOSITORY).ok_or_else(|| {
+    let url = releases_api(REPOSITORY).ok_or_else(|| {
         UpdateError::NotARelease(format!("the repository {REPOSITORY} is not on GitHub"))
     })?;
-    let latest: Latest = AGENT
+    let releases: Vec<GitHubRelease> = AGENT
         .get(&url)
         .header("Accept", "application/vnd.github+json")
         .call()
         .and_then(|mut response| response.body_mut().read_json())
         .map_err(|error| match error {
-            ureq::Error::Json(error) => {
-                UpdateError::NotARelease(format!("GitHub's answer is not a release: {error}"))
-            }
+            ureq::Error::Json(error) => UpdateError::NotARelease(format!(
+                "GitHub's answer is not a list of releases: {error}"
+            )),
             error => UpdateError::Network {
-                what: "the latest release".to_owned(),
+                what: "the releases".to_owned(),
                 reason: error.to_string(),
             },
         })?;
-    newer_than(CURRENT_VERSION, latest)
+    newer_than(CURRENT_VERSION, releases)
 }
 
 /// One agent for every request, so the downloads of an update share their connections.
@@ -112,8 +119,9 @@ fn releases_url() -> String {
     format!("{}/releases", REPOSITORY.trim_end_matches('/'))
 }
 
-/// The GitHub API endpoint for a `https://github.com/OWNER/REPO` repository.
-fn latest_release_api(repository: &str) -> Option<String> {
+/// The GitHub API endpoint that lists the newest releases of a `https://github.com/OWNER/REPO`
+/// repository, newest first. Drafts are not listed without a token.
+fn releases_api(repository: &str) -> Option<String> {
     let path = repository.strip_prefix(GITHUB)?.trim_end_matches('/');
     let (owner, repo) = path.split_once('/')?;
     let valid = |part: &str| {
@@ -123,20 +131,22 @@ fn latest_release_api(repository: &str) -> Option<String> {
                 .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
     };
     (valid(owner) && valid(repo))
-        .then(|| format!("https://api.github.com/repos/{owner}/{repo}/releases/latest"))
+        .then(|| format!("https://api.github.com/repos/{owner}/{repo}/releases?per_page=100"))
 }
 
-fn newer_than(current: &str, latest: Latest) -> Result<Option<Release>, UpdateError> {
-    let bare = latest
-        .tag_name
-        .strip_prefix('v')
-        .unwrap_or(&latest.tag_name);
-    let version = Version::parse(bare).map_err(|_| {
-        UpdateError::NotARelease(format!(
-            "the release tag {:?} is not a version",
-            latest.tag_name
-        ))
-    })?;
+/// The highest published release of the applet among `releases`, when it is newer than `current`.
+fn newer_than(current: &str, releases: Vec<GitHubRelease>) -> Result<Option<Release>, UpdateError> {
+    let (version, latest) = releases
+        .into_iter()
+        .filter(|release| !release.draft && !release.prerelease)
+        .filter_map(|release| {
+            let version = Version::parse(release.tag_name.strip_prefix(TAG_PREFIX)?).ok()?;
+            Some((version, release))
+        })
+        .max_by(|(a, _), (b, _)| a.cmp(b))
+        .ok_or_else(|| {
+            UpdateError::NotARelease(format!("GitHub lists no release tagged {TAG_PREFIX}*"))
+        })?;
     if !latest.html_url.starts_with(&format!("{}/", releases_url())) {
         return Err(UpdateError::NotARelease(format!(
             "the release page {:?} is not in this repository",
@@ -248,35 +258,76 @@ fn kind_of(marker: Option<&str>, running: Option<&Path>, binary: &Path) -> Insta
 mod tests {
     use super::*;
 
-    fn latest(tag: &str) -> Latest {
-        Latest {
+    fn release(tag: &str) -> GitHubRelease {
+        GitHubRelease {
             tag_name: tag.into(),
             html_url: format!("{REPOSITORY}/releases/tag/{tag}"),
+            draft: false,
+            prerelease: false,
         }
     }
 
     #[test]
     fn only_a_higher_release_is_offered() {
-        let release = newer_than("0.2.0", latest("v0.3.0")).unwrap().unwrap();
-        assert_eq!(release.version, Version::new(0, 3, 0));
-        assert_eq!(release.url, format!("{REPOSITORY}/releases/tag/v0.3.0"));
-        assert_eq!(newer_than("0.3.0", latest("v0.3.0")).unwrap(), None);
-        assert_eq!(newer_than("0.3.0", latest("v0.2.9")).unwrap(), None);
-        assert!(newer_than("0.9.0", latest("0.10.0")).unwrap().is_some());
+        let tag = format!("{TAG_PREFIX}0.3.0");
+        let found = newer_than("0.2.0", vec![release(&tag)]).unwrap().unwrap();
+        assert_eq!(found.version, Version::new(0, 3, 0));
+        assert_eq!(found.url, format!("{REPOSITORY}/releases/tag/{tag}"));
+        assert_eq!(newer_than("0.3.0", vec![release(&tag)]).unwrap(), None);
+        assert_eq!(
+            newer_than("0.3.0", vec![release(&format!("{TAG_PREFIX}0.2.9"))]).unwrap(),
+            None
+        );
+        let found = newer_than(
+            "0.9.0",
+            vec![
+                release(&format!("{TAG_PREFIX}0.9.1")),
+                release(&format!("{TAG_PREFIX}0.10.0")),
+            ],
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(found.version, Version::new(0, 10, 0));
     }
 
     #[test]
-    fn odd_tags_and_foreign_pages_are_refused() {
+    fn other_applets_drafts_and_prereleases_are_skipped() {
+        let draft = GitHubRelease {
+            draft: true,
+            ..release(&format!("{TAG_PREFIX}0.5.0"))
+        };
+        let prerelease = GitHubRelease {
+            prerelease: true,
+            ..release(&format!("{TAG_PREFIX}0.4.0"))
+        };
+        let found = newer_than(
+            "0.2.0",
+            vec![
+                release("other-applet-v9.0.0"),
+                release("v9.0.0"),
+                release(&format!("{TAG_PREFIX}nightly")),
+                draft,
+                prerelease,
+                release(&format!("{TAG_PREFIX}0.3.0")),
+            ],
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(found.version, Version::new(0, 3, 0));
+    }
+
+    #[test]
+    fn no_release_of_the_applet_and_foreign_pages_are_refused() {
         assert!(matches!(
-            newer_than("0.2.0", latest("nightly")),
+            newer_than("0.2.0", vec![release("other-applet-v0.3.0")]),
             Err(UpdateError::NotARelease(_))
         ));
-        let elsewhere = Latest {
-            tag_name: "v9.0.0".into(),
+        let elsewhere = GitHubRelease {
             html_url: "https://example.com/releases/tag/v9.0.0".into(),
+            ..release(&format!("{TAG_PREFIX}9.0.0"))
         };
         assert!(matches!(
-            newer_than("0.2.0", elsewhere),
+            newer_than("0.2.0", vec![elsewhere]),
             Err(UpdateError::NotARelease(_))
         ));
     }
@@ -284,13 +335,13 @@ mod tests {
     #[test]
     fn the_api_url_comes_from_the_repository() {
         assert_eq!(
-            latest_release_api("https://github.com/owner/repo/").as_deref(),
-            Some("https://api.github.com/repos/owner/repo/releases/latest")
+            releases_api("https://github.com/owner/repo/").as_deref(),
+            Some("https://api.github.com/repos/owner/repo/releases?per_page=100")
         );
-        assert!(latest_release_api(REPOSITORY).is_some());
-        assert_eq!(latest_release_api("https://gitlab.com/owner/repo"), None);
-        assert_eq!(latest_release_api("https://github.com/owner"), None);
-        assert_eq!(latest_release_api("https://github.com/owner/re?po"), None);
+        assert!(releases_api(REPOSITORY).is_some());
+        assert_eq!(releases_api("https://gitlab.com/owner/repo"), None);
+        assert_eq!(releases_api("https://github.com/owner"), None);
+        assert_eq!(releases_api("https://github.com/owner/re?po"), None);
         assert!(Version::parse(CURRENT_VERSION).is_ok());
     }
 

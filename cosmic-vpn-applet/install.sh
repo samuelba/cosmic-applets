@@ -19,10 +19,12 @@
 # Settings, Desktop, Panel, Applets.
 set -eu
 
-repo="https://github.com/samuelba/cosmic-vpn-applet"
+repo="https://github.com/samuelba/cosmic-applets"
+# The repository holds other applets' releases too; this applet's are tagged cosmic-vpn-applet-v<version>.
+tag_prefix="cosmic-vpn-applet-v"
 app_id="dev.samuelba.CosmicVpnApplet"
 # The release key's public half, the same as packaging/minisign.pub and RELEASE_KEY in
-# crates/cosmic-vpn-update/src/verify.rs. Empty until the first signed release.
+# cosmic-vpn-applet/crates/cosmic-vpn-update/src/verify.rs. Empty until the first signed release.
 public_key="RWS9nPJ9+Jg6gMqSWh7mTdfAZsTHB9I8KbsDYAlCgfacQXjXFxM5iBwz"
 bin_dir="${XDG_BIN_HOME:-$HOME/.local/bin}"
 data_dir="${XDG_DATA_HOME:-$HOME/.local/share}"
@@ -77,19 +79,21 @@ fetch() { # URL FILE
     fi
 }
 
+# The highest published release with this applet's tag, among the 100 newest of the repository.
+# GitHub lists drafts only to the maintainer, and prereleases would have a suffix.
 latest_version() {
+    api="https://api.github.com/repos/${repo#https://github.com/}/releases?per_page=100"
     if has curl; then
-        url="$(curl -fsSLI --proto '=https' -o /dev/null -w '%{url_effective}' "$repo/releases/latest")"
+        releases="$(curl -fsSL --proto '=https' --tlsv1.2 "$api")"
     elif has wget; then
-        url="$(wget -q --https-only -S --spider --max-redirect=0 "$repo/releases/latest" 2>&1 |
-            sed -n 's/^ *[Ll]ocation: *//p' | tr -d '\r' | tail -n 1)" || true
+        releases="$(wget -q --https-only -O - "$api")"
     else
         die "needs curl or wget"
-    fi
-    version="${url##*/tag/v}"
-    case "$version" in
-        "" | */*) die "cannot find the latest release at $repo/releases/latest" ;;
-    esac
+    fi || die "cannot list the releases at $api"
+    version="$(printf '%s\n' "$releases" |
+        grep -o "\"tag_name\": *\"$tag_prefix[0-9]*\.[0-9]*\.[0-9]*\"" |
+        sed "s/.*\"$tag_prefix//; s/\"\$//" | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
+    [ -n "$version" ] || die "cannot find a release tagged $tag_prefix* at $repo/releases"
     printf '%s\n' "$version"
 }
 
@@ -131,9 +135,9 @@ expected_sha256() { # DIR BUNDLE
     fi
     sums="SHA256SUMS-$arch"
     if [ -n "$public_key" ] && { has minisign || has rsign; }; then
-        fetch "$repo/releases/download/v$version/SHA256SUMS" "$1/SHA256SUMS" ||
+        fetch "$repo/releases/download/$tag_prefix$version/SHA256SUMS" "$1/SHA256SUMS" ||
             die "cannot download the checksums. Nothing was installed."
-        fetch "$repo/releases/download/v$version/SHA256SUMS.minisig" "$1/SHA256SUMS.minisig" ||
+        fetch "$repo/releases/download/$tag_prefix$version/SHA256SUMS.minisig" "$1/SHA256SUMS.minisig" ||
             die "cannot download the signature. Nothing was installed."
         verify_signature "$1"
         sums="SHA256SUMS"
@@ -145,7 +149,7 @@ expected_sha256() { # DIR BUNDLE
             say "WARNING: install minisign or rsign to check the release's signature; the download is" >&2
         fi
         say "         the checksums published next to it, not against a signature." >&2
-        fetch "$repo/releases/download/v$version/$sums" "$1/$sums" ||
+        fetch "$repo/releases/download/$tag_prefix$version/$sums" "$1/$sums" ||
             die "cannot download the checksums. Nothing was installed."
     fi
     awk -v name="$2.tar.gz" '$2 == name || $2 == "*" name { print $1 }' "$1/$sums"
@@ -239,7 +243,7 @@ else
 
     bundle="cosmic-vpn-applet-$version-$arch-linux"
     say "Downloading cosmic-vpn-applet $version ($arch)"
-    fetch "$repo/releases/download/v$version/$bundle.tar.gz" "$tmp/$bundle.tar.gz" ||
+    fetch "$repo/releases/download/$tag_prefix$version/$bundle.tar.gz" "$tmp/$bundle.tar.gz" ||
         die "cannot download cosmic-vpn-applet $version for $arch. Nothing was installed."
     expected="$(expected_sha256 "$tmp" "$bundle")"
     [ -n "$expected" ] || die "$bundle.tar.gz is missing from the checksums. Nothing was installed."

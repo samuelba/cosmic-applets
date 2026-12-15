@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use semver::Version;
 
 use crate::verify::Sums;
-use crate::{AGENT, UpdateError, off_the_runtime, releases_url};
+use crate::{AGENT, TAG_PREFIX, UpdateError, off_the_runtime, releases_url};
 
 /// Downloads larger than this are refused.
 const MAX_DOWNLOAD: u64 = 16 * 1024 * 1024;
@@ -21,7 +21,7 @@ pub async fn install(version: Version) -> Result<(), UpdateError> {
 /// Like [`install`]; `shown` lets the installer print to the terminal instead of keeping what it
 /// says for the error.
 pub fn install_blocking(version: &Version, shown: bool) -> Result<(), UpdateError> {
-    let base = format!("{}/download/v{version}", releases_url());
+    let base = format!("{}/download/{TAG_PREFIX}{version}", releases_url());
     let download = |name: &str| fetch(&format!("{base}/{name}"), name);
     let text = |name: &str| {
         String::from_utf8(download(name)?)

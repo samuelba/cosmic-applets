@@ -21,7 +21,8 @@ use crate::icons::{self, PanelState};
 use crate::{backends, view};
 
 pub const APP_ID: &str = "dev.samuelba.CosmicVpnApplet";
-pub const PROJECT_URL: &str = "https://github.com/samuelba/cosmic-vpn-applet";
+pub const PROJECT_URL: &str =
+    "https://github.com/samuelba/cosmic-applets/tree/main/cosmic-vpn-applet";
 /// How often the status is read again, on top of what the daemons push: while the popup is
 /// open, and while it is closed.
 const POLL_OPEN: Duration = Duration::from_secs(5);
