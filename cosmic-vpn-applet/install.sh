@@ -91,7 +91,7 @@ latest_version() {
         die "needs curl or wget"
     fi || die "cannot list the releases at $api"
     version="$(printf '%s\n' "$releases" |
-        grep -o "\"tag_name\": *\"$tag_prefix[0-9]*\.[0-9]*\.[0-9]*\"" |
+        grep -o "\"tag_name\": *\"${tag_prefix}[0-9]*\.[0-9]*\.[0-9]*\"" |
         sed "s/.*\"$tag_prefix//; s/\"\$//" | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
     [ -n "$version" ] || die "cannot find a release tagged $tag_prefix* at $repo/releases"
     printf '%s\n' "$version"
