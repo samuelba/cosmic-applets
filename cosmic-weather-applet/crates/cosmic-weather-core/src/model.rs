@@ -20,8 +20,8 @@ impl Source {
     pub fn credit(self) -> &'static str {
         match self {
             Self::MeteoSwiss => "Source: MeteoSwiss",
-            Self::MeteoSwissModel => "MeteoSwiss ICON-CH by Open-Meteo.com",
-            Self::OpenMeteo => "Weather data by Open-Meteo.com",
+            Self::MeteoSwissModel => "ICON-CH by Open-Meteo.com",
+            Self::OpenMeteo => "Data by Open-Meteo.com",
         }
     }
 

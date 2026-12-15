@@ -14,8 +14,8 @@ pub use forecast::parse;
 pub use wmo::condition;
 
 pub const SERVICE: &str = "Open-Meteo";
-const FORECAST_URL: &str = "https://api.open-meteo.com/v1/forecast";
-const SEARCH_URL: &str = "https://geocoding-api.open-meteo.com/v1/search";
+pub const FORECAST_URL: &str = "https://api.open-meteo.com/v1/forecast";
+pub const SEARCH_URL: &str = "https://geocoding-api.open-meteo.com/v1/search";
 /// `MeteoSwiss`'s ICON-CH1 for the first day and a half, then ICON-CH2, five days in all.
 const METEOSWISS_MODEL: &str = "meteoswiss_icon_seamless";
 

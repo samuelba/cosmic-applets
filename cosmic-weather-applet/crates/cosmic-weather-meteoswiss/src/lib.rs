@@ -22,8 +22,8 @@ pub use points::{Point, Points};
 pub const SERVICE: &str = "MeteoSwiss";
 /// The time zone of every point.
 pub const TIMEZONE: &str = "Europe/Zurich";
-const FORECAST_URL: &str = "https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail";
-const POINTS_URL: &str = "https://data.geo.admin.ch/ch.meteoschweiz.ogd-local-forecasting/ogd-local-forecasting_meta_point.csv";
+pub const FORECAST_URL: &str = "https://app-prod-ws.meteoswiss-app.ch/v1/plzDetail";
+pub const POINTS_URL: &str = "https://data.geo.admin.ch/ch.meteoschweiz.ogd-local-forecasting/ogd-local-forecasting_meta_point.csv";
 
 #[derive(Debug, Clone)]
 pub struct MeteoSwiss {

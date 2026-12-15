@@ -109,6 +109,11 @@ pub fn condition(condition: Option<Condition>, night: bool) -> icon::Handle {
     icon::from_svg_bytes(condition_bytes(condition, night)).symbolic(false)
 }
 
+/// The same icon for drawing on a canvas.
+pub fn condition_svg(condition: Option<Condition>, night: bool) -> cosmic::iced::core::svg::Handle {
+    cosmic::iced::core::svg::Handle::from_memory(condition_bytes(condition, night))
+}
+
 pub fn glyph(glyph: Glyph) -> icon::Handle {
     icon::from_svg_bytes(glyph_bytes(glyph)).symbolic(false)
 }
