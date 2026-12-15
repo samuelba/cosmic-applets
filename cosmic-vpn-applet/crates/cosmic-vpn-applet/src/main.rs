@@ -9,7 +9,7 @@ mod view;
 fn main() -> cosmic::iced::Result {
     // The installer reads the version this way, without starting the applet.
     if std::env::args().nth(1).as_deref() == Some("--version") {
-        println!("cosmic-vpn-applet {}", cosmic_vpn_update::CURRENT_VERSION);
+        println!("{} {}", app::APPLET.name, app::APPLET.version);
         return Ok(());
     }
     tracing_subscriber::fmt()

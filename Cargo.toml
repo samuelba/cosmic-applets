@@ -13,7 +13,7 @@ authors = ["Samuel Bachmann <samuel.bachmann@gmail.com>"]
 cosmic-vpn-core = { path = "cosmic-vpn-applet/crates/cosmic-vpn-core" }
 cosmic-vpn-tailscale = { path = "cosmic-vpn-applet/crates/cosmic-vpn-tailscale" }
 cosmic-vpn-netbird = { path = "cosmic-vpn-applet/crates/cosmic-vpn-netbird" }
-cosmic-vpn-update = { path = "cosmic-vpn-applet/crates/cosmic-vpn-update" }
+cosmic-applet-update = { path = "common/crates/cosmic-applet-update" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"

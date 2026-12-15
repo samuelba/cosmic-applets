@@ -4,10 +4,10 @@ use cosmic::Element;
 use cosmic::applet::{menu_button, padded_control};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, divider, icon, space, text, toggler};
+use cosmic_applet_update::InstallKind;
 use cosmic_vpn_core::{Command, Connection, Error, Status, ToggleKey, VpnKind};
-use cosmic_vpn_update::InstallKind;
 
-use crate::app::{App, Message, PROJECT_URL, Page, Section, Vpn};
+use crate::app::{APPLET, App, Message, PROJECT_URL, Page, Section, Vpn};
 
 /// The tallest the device list grows before it scrolls.
 const DEVICES_HEIGHT: f32 = 260.0;
@@ -688,7 +688,7 @@ fn settings_page(app: &App) -> El<'_> {
     items.push(padded_control(divider::horizontal::default()).into());
     items.push(
         menu_button(row(vec![
-            text::caption(format!("VPN applet {}", cosmic_vpn_update::CURRENT_VERSION))
+            text::caption(format!("VPN applet {}", APPLET.version))
                 .width(Length::Fill)
                 .into(),
             text::caption("Project page").into(),

@@ -119,7 +119,7 @@ Run these from the root of the repository.
 | `cosmic-vpn-core` | The model the applet shows, and the `Backend` trait both VPNs implement |
 | `cosmic-vpn-tailscale` | Tailscale, over tailscaled's LocalAPI socket, with Taildrop |
 | `cosmic-vpn-netbird` | NetBird, over the daemon's gRPC socket |
-| `cosmic-vpn-update` | Release checks and signed self-updates |
+| `cosmic-applet-update` | Release checks and signed self-updates, shared by the applets (in `common/crates`) |
 
 `cargo test --workspace` runs the tests. They run against fake daemons, so neither VPN has to be
 installed. `cargo run -p cosmic-vpn-tailscale --example status` prints what the applet would show

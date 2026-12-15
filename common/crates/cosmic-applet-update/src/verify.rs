@@ -6,30 +6,37 @@ use minisign_verify::{PublicKey, Signature};
 use semver::Version;
 use sha2::{Digest, Sha256};
 
-use crate::UpdateError;
+use crate::{Applet, UpdateError};
 
-/// The release key's public half: the second line of packaging/minisign.pub. CI checks that the
-/// two match. Empty until the key exists; then nothing is installed, as nothing can be checked.
+/// The release key's public half, which signs every applet's releases: the second line of
+/// packaging/minisign.pub. CI checks that the two match. Empty until the key exists; then nothing
+/// is installed, as nothing can be checked.
 const RELEASE_KEY: &str = "RWS9nPJ9+Jg6gMqSWh7mTdfAZsTHB9I8KbsDYAlCgfacQXjXFxM5iBwz";
 
 /// The checksums of one release, after their signature was checked. The signature's trusted
-/// comment names the version, so an older release's signed checksums cannot stand in for a
-/// newer one's.
+/// comment names the applet and the version, so neither another applet's signed checksums nor an
+/// older release's can stand in for this one's.
 #[derive(Debug)]
 pub struct Sums(BTreeMap<String, String>);
 
 impl Sums {
-    pub fn verified(sums: &str, signature: &str, version: &Version) -> Result<Self, UpdateError> {
+    pub fn verified(
+        applet: Applet,
+        sums: &str,
+        signature: &str,
+        version: &Version,
+    ) -> Result<Self, UpdateError> {
         if RELEASE_KEY.is_empty() {
             return Err(UpdateError::Unsigned(
                 "this build has no release key".to_owned(),
             ));
         }
-        Self::verified_with(RELEASE_KEY, sums, signature, version)
+        Self::verified_with(RELEASE_KEY, applet, sums, signature, version)
     }
 
     fn verified_with(
         key: &str,
+        applet: Applet,
         sums: &str,
         signature: &str,
         version: &Version,
@@ -42,7 +49,7 @@ impl Sums {
         })?;
         key.verify(sums.as_bytes(), &signature, false)
             .map_err(|_| UpdateError::Unsigned("the signature does not match".to_owned()))?;
-        let expected = format!("cosmic-vpn-applet {version}");
+        let expected = format!("{} {version}", applet.name);
         if signature.trusted_comment() != expected {
             return Err(UpdateError::WrongVersion {
                 signed: signature.trusted_comment().to_owned(),
@@ -94,6 +101,9 @@ fn sha256_hex(content: &[u8]) -> String {
 mod tests {
     use super::*;
 
+    const VPN: Applet = Applet::new("cosmic-vpn-applet", "0.1.0");
+    const WEATHER: Applet = Applet::new("cosmic-weather-applet", "0.1.0");
+
     #[test]
     fn release_key_parses() {
         if !RELEASE_KEY.is_empty() {
@@ -132,11 +142,22 @@ druvN0264dY9FYx+45SMMt8/ovoyPBnmlO2P2BAlv+54bzSY8J/fET8FBAgMRIldM6SaMGY0qrdUE9K1
 
     #[test]
     fn signed_checksums_are_accepted_for_their_version_only() {
-        let sums = Sums::verified_with(TEST_KEY, TEST_SUMS, TEST_SIGNATURE, &Version::new(1, 2, 3))
-            .unwrap();
+        let sums = Sums::verified_with(
+            TEST_KEY,
+            VPN,
+            TEST_SUMS,
+            TEST_SIGNATURE,
+            &Version::new(1, 2, 3),
+        )
+        .unwrap();
         assert!(sums.check("install.sh", b"echo hi").is_ok());
-        let replayed =
-            Sums::verified_with(TEST_KEY, TEST_SUMS, TEST_SIGNATURE, &Version::new(1, 2, 4));
+        let replayed = Sums::verified_with(
+            TEST_KEY,
+            VPN,
+            TEST_SUMS,
+            TEST_SIGNATURE,
+            &Version::new(1, 2, 4),
+        );
         assert_eq!(
             replayed.unwrap_err(),
             UpdateError::WrongVersion {
@@ -144,9 +165,29 @@ druvN0264dY9FYx+45SMMt8/ovoyPBnmlO2P2BAlv+54bzSY8J/fET8FBAgMRIldM6SaMGY0qrdUE9K1
                 expected: "cosmic-vpn-applet 1.2.4".to_owned(),
             }
         );
+        let another_applet = Sums::verified_with(
+            TEST_KEY,
+            WEATHER,
+            TEST_SUMS,
+            TEST_SIGNATURE,
+            &Version::new(1, 2, 3),
+        );
+        assert_eq!(
+            another_applet.unwrap_err(),
+            UpdateError::WrongVersion {
+                signed: "cosmic-vpn-applet 1.2.3".to_owned(),
+                expected: "cosmic-weather-applet 1.2.3".to_owned(),
+            }
+        );
         let tampered = TEST_SUMS.replace("install.sh", "install.sh.evil");
         assert!(matches!(
-            Sums::verified_with(TEST_KEY, &tampered, TEST_SIGNATURE, &Version::new(1, 2, 3)),
+            Sums::verified_with(
+                TEST_KEY,
+                VPN,
+                &tampered,
+                TEST_SIGNATURE,
+                &Version::new(1, 2, 3)
+            ),
             Err(UpdateError::Unsigned(_))
         ));
     }
@@ -155,11 +196,11 @@ druvN0264dY9FYx+45SMMt8/ovoyPBnmlO2P2BAlv+54bzSY8J/fET8FBAgMRIldM6SaMGY0qrdUE9K1
     fn unsigned_checksums_are_refused() {
         let version = Version::new(1, 2, 3);
         assert!(matches!(
-            Sums::verified_with("not a key", "", "", &version),
+            Sums::verified_with("not a key", VPN, "", "", &version),
             Err(UpdateError::Unsigned(_))
         ));
         assert!(matches!(
-            Sums::verified(TEST_SUMS, TEST_SIGNATURE, &version),
+            Sums::verified(VPN, TEST_SUMS, TEST_SIGNATURE, &version),
             Err(UpdateError::Unsigned(_))
         ));
         let sums = Sums(parse(&format!("{}  install.sh", sha256_hex(b"echo hi"))));

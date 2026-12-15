@@ -13,17 +13,16 @@
       "component": "cosmic-vpn-applet",
       "package-name": "cosmic-vpn-applet",
       "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
       "extra-files": [
         { "type": "toml", "path": "crates/cosmic-vpn-applet/Cargo.toml", "jsonpath": "$.package.version" },
         { "type": "toml", "path": "crates/cosmic-vpn-core/Cargo.toml", "jsonpath": "$.package.version" },
         { "type": "toml", "path": "crates/cosmic-vpn-netbird/Cargo.toml", "jsonpath": "$.package.version" },
         { "type": "toml", "path": "crates/cosmic-vpn-tailscale/Cargo.toml", "jsonpath": "$.package.version" },
-        { "type": "toml", "path": "crates/cosmic-vpn-update/Cargo.toml", "jsonpath": "$.package.version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-applet')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-core')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-netbird')].version" },
-        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-tailscale')].version" },
-        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-update')].version" }
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-vpn-tailscale')].version" }
       ]
     }
   }

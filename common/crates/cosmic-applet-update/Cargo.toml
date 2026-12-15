@@ -1,6 +1,6 @@
 [package]
-name = "cosmic-vpn-update"
-description = "Looking up the applet's releases and updating an install made by install.sh"
+name = "cosmic-applet-update"
+description = "Looking up an applet's releases and updating an install made by its install.sh"
 version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true

@@ -1017,6 +1017,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-applet-update"
+version = "0.1.0"
+dependencies = [
+ "directories",
+ "minisign-verify",
+ "semver",
+ "serde",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "ureq",
+]
+
+[[package]]
 name = "cosmic-client-toolkit"
 version = "0.2.0"
 source = "git+https://github.com/pop-os/cosmic-protocols#7410f60f26c711ee4b69e42453cb913fbfeb1922"
@@ -1214,10 +1229,10 @@ dependencies = [
 name = "cosmic-vpn-applet"
 version = "0.1.0"
 dependencies = [
+ "cosmic-applet-update",
  "cosmic-vpn-core",
  "cosmic-vpn-netbird",
  "cosmic-vpn-tailscale",
- "cosmic-vpn-update",
  "directories",
  "futures",
  "libcosmic",
@@ -1275,21 +1290,6 @@ dependencies = [
  "tokio",
  "tokio-util",
  "tracing",
-]
-
-[[package]]
-name = "cosmic-vpn-update"
-version = "0.1.0"
-dependencies = [
- "directories",
- "minisign-verify",
- "semver",
- "serde",
- "sha2",
- "thiserror 2.0.21",
- "tokio",
- "tracing",
- "ureq",
 ]
 
 [[package]]

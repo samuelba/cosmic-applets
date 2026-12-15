@@ -11,9 +11,9 @@ use cosmic::iced::window::Id;
 use cosmic::iced::{Rectangle, Subscription};
 use cosmic::surface::action::{app_popup, destroy_popup};
 use cosmic::{Element, widget};
+use cosmic_applet_update::{Applet, InstallKind, Release, UpdateError};
 use cosmic_vpn_core::{Command, Connection, Error, Event, Fix, Outcome, Status, VpnKind};
 use cosmic_vpn_tailscale::{FileTarget, Tailscale, WaitingFile};
-use cosmic_vpn_update::{InstallKind, Release, UpdateError};
 use semver::Version;
 
 use crate::config::Config;
@@ -21,6 +21,8 @@ use crate::icons::{self, PanelState};
 use crate::{backends, view};
 
 pub const APP_ID: &str = "dev.samuelba.CosmicVpnApplet";
+/// Which applet the shared updater works for.
+pub const APPLET: Applet = Applet::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
 pub const PROJECT_URL: &str =
     "https://github.com/samuelba/cosmic-applets/tree/main/cosmic-vpn-applet";
 /// How often the status is read again, on top of what the daemons push: while the popup is
@@ -245,7 +247,7 @@ impl App {
         }
         let last = (self.config.last_update_check > 0)
             .then(|| UNIX_EPOCH + Duration::from_secs(self.config.last_update_check));
-        cosmic_vpn_update::due(last, SystemTime::now())
+        cosmic_applet_update::due(last, SystemTime::now())
     }
 
     fn taildrop_load() -> Task<Message> {
@@ -267,7 +269,7 @@ impl App {
             InstallKind::Script {
                 installed: Some(installed),
             } => {
-                let running = Version::parse(cosmic_vpn_update::CURRENT_VERSION).ok()?;
+                let running = Version::parse(APPLET.version).ok()?;
                 (installed > &running).then_some(installed)
             }
             _ => None,
@@ -327,7 +329,7 @@ impl cosmic::Application for App {
             open: HashSet::new(),
             taildrop: Taildrop::default(),
             update: Update {
-                kind: cosmic_vpn_update::install_kind(running.as_deref()),
+                kind: APPLET.install_kind(running.as_deref()),
                 available: None,
                 installing: false,
                 error: None,
@@ -566,7 +568,7 @@ impl cosmic::Application for App {
             }
             Message::CheckUpdate => {
                 return cosmic::task::future(async {
-                    Message::UpdateChecked(cosmic_vpn_update::check().await)
+                    Message::UpdateChecked(APPLET.check().await)
                 });
             }
             Message::UpdateChecked(result) => self.update_checked(result),
@@ -577,7 +579,7 @@ impl cosmic::Application for App {
                 self.update.installing = true;
                 self.update.error = None;
                 return cosmic::task::future(async move {
-                    Message::UpdateInstalled(cosmic_vpn_update::install(release.version).await)
+                    Message::UpdateInstalled(APPLET.install(release.version).await)
                 });
             }
             Message::UpdateInstalled(result) => {
