@@ -1,4 +1,4 @@
-# Updates for the COSMIC VPN applet, from https://github.com/samuelba/cosmic-vpn-applet. Installed
+# Updates for the COSMIC VPN applet, from https://github.com/samuelba/cosmic-applets. Installed
 # by the cosmic-vpn-applet package; to stop them, set enabled=0 rather than deleting this file.
 #
 # The repository's metadata and every package are signed with the same key.

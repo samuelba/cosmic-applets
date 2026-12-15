@@ -1,7 +1,7 @@
 [package]
 name = "cosmic-vpn-applet"
 description = "A COSMIC panel applet for Tailscale and NetBird"
-version.workspace = true
+version = "0.1.0"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -32,7 +32,7 @@ workspace = true
 name = "cosmic-vpn-applet"
 maintainer = "Samuel Bachmann <samuel.bachmann@gmail.com>"
 copyright = "2026, Samuel Bachmann"
-license-file = ["../../LICENSE", "0"]
+license-file = ["../../../LICENSE", "0"]
 extended-description = """\
 A panel applet for the COSMIC desktop that shows Tailscale and NetBird side by side: connect, \
 pick an exit node, see your devices and copy their addresses, switch accounts and profiles, and \

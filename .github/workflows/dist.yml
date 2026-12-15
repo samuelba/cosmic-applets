@@ -1,39 +1,68 @@
 name: Dist
 
-# Builds the release tarballs, .deb and .rpm files, so packaging breaks show up before a release. The release
-# workflow calls this one and uploads the results.
+# Builds the applets' release tarballs, .deb and .rpm files, so packaging breaks show up before a
+# release. The release workflow calls this one for each applet it releases and uploads the results.
 on:
   pull_request:
     paths:
       - Cargo.toml
       - Cargo.lock
-      - crates/cosmic-vpn-applet/Cargo.toml
-      - packaging/**
+      - .release-please-manifest.json
+      - "*/crates/*/Cargo.toml"
+      - "*/packaging/**"
       - scripts/package.sh
       - scripts/check-linux-packages.sh
       - .github/workflows/dist.yml
   workflow_dispatch:
+    inputs:
+      applet:
+        description: The applet to build; all of them when empty
+        required: false
   workflow_call:
+    inputs:
+      applet:
+        type: string
+        required: true
 
 concurrency:
-  group: dist-${{ github.ref }}-${{ github.event_name }}
+  group: dist-${{ github.ref }}-${{ github.event_name }}-${{ inputs.applet }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  applets:
+    runs-on: ubuntu-latest
+    outputs:
+      applets: ${{ steps.list.outputs.applets }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: list
+        env:
+          APPLET: ${{ inputs.applet }}
+        run: |
+          if [[ -n "$APPLET" ]]; then
+            jq -e --arg applet "$APPLET" 'has($applet)' .release-please-manifest.json >/dev/null ||
+              { echo "::error::there is no applet $APPLET"; exit 1; }
+            echo "applets=$(jq -cn --arg applet "$APPLET" '[$applet]')" >> "$GITHUB_OUTPUT"
+          else
+            echo "applets=$(jq -c keys .release-please-manifest.json)" >> "$GITHUB_OUTPUT"
+          fi
+
   linux:
+    needs: applets
     strategy:
       fail-fast: false
       matrix:
-        include:
+        applet: ${{ fromJSON(needs.applets.outputs.applets) }}
+        platform:
           # 22.04 keeps the glibc requirement low, so the binaries run on older distributions.
           - os: ubuntu-22.04
             arch: x86_64
           - os: ubuntu-22.04-arm
             arch: aarch64
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.platform.os }}
     steps:
       - uses: actions/checkout@v7
       - run: rustup show
@@ -43,10 +72,10 @@ jobs:
           tool: cargo-deb,cargo-generate-rpm
       # dpkg-dev lets cargo-deb find the libraries the binary needs; rpm checks the .rpm.
       - run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev dpkg-dev rpm
-      - run: ./scripts/package.sh
-      - run: ./scripts/check-linux-packages.sh dist
+      - run: ./scripts/package.sh "${{ matrix.applet }}"
+      - run: ./scripts/check-linux-packages.sh "${{ matrix.applet }}" dist
       - uses: actions/upload-artifact@v7
         with:
-          name: dist-${{ matrix.arch }}
+          name: dist-${{ matrix.applet }}-${{ matrix.platform.arch }}
           path: dist/*
           if-no-files-found: error

@@ -23,8 +23,8 @@
     </ul>
   </description>
   <url type="homepage">https://samuelba.dev/cosmic-vpn-applet</url>
-  <url type="bugtracker">https://github.com/samuelba/cosmic-vpn-applet/issues</url>
-  <url type="vcs-browser">https://github.com/samuelba/cosmic-vpn-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-vpn-applet</url>
   <developer id="dev.samuelba">
     <name>Samuel Bachmann</name>
   </developer>

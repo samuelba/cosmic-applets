@@ -79,23 +79,42 @@ jobs:
       # does not list. Every other complaint fails the job.
       - name: desktop-file-validate
         run: |
-          out="$(desktop-file-validate packaging/dev.samuelba.CosmicVpnApplet.desktop 2>&1 |
-            grep -vE 'unregistered value "COSMIC"|does not contain a registered main category' || true)"
-          [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
-      - run: appstreamcli validate --no-net packaging/dev.samuelba.CosmicVpnApplet.metainfo.xml
+          for entry in */packaging/*.desktop; do
+            out="$(desktop-file-validate "$entry" 2>&1 |
+              grep -vE 'unregistered value "COSMIC"|does not contain a registered main category' || true)"
+            [ -z "$out" ] || { printf '%s\n' "$out"; exit 1; }
+          done
+      - run: appstreamcli validate --no-net */packaging/*.metainfo.xml
+      - name: Every applet in the manifest has its folder
+        run: |
+          for applet in $(jq -r 'keys[]' .release-please-manifest.json); do
+            for file in "$applet/install.sh" "$applet/crates/$applet/Cargo.toml" \
+              "$applet/packaging/repo/$applet.asc" "$applet/packaging/repo/$applet.sources" \
+              "$applet/packaging/repo/$applet.repo" "$applet/packaging/repo/index.html"; do
+              [ -f "$file" ] || { echo "::error::$applet has no $file"; exit 1; }
+            done
+          done
       - name: Shell scripts parse
-        run: for file in scripts/*.sh; do bash -n "$file"; done
-      - name: The installer is POSIX sh
-        run: shellcheck --shell=sh scripts/install.sh
+        run: for file in scripts/*.sh */install.sh; do bash -n "$file"; done
+      - name: The installers are POSIX sh
+        run: shellcheck --shell=sh */install.sh
       - name: An installer without the release key belongs to a tree without one
         run: |
-          if grep -qx 'public_key=""' scripts/install.sh; then
-            [ ! -f packaging/minisign.pub ]
-            grep -q 'const RELEASE_KEY: &str = "";' crates/cosmic-vpn-update/src/verify.rs
-          fi
-      - name: The installer and the updater trust the release key
+          for installer in */install.sh; do
+            grep -qx 'public_key=""' "$installer" || continue
+            if [ -f packaging/minisign.pub ] ||
+              grep -rqE 'const RELEASE_KEY: &str = "[^"]+";' --include=verify.rs .; then
+              echo "::error::$installer has no release key, but the tree has one"
+              exit 1
+            fi
+          done
+      - name: The installers and the updaters trust the release key
         run: |
           [ -f packaging/minisign.pub ] || exit 0
           key="$(sed -n 2p packaging/minisign.pub)"
-          grep -qx "public_key=\"$key\"" scripts/install.sh
-          grep -q "const RELEASE_KEY: &str = \"$key\";" crates/cosmic-vpn-update/src/verify.rs
+          for installer in */install.sh; do
+            grep -qx "public_key=\"$key\"" "$installer" || { echo "::error::$installer has another key"; exit 1; }
+          done
+          for updater in $(grep -rlE 'const RELEASE_KEY: &str' --include=*.rs .); do
+            grep -q "const RELEASE_KEY: &str = \"$key\";" "$updater" || { echo "::error::$updater has another key"; exit 1; }
+          done

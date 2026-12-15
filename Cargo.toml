@@ -1,20 +1,19 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["*/crates/*"]
 
 [workspace.package]
-version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 license = "GPL-3.0-only"
-repository = "https://github.com/samuelba/cosmic-vpn-applet"
+repository = "https://github.com/samuelba/cosmic-applets"
 authors = ["Samuel Bachmann <samuel.bachmann@gmail.com>"]
 
 [workspace.dependencies]
-cosmic-vpn-core = { path = "crates/cosmic-vpn-core" }
-cosmic-vpn-tailscale = { path = "crates/cosmic-vpn-tailscale" }
-cosmic-vpn-netbird = { path = "crates/cosmic-vpn-netbird" }
-cosmic-vpn-update = { path = "crates/cosmic-vpn-update" }
+cosmic-vpn-core = { path = "cosmic-vpn-applet/crates/cosmic-vpn-core" }
+cosmic-vpn-tailscale = { path = "cosmic-vpn-applet/crates/cosmic-vpn-tailscale" }
+cosmic-vpn-netbird = { path = "cosmic-vpn-applet/crates/cosmic-vpn-netbird" }
+cosmic-vpn-update = { path = "cosmic-vpn-applet/crates/cosmic-vpn-update" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"

@@ -1,4 +1,4 @@
-# Updates for the COSMIC VPN applet, from https://github.com/samuelba/cosmic-vpn-applet. Installed
+# Updates for the COSMIC VPN applet, from https://github.com/samuelba/cosmic-applets. Installed
 # by the cosmic-vpn-applet package; to stop them, set Enabled: no rather than deleting this file.
 Types: deb
 URIs: https://samuelba.dev/cosmic-vpn-applet/deb

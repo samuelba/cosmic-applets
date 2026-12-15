@@ -70,7 +70,7 @@
 
       <p>
         Installing a <code>.deb</code> or <code>.rpm</code> from the
-        <a href="https://github.com/samuelba/cosmic-vpn-applet/releases/latest">latest release</a> adds the
+        <a href="https://github.com/samuelba/cosmic-applets/releases?q=cosmic-vpn-applet-v">latest release</a> adds the
         repository for you, and your package manager keeps the applet up to date from then on. To add it
         without downloading a package first:
       </p>
@@ -78,14 +78,14 @@
       <h2>Ubuntu 24.04+, Pop!_OS 24.04, Debian 13</h2>
       <pre>
 sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/cosmic-vpn-applet.asc https://samuelba.github.io/cosmic-vpn-applet/cosmic-vpn-applet.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-vpn-applet.sources https://samuelba.github.io/cosmic-vpn-applet/deb/cosmic-vpn-applet.sources
+sudo curl -fsSLo /etc/apt/keyrings/cosmic-vpn-applet.asc https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/cosmic-vpn-applet.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-vpn-applet.sources https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/deb/cosmic-vpn-applet.sources
 sudo apt update &amp;&amp; sudo apt install cosmic-vpn-applet</pre>
 
       <h2>Fedora</h2>
       <pre>
-sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-vpn-applet https://samuelba.github.io/cosmic-vpn-applet/cosmic-vpn-applet.asc
-sudo curl -fsSLo /etc/yum.repos.d/cosmic-vpn-applet.repo https://samuelba.github.io/cosmic-vpn-applet/rpm/cosmic-vpn-applet.repo
+sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-vpn-applet https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/cosmic-vpn-applet.asc
+sudo curl -fsSLo /etc/yum.repos.d/cosmic-vpn-applet.repo https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/rpm/cosmic-vpn-applet.repo
 sudo dnf install cosmic-vpn-applet</pre>
 
       <p class="muted">
