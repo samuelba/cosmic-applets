@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>dev.samuelba.CosmicWeatherApplet</id>
+  <extends>com.system76.CosmicPanel</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Weather Applet</name>
+  <summary>The weather and its forecast in the COSMIC panel</summary>
+  <description>
+    <p>
+      A panel applet for the COSMIC desktop that shows the weather where you are and where you
+      are going. The panel shows what you choose: the temperature, the chance of rain, the wind
+      or the next sunrise. The popup has the hours and the days ahead under a sky that looks
+      like the one outside.
+    </p>
+    <ul>
+      <li>MeteoSwiss's local forecast for places in Switzerland, with its warnings</li>
+      <li>Open-Meteo's forecast for the rest of the world</li>
+      <li>An hourly chart of temperature and precipitation for each of the days ahead</li>
+      <li>Several places, found by name or by Swiss postal code</li>
+      <li>Metric and imperial units, and a choice of what the panel shows</li>
+      <li>A moving sky with clouds, rain, snow and lightning, which can be switched off</li>
+      <li>Checks for new versions and updates itself when installed with the script</li>
+    </ul>
+  </description>
+  <url type="homepage">https://samuelba.dev/cosmic-weather-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-weather-applet</url>
+  <developer id="dev.samuelba">
+    <name>Samuel Bachmann</name>
+  </developer>
+  <provides>
+    <binary>cosmic-weather-applet</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

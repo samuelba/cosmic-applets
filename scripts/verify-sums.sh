@@ -1,10 +1,10 @@
 #!/bin/sh
 # Checks a release's SHA256SUMS against SHA256SUMS.minisig in the same directory, like
-# the applet's updater does: the signature must be by packaging/minisign.pub, and its trusted
-# comment must name the version, so an older release's signed checksums cannot stand in for a
-# newer one's.
+# the applets' updaters do: the signature must be by packaging/minisign.pub, and its trusted
+# comment must name the applet and the version, "<applet> <version>", so another applet's or an
+# older release's signed checksums cannot stand in for this one's.
 #
-#   scripts/verify-sums.sh <directory> <version>
+#   scripts/verify-sums.sh <directory> <tag>, e.g. cosmic-vpn-applet-v0.2.0
 #
 # Needs minisign or rsign (rsign2). Prints nothing and exits 0 when the checksums are good.
 set -eu
@@ -14,9 +14,11 @@ die() {
     exit 1
 }
 
-[ $# -eq 2 ] || die "usage: verify-sums.sh <directory> <version>"
+[ $# -eq 2 ] || die "usage: verify-sums.sh <directory> <tag>"
 dir="$1"
-version="${2#v}"
+applet="${2%-v*}"
+version="${2##*-v}"
+[ "$applet-v$version" = "$2" ] || die "\"$2\" is not a release tag like cosmic-vpn-applet-v0.2.0"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 public_key="$root/packaging/minisign.pub"
 sums="$dir/SHA256SUMS"
@@ -35,5 +37,5 @@ fi
 
 # The signature just checked covers the trusted comment too.
 comment="$(sed -n 's/^trusted comment: //p' "$signature")"
-[ "$comment" = "cosmic-vpn-applet $version" ] ||
-    die "the checksums are signed for \"$comment\", not \"cosmic-vpn-applet $version\""
+[ "$comment" = "$applet $version" ] ||
+    die "the checksums are signed for \"$comment\", not \"$applet $version\""

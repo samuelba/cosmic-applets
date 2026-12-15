@@ -1,7 +1,7 @@
 name: Repository
 
-# Builds the apt and dnf repository metadata for GitHub Pages from the last published releases,
-# once a release is published (by scripts/sign-release.sh). The packages stay on the releases;
+# Builds every applet's apt and dnf repository metadata for GitHub Pages from its last published
+# releases, once a release is published (by scripts/sign-release.sh). The packages stay on the releases;
 # samuelba.dev redirects to them. Nothing is signed here: the maintainer runs
 # scripts/publish-repo.sh, which checks the metadata, signs it with a key CI never sees and starts
 # the Repository deploy workflow. Run this one by hand to rebuild the repositories.

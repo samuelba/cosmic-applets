@@ -1,25 +1,28 @@
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+members = ["*/crates/*"]
 
 [workspace.package]
-version = "0.1.0"
 edition = "2024"
 rust-version = "1.90"
 license = "GPL-3.0-only"
-repository = "https://github.com/samuelba/cosmic-vpn-applet"
+repository = "https://github.com/samuelba/cosmic-applets"
 authors = ["Samuel Bachmann <samuel.bachmann@gmail.com>"]
 
 [workspace.dependencies]
-cosmic-vpn-core = { path = "crates/cosmic-vpn-core" }
-cosmic-vpn-tailscale = { path = "crates/cosmic-vpn-tailscale" }
-cosmic-vpn-netbird = { path = "crates/cosmic-vpn-netbird" }
-cosmic-vpn-update = { path = "crates/cosmic-vpn-update" }
+cosmic-vpn-core = { path = "cosmic-vpn-applet/crates/cosmic-vpn-core" }
+cosmic-vpn-tailscale = { path = "cosmic-vpn-applet/crates/cosmic-vpn-tailscale" }
+cosmic-vpn-netbird = { path = "cosmic-vpn-applet/crates/cosmic-vpn-netbird" }
+cosmic-applet-update = { path = "common/crates/cosmic-applet-update" }
+cosmic-weather-core = { path = "cosmic-weather-applet/crates/cosmic-weather-core" }
+cosmic-weather-meteoswiss = { path = "cosmic-weather-applet/crates/cosmic-weather-meteoswiss" }
+cosmic-weather-openmeteo = { path = "cosmic-weather-applet/crates/cosmic-weather-openmeteo" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"
 hyper = { version = "1", features = ["client", "http1"] }
 hyper-util = { version = "0.1", features = ["tokio"] }
+jiff = "1"
 directories = "6"
 futures = "0.3"
 serde = { version = "1", features = ["derive"] }
@@ -29,6 +32,7 @@ tokio = { version = "1", features = ["rt", "rt-multi-thread", "macros", "time", 
 tracing = "0.1"
 tempfile = "3"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

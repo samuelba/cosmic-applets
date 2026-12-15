@@ -13,37 +13,52 @@ jobs:
   release-please:
     runs-on: ubuntu-latest
     outputs:
-      release_created: ${{ steps.release.outputs.release_created }}
-      tag_name: ${{ steps.release.outputs.tag_name }}
+      tags: ${{ steps.drafts.outputs.tags }}
     steps:
       # Also drops merge commits and rebased copies from the notes of the release pull request.
+      # Each applet has its own release pull request; the cleanup reads one changelog.
       - uses: samuelba/actions/release-please@563bf7ae6023a9191920575d554f912a7389a888 # v1.1.0
-        id: release
         with:
           # A fine-grained PAT lets CI run on the release pull request. Without it, the release still works.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          changelog-path: cosmic-vpn-applet/CHANGELOG.md
+      - uses: actions/checkout@v7
+      - id: drafts
+        run: ./scripts/release-drafts.sh >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
 
   dist:
     needs: release-please
-    if: needs.release-please.outputs.release_created == 'true'
+    if: needs.release-please.outputs.tags != '[]'
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.release-please.outputs.tags) }}
     uses: ./.github/workflows/dist.yml
+    with:
+      applet: ${{ matrix.applet }}
 
   # release-please makes a draft. CI only attaches the files: scripts/sign-release.sh, run by
   # the maintainer, signs them with a key CI never sees and publishes the release.
   upload:
     needs: [release-please, dist]
+    if: needs.release-please.outputs.tags != '[]'
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.release-please.outputs.tags) }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v7
         with:
-          pattern: dist-*
+          pattern: dist-${{ matrix.applet }}-*
           path: dist
           merge-multiple: true
-      # samuelba.dev/cosmic-vpn-applet/install.sh redirects to the latest release's copy.
-      - run: cp scripts/install.sh dist/
+      # samuelba.dev/<applet>/install.sh is the copy the newest release signed (scripts/build-repo.sh).
+      - run: cp "${{ matrix.applet }}/install.sh" dist/
       - name: Attach the files to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ needs.release-please.outputs.tag_name }}" dist/* --clobber --repo "${{ github.repository }}"
-      - run: echo "::notice::Run scripts/sign-release.sh ${{ needs.release-please.outputs.tag_name }} to sign and publish the release."
+          TAG: ${{ matrix.tag }}
+        run: gh release upload "$TAG" dist/* --clobber --repo "${{ github.repository }}"
+      - run: echo "::notice::Run scripts/sign-release.sh ${{ matrix.tag }} to sign and publish the release."

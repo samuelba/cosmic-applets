@@ -1,1 +1,1 @@
-doc-valid-idents = ["NetBird", "LocalAPI", "MagicDNS", "WireGuard", ".."]
+doc-valid-idents = ["NetBird", "LocalAPI", "MagicDNS", "WireGuard", "MeteoSwiss", "Open-Meteo", ".."]
