@@ -29,6 +29,7 @@
       "release-type": "simple",
       "component": "cosmic-weather-applet",
       "package-name": "cosmic-weather-applet",
+      "initial-version": "0.1.0",
       "changelog-path": "CHANGELOG.md",
       "additional-paths": ["common"],
       "extra-files": [
