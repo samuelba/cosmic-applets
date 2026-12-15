@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="448" height="64" viewBox="0 0 448 64">
+  <defs>
+    <radialGradient id="radial-gradient-1" cx="32" cy="32" r="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd54a" stop-opacity="0.6"/>
+      <stop offset="0.6" stop-color="#ffc12e" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ffb000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-1" x1="22.438" y1="15.438" x2="41.562" y2="48.562" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe36e"/>
+      <stop offset="1" stop-color="#ff9d0a"/>
+    </linearGradient>
+    <radialGradient id="radial-gradient-2" cx="96" cy="32" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#c9d8ff" stop-opacity="0.26"/>
+      <stop offset="0.6" stop-color="#c9d8ff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#c9d8ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="linear-gradient-2" x1="85.523" y1="15.503" x2="105.216" y2="49.611" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff0b4"/>
+      <stop offset="1" stop-color="#ebb843"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="161.106" y1="17.239" x2="161.106" y2="48.077" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#f7fafe"/>
+      <stop offset="0.5" stop-color="#d9e3f1"/>
+      <stop offset="1" stop-color="#9aaecd"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-4" x1="225.106" y1="17.239" x2="225.106" y2="48.077" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e6ecf4"/>
+      <stop offset="0.5" stop-color="#c2cddc"/>
+      <stop offset="1" stop-color="#8a9bb4"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-5" x1="289.106" y1="17.239" x2="289.106" y2="48.077" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#b7c2d1"/>
+      <stop offset="0.5" stop-color="#8c99ad"/>
+      <stop offset="1" stop-color="#5a6880"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-6" x1="368.75" y1="14" x2="368.75" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe85c"/>
+      <stop offset="1" stop-color="#ff9a0a"/>
+    </linearGradient>
+  </defs>
+  <title>weather-icon-parts</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <circle id="sun-halo" cx="32" cy="32" r="23" fill="url(#radial-gradient-1)"/>
+    <line id="sun-ray-1" x1="32" y1="6.5" x2="32" y2="11.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-2" x1="50.03" y1="13.97" x2="46.5" y2="17.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-3" x1="57.5" y1="32" x2="52.5" y2="32" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-4" x1="50.03" y1="50.03" x2="46.5" y2="46.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-5" x1="32" y1="57.5" x2="32" y2="52.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-6" x1="13.97" y1="50.03" x2="17.5" y2="46.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-7" x1="6.5" y1="32" x2="11.5" y2="32" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="sun-ray-8" x1="13.97" y1="13.97" x2="17.5" y2="17.5" fill="none" stroke="#ffb21e" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <circle id="sun-disc" cx="32" cy="32" r="14" fill="url(#linear-gradient-1)"/>
+    <circle id="moon-halo" cx="96" cy="32" r="22" fill="url(#radial-gradient-2)"/>
+    <path id="moon" d="M81 32.5 C81 25.111 86.526 19.014 93.671 18.114 C92.303 20.063 91.5 22.438 91.5 25 C91.5 31.627 96.873 37 103.5 37 C105.785 37 107.921 36.361 109.739 35.253 C108.453 41.944 102.567 47 95.5 47 C87.492 47 81 40.508 81 32.5 Z" fill="url(#linear-gradient-2)"/>
+    <polygon id="star-1" points="110.5,37.9 111.561,41.439 115.1,42.5 111.561,43.561 110.5,47.1 109.439,43.561 105.9,42.5 109.439,41.439" fill="#ffd466"/>
+    <polygon id="star-2" points="100,23.5 100.707,25.793 103,26.5 100.707,27.207 100,29.5 99.293,27.207 97,26.5 99.293,25.793" fill="#ffd466"/>
+    <path id="cloud-light" d="M144 48 C139.156 47.931 135.139 44.229 134.678 39.406 C134.216 34.584 137.457 30.186 142.2 29.2 C142.946 26.834 144.635 24.881 146.869 23.802 C149.103 22.723 151.683 22.613 154 23.5 C156.898 18.939 162.237 16.545 167.57 17.416 C172.903 18.287 177.203 22.254 178.5 27.5 C184.161 28.19 188.19 33.339 187.5 39 C186.81 44.661 181.661 48.69 176 48 Z" fill="url(#linear-gradient-3)" stroke="#a3b5d1" stroke-width="1.2" stroke-miterlimit="10"/>
+    <path id="cloud-grey" d="M208 48 C203.156 47.931 199.139 44.229 198.678 39.406 C198.216 34.584 201.457 30.186 206.2 29.2 C206.946 26.834 208.635 24.881 210.869 23.802 C213.103 22.723 215.683 22.613 218 23.5 C220.898 18.939 226.237 16.545 231.57 17.416 C236.903 18.287 241.203 22.254 242.5 27.5 C248.161 28.19 252.19 33.339 251.5 39 C250.81 44.661 245.661 48.69 240 48 Z" fill="url(#linear-gradient-4)"/>
+    <path id="cloud-dark" d="M272 48 C267.156 47.931 263.139 44.229 262.678 39.406 C262.216 34.584 265.457 30.186 270.2 29.2 C270.946 26.834 272.635 24.881 274.869 23.802 C277.103 22.723 279.683 22.613 282 23.5 C284.898 18.939 290.237 16.545 295.57 17.416 C300.903 18.287 305.203 22.254 306.5 27.5 C312.161 28.19 316.19 33.339 315.5 39 C314.81 44.661 309.661 48.69 304 48 Z" fill="url(#linear-gradient-5)"/>
+    <line id="drop" x1="337.5" y1="20" x2="334.5" y2="27" fill="none" stroke="#3b9bf2" stroke-width="3.2" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="flake-a" x1="352" y1="19.4" x2="352" y2="27.6" fill="none" stroke="#7cbdf6" stroke-width="1.9" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="flake-b" x1="348.45" y1="21.45" x2="355.55" y2="25.55" fill="none" stroke="#7cbdf6" stroke-width="1.9" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="flake-c" x1="348.45" y1="25.55" x2="355.55" y2="21.45" fill="none" stroke="#7cbdf6" stroke-width="1.9" stroke-linecap="round" stroke-miterlimit="10"/>
+    <polygon id="bolt" points="371,14 362.5,27 367.5,27 364.5,38 375,24 369.8,24 373.5,14" fill="url(#linear-gradient-6)"/>
+    <line id="fog-1" x1="396" y1="44" x2="434" y2="44" fill="none" stroke="#b4c2d6" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="fog-2" x1="403" y1="51" x2="440" y2="51" fill="none" stroke="#a3b3ca" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line id="fog-3" x1="394" y1="58" x2="426" y2="58" fill="none" stroke="#94a5be" stroke-width="3.6" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="cirrus-1" d="M394 16 C404 11 414 19 426 14" fill="none" stroke="#d3ddeb" stroke-width="3.2" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="cirrus-2" d="M402 24 C414 18 426 27 442 20" fill="none" stroke="#bfccdf" stroke-width="3.2" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path id="cirrus-3" d="M392 31 C402 27 410 33 420 29" fill="none" stroke="#aebdd3" stroke-width="3.2" stroke-linecap="round" stroke-miterlimit="10"/>
+  </g>
+</svg>

@@ -1293,6 +1293,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-weather-applet"
+version = "0.0.0"
+dependencies = [
+ "cosmic-applet-update",
+ "cosmic-weather-core",
+ "cosmic-weather-meteoswiss",
+ "cosmic-weather-openmeteo",
+ "directories",
+ "futures",
+ "libcosmic",
+ "notify-rust",
+ "open",
+ "semver",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "cosmic-weather-core"
 version = "0.0.0"
 dependencies = [
