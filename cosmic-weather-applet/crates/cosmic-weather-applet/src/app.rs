@@ -97,6 +97,7 @@ pub enum Message {
     /// Moves a panel item towards the start, or the end.
     MoveItem(PanelItem, bool),
     SetAnimations(bool),
+    SetForecastDays(u8),
     SetRefresh(u32),
     SetCheckUpdates(bool),
     CheckUpdate,
@@ -442,6 +443,9 @@ impl App {
             }
             Message::SetAnimations(on) => {
                 self.save(|config, handler| config.set_animations(handler, on));
+            }
+            Message::SetForecastDays(days) => {
+                self.save(|config, handler| config.set_forecast_days(handler, days));
             }
             Message::SetRefresh(minutes) => {
                 self.save(|config, handler| config.set_refresh_minutes(handler, minutes));

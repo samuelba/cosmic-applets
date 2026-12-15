@@ -183,6 +183,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     settings.page = Page::Settings;
     settings.open.insert(Section::PanelItems);
     settings.open.insert(Section::Temperature);
+    settings.open.insert(Section::Days);
     save(
         &folder.join("settings-dark.png"),
         &popup(&settings, &dark, 1200.0),

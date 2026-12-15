@@ -128,7 +128,7 @@ fn the_forecast_is_asked_for_by_coordinates_and_model() {
 
     let paths: Vec<_> = server.requests().into_iter().map(|r| r.path).collect();
     assert!(paths[0].starts_with("/v1/forecast?latitude=40.7143&longitude=-74.0060&current="));
-    assert!(paths[0].ends_with("&timezone=auto&timeformat=unixtime&forecast_days=7"));
+    assert!(paths[0].ends_with("&timezone=auto&timeformat=unixtime&forecast_days=16"));
     assert!(!paths[0].contains(' '));
     assert!(paths[1].starts_with("/v1/forecast?latitude=47.4243&longitude=8.5473&"));
     assert!(paths[1].ends_with("&models=meteoswiss_icon_seamless"));

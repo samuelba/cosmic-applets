@@ -64,6 +64,8 @@ pub struct Config {
     pub time_24h: bool,
     /// What the panel shows, in this order.
     pub panel_items: Vec<PanelItem>,
+    /// How many days the popup lists, today included, as far as the source forecasts.
+    pub forecast_days: u8,
     /// Whether the popup's sky moves.
     pub animations: bool,
     pub refresh_minutes: u32,
@@ -84,6 +86,7 @@ impl Default for Config {
             units: Units::default(),
             time_24h: true,
             panel_items: vec![PanelItem::Icon, PanelItem::Temperature],
+            forecast_days: 7,
             animations: true,
             refresh_minutes: Refresh::DEFAULT_MINUTES,
             check_updates: true,

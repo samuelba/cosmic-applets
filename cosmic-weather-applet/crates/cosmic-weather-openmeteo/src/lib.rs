@@ -28,7 +28,7 @@ relative_humidity_2m,uv_index\
 &daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,\
 precipitation_probability_max,sunrise,sunset,sunshine_duration,uv_index_max,wind_speed_10m_max,\
 wind_gusts_10m_max,wind_direction_10m_dominant\
-&timezone=auto&timeformat=unixtime&forecast_days=7";
+&timezone=auto&timeformat=unixtime&forecast_days=16";
 
 #[derive(Debug, Clone)]
 pub struct OpenMeteo {

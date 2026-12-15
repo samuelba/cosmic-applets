@@ -85,15 +85,15 @@ command to run. Turn the check off in the applet's settings (the gear in the pop
 | **Panel** | The weather's icon and the temperature, and whatever else you switch on: the weather in words, the day's high and low, the chance of rain, the amount of rain, the wind, the gusts, the next sunrise or sunset, the felt temperature. You choose their order. A vertical panel shows the icon and the temperature. |
 | **Now** | The temperature, the weather in words and the day's high and low, over the sky of the moment. |
 | **Warnings** | MeteoSwiss's warnings for the place, with their level and until when they hold. |
-| **Hours** | A chart of the chosen day: the temperature, the precipitation with the range it may fall in, the chance of it, and the weather every three hours. Night is shaded. |
-| **Days** | The days ahead, each with its weather, its precipitation and a bar from its low to its high. Click a day to see its hours and details. |
+| **Hours** | A chart of the chosen day: the weather every three hours, the minutes of sunshine in each hour, the temperature, the precipitation with the range it may fall in, and the chance of it. Night is shaded. The chart is as tall on a dry day as on a wet one. |
+| **Days** | The days ahead, as many as you choose up to what the source forecasts, each with its weather, its precipitation and a bar from its low to its high. Click a day to see its hours and details. |
 | **Details** | Wind and gusts, precipitation, sunrise and sunset, hours of sunshine, and the humidity and UV index where the source has them. |
 
 ### The sky
 
 The top of the popup is painted from the weather: the sky's colour from the height of the sun,
-the sun or the moon in its phase, stars, clouds that drift with the wind, fog, rain, snow and
-lightning. It moves only while the popup is open. **Moving sky** in the settings makes it stand
+the sun or the moon in its phase, twinkling stars and now and then a shooting star, clouds that
+drift with the wind, fog, rain, snow and lightning. A clear day has nothing that moves. It moves only while the popup is open. **Moving sky** in the settings makes it stand
 still.
 
 ### Settings
@@ -101,9 +101,11 @@ still.
 The gear in the popup opens them.
 
 * **Places.** Search by name, or by postal code for Switzerland, and add as many as you like.
-  The arrows beside the place's name switch between them.
+  The arrows and dots at the top right of the popup switch between them.
 * **Source.** *Automatic* uses MeteoSwiss in Switzerland and Open-Meteo elsewhere. You can force
   either one.
+* **Days ahead.** From 3 to 16 days, as far as the source goes: MeteoSwiss forecasts 6 days,
+  Open-Meteo 16.
 * **Units.** °C or °F; km/h, m/s, mph, knots or Beaufort; mm or inches; a 24-hour clock or not.
   The first place you add sets them by its country.
 * **Refresh.** How often the forecast is fetched, from every 5 minutes to every hour. A source

@@ -24,6 +24,7 @@ pub enum Section {
     Speed,
     Precipitation,
     Refresh,
+    Days,
     PanelItems,
 }
 
@@ -113,7 +114,7 @@ pub struct Model {
     /// The sky behind the weather, while the popup shows it.
     pub sky: Option<Sky>,
     /// The drawing of the chart, kept until what it shows changes.
-    pub chart: cosmic::widget::canvas::Cache,
+    pub chart: crate::view::chart::Drawing,
     /// The version that is running.
     pub version: &'static str,
 }
@@ -135,7 +136,7 @@ impl Model {
             demo: None,
             scene_time: 0.0,
             sky: None,
-            chart: cosmic::widget::canvas::Cache::new(),
+            chart: crate::view::chart::Drawing::default(),
             version: env!("CARGO_PKG_VERSION"),
         };
         model.set_weather(None);
@@ -198,8 +199,11 @@ impl Model {
     pub fn day_index(&self) -> Option<usize> {
         let days = self.weather.as_ref()?.days.len();
         let today = self.today();
+        let end = today.map_or(days, |today| {
+            days.min(today + usize::from(self.config.forecast_days))
+        });
         self.selected_day
-            .filter(|index| *index < days && today.is_none_or(|today| *index >= today))
+            .filter(|index| *index < end && today.is_none_or(|today| *index >= today))
             .or(today)
     }
 
@@ -214,6 +218,7 @@ impl Model {
             .iter()
             .flat_map(|forecast| forecast.days.iter().enumerate())
             .filter(move |(index, _)| *index >= first)
+            .take(usize::from(self.config.forecast_days))
     }
 
     /// The installed version is newer than the running one: a restart finishes the update.
@@ -345,6 +350,20 @@ pub mod tests {
                 Some(condition)
             );
         }
+    }
+
+    #[test]
+    fn only_the_chosen_number_of_days_is_listed_and_charted() {
+        let mut model = model();
+        model.config.forecast_days = 2;
+        let listed: Vec<usize> = model.days().map(|(index, _)| index).collect();
+        assert_eq!(listed, [0, 1]);
+        model.selected_day = Some(2);
+        assert_eq!(model.day_index(), Some(0), "a day beyond the list");
+        model.selected_day = Some(1);
+        assert_eq!(model.day_index(), Some(1));
+        model.config.forecast_days = 16;
+        assert_eq!(model.days().count(), forecast().days.len());
     }
 
     #[test]

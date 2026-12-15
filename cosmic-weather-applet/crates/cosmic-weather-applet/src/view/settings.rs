@@ -17,6 +17,8 @@ use crate::model::{Model, Section};
 
 /// How often a forecast can be fetched, in minutes.
 const REFRESH_CHOICES: [u32; 5] = [5, 10, 15, 30, 60];
+/// How many days the popup can list.
+const DAY_CHOICES: [u8; 6] = [3, 5, 7, 10, 14, 16];
 
 pub fn page(model: &Model) -> El<'_> {
     let mut items: Vec<El<'_>> = vec![heading_row("Settings", true, None)];
@@ -137,7 +139,7 @@ fn places(model: &Model) -> Vec<El<'_>> {
                     select.into(),
                     step("go-up-symbolic", true, index > 0),
                     step("go-down-symbolic", false, index + 1 < saved.len()),
-                    widget::button::icon(icon::from_name("user-trash-symbolic"))
+                    widget::button::icon(icon::from_name("edit-delete-symbolic"))
                         .on_press(Message::RemoveLocation(index))
                         .into(),
                 ])
@@ -176,6 +178,7 @@ fn sources(model: &Model) -> Vec<El<'_>> {
             ));
         }
     }
+    items.extend(days(model));
     let refresh = model.config.refresh().interval().as_secs() / 60;
     let open = model.open.contains(&Section::Refresh);
     items.push(expander(
@@ -260,6 +263,30 @@ fn units(model: &Model) -> Vec<El<'_>> {
             })
             .collect(),
     );
+    items
+}
+
+fn days(model: &Model) -> Vec<El<'_>> {
+    let chosen = model.config.forecast_days;
+    let open = model.open.contains(&Section::Days);
+    let mut items = vec![expander(
+        "Days ahead",
+        format!("{chosen} days"),
+        open,
+        Message::Toggle(Section::Days),
+    )];
+    if open {
+        for days in DAY_CHOICES {
+            items.push(choice(
+                format!("{days} days"),
+                days == chosen,
+                Message::SetForecastDays(days),
+            ));
+        }
+        items.push(indented(caption_line(
+            "As many as the source forecasts: MeteoSwiss 6 days, Open-Meteo up to 16.",
+        )));
+    }
     items
 }
 

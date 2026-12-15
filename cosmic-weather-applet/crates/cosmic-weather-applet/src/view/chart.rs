@@ -1,5 +1,8 @@
-//! The chosen day by the hour: the weather's icons, the temperature as a line, and what falls
-//! as bars with the chance of it.
+//! The chosen day by the hour: the weather's icons, the sunshine, the temperature as a line, and
+//! what falls as bars with the chance of it. Every day takes the same room, so that the popup
+//! keeps its height from one day to the next.
+
+use std::cell::Cell;
 
 use cosmic::iced::alignment::{Horizontal, Vertical};
 use cosmic::iced::core::svg;
@@ -19,11 +22,19 @@ use crate::palette;
 const PAD: f32 = 14.0;
 const ICON: f32 = 24.0;
 const ICON_Y: f32 = 16.0;
-const LINE_TOP: f32 = 56.0;
-const LINE_BOTTOM: f32 = 108.0;
-const BARS_HEIGHT: f32 = 32.0;
-/// How much room a row of labels takes.
-const ROW: f32 = 18.0;
+/// Where the sunshine's bars stand, and how tall a whole hour of sun makes them.
+const SUN_BOTTOM: f32 = 54.0;
+const SUN_HEIGHT: f32 = 18.0;
+const LINE_TOP: f32 = 74.0;
+const LINE_BOTTOM: f32 = 126.0;
+const BARS_HEIGHT: f32 = 26.0;
+/// Where what falls stands, and where the temperature's area fades out.
+const BASELINE: f32 = LINE_BOTTOM + 8.0 + BARS_HEIGHT;
+const CHANCES_Y: f32 = BASELINE + 12.0;
+const HOURS_Y: f32 = CHANCES_Y + 18.0;
+const HEIGHT: f32 = HOURS_Y + 14.0;
+/// Where the shading of the night and the mark of the present begin.
+const SHADE_TOP: f32 = SUN_BOTTOM - SUN_HEIGHT - 4.0;
 const LABEL_SIZE: f32 = 11.0;
 /// The least amount in mm, and the least chance in percent, that are worth showing.
 const LEAST_AMOUNT: f32 = 0.05;
@@ -34,6 +45,33 @@ const STEP: u8 = 3;
 const LEAST_SPAN: f32 = 6.0;
 /// The amount in mm the bars are scaled to at least, so drizzle stays small.
 const LEAST_PEAK: f32 = 2.0;
+
+/// The chart as last drawn, and the colour of its text, which the theme sets.
+#[derive(Debug, Default)]
+pub struct Drawing {
+    cache: canvas::Cache,
+    ink: Cell<Option<Color>>,
+}
+
+impl Drawing {
+    pub fn clear(&self) {
+        self.cache.clear();
+    }
+
+    /// The chart as last drawn, unless the theme changed its text's colour since.
+    fn draw(
+        &self,
+        renderer: &cosmic::Renderer,
+        size: Size,
+        ink: Color,
+        paint: impl FnOnce(&mut Frame),
+    ) -> Geometry<cosmic::Renderer> {
+        if self.ink.replace(Some(ink)) != Some(ink) {
+            self.cache.clear();
+        }
+        self.cache.draw(renderer, size, paint)
+    }
+}
 
 /// Where the hours lie from left to right.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -60,45 +98,15 @@ impl Slots {
     }
 }
 
-/// Where the chart's rows lie from top to bottom. A day on which nothing falls needs no bars,
-/// and one without a chance of it no row of chances.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Rows {
-    /// Where the bars stand, and where the temperature's area fades out.
-    pub baseline: f32,
-    pub bars: bool,
-    pub chances: Option<f32>,
-    pub hours: f32,
-    pub height: f32,
-}
-
-impl Rows {
-    pub fn of(hours: &[Hour]) -> Self {
-        let bars = hours.iter().any(|hour| most(hour) >= LEAST_AMOUNT);
-        let chance = chances(hours)
-            .iter()
-            .any(|(_, chance)| *chance >= LEAST_CHANCE);
-        let baseline = if bars {
-            LINE_BOTTOM + 16.0 + BARS_HEIGHT
-        } else {
-            LINE_BOTTOM + 14.0
-        };
-        let chances = chance.then_some(baseline + 12.0);
-        let hours = chances.unwrap_or(baseline - 4.0) + ROW;
-        Self {
-            baseline,
-            bars,
-            chances,
-            hours,
-            height: hours + 14.0,
-        }
-    }
-}
-
 /// The most that may fall in an hour: the top of the likely range when the source gives one.
 fn most(hour: &Hour) -> f32 {
     hour.precipitation_range
         .map_or(hour.precipitation, |(_, most)| most.max(hour.precipitation))
+}
+
+/// How much of an hour the sun shines, from 0 to 1.
+pub fn sun_share(minutes: f32) -> f32 {
+    (minutes / 60.0).clamp(0.0, 1.0)
 }
 
 /// Maps values to heights: the highest value at the top.
@@ -198,15 +206,9 @@ pub fn view(model: &Model) -> Option<El<'_>> {
     if hours.len() < 2 {
         return None;
     }
-    let rows = Rows::of(hours);
-    let chart = Canvas::new(Chart {
-        model,
-        day,
-        hours,
-        rows,
-    })
-    .width(Length::Fill)
-    .height(Length::Fixed(rows.height));
+    let chart = Canvas::new(Chart { model, day, hours })
+        .width(Length::Fill)
+        .height(Length::Fixed(HEIGHT));
     Some(widget::container(chart).padding([4, 0, 0, 0]).into())
 }
 
@@ -214,7 +216,6 @@ struct Chart<'a> {
     model: &'a Model,
     day: &'a Day,
     hours: &'a [Hour],
-    rows: Rows,
 }
 
 impl canvas::Program<Message, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
@@ -229,18 +230,22 @@ impl canvas::Program<Message, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
         _cursor: mouse::Cursor,
     ) -> Vec<Geometry<cosmic::Renderer>> {
         let ink: Color = theme.cosmic().on_bg_color().into();
-        let drawing = self.model.chart.draw(renderer, bounds.size(), |frame| {
-            let slots = Slots {
-                width: frame.width(),
-                count: self.hours.len(),
-            };
-            self.night(frame, slots, ink);
-            self.icons(frame, slots);
-            self.temperature(frame, slots, ink);
-            self.precipitation(frame, slots, ink);
-            self.axis(frame, slots, ink);
-            self.now(frame, slots, ink);
-        });
+        let drawing = self
+            .model
+            .chart
+            .draw(renderer, bounds.size(), ink, |frame| {
+                let slots = Slots {
+                    width: frame.width(),
+                    count: self.hours.len(),
+                };
+                self.night(frame, slots, ink);
+                self.icons(frame, slots);
+                self.sunshine(frame, slots, ink);
+                self.temperature(frame, slots, ink);
+                self.precipitation(frame, slots, ink);
+                self.axis(frame, slots, ink);
+                self.now(frame, slots, ink);
+            });
         vec![drawing]
     }
 }
@@ -310,11 +315,8 @@ impl Chart<'_> {
         for (from, to) in [(0.0, rise), (set, end)] {
             if to > from {
                 let shape = Path::rounded_rectangle(
-                    Point::new(slots.x(from), LINE_TOP - 22.0),
-                    Size::new(
-                        slots.x(to) - slots.x(from),
-                        self.rows.baseline - LINE_TOP + 22.0,
-                    ),
+                    Point::new(slots.x(from), SHADE_TOP),
+                    Size::new(slots.x(to) - slots.x(from), BASELINE - SHADE_TOP),
                     4.0.into(),
                 );
                 frame.fill(&shape, shade);
@@ -346,6 +348,42 @@ impl Chart<'_> {
         }
     }
 
+    /// How many minutes of each hour the sun shines, as bars up to a whole hour.
+    fn sunshine(&self, frame: &mut Frame, slots: Slots, ink: Color) {
+        if self
+            .hours
+            .iter()
+            .all(|hour| hour.sunshine_minutes.is_none())
+        {
+            return;
+        }
+        frame.stroke(
+            &Path::line(
+                Point::new(slots.x(0.0), SUN_BOTTOM + 0.5),
+                Point::new(slots.width - PAD, SUN_BOTTOM + 0.5),
+            ),
+            Stroke::default()
+                .with_color(palette::alpha(ink, 0.1))
+                .with_width(1.0),
+        );
+        let width = (slots.slot() * 0.5).max(2.0);
+        for (index, hour) in self.hours.iter().enumerate() {
+            let Some(share) = hour.sunshine_minutes.map(sun_share) else {
+                continue;
+            };
+            if share < 0.02 {
+                continue;
+            }
+            let height = (SUN_HEIGHT * share).max(1.5);
+            let shape = Path::rounded_rectangle(
+                Point::new(slots.middle(index) - width / 2.0, SUN_BOTTOM - height),
+                Size::new(width, height),
+                (width / 2.0).min(2.0).into(),
+            );
+            frame.fill(&shape, palette::alpha(palette::SUN, 0.4 + 0.5 * share));
+        }
+    }
+
     fn temperature(&self, frame: &mut Frame, slots: Slots, ink: Color) {
         let scale = temperature_scale(self.hours, LINE_TOP, LINE_BOTTOM);
         let points: Vec<(f32, f32)> = self
@@ -365,7 +403,7 @@ impl Chart<'_> {
             frame.fill(&self.likely_band(slots, scale), warmth(scale, 0.16));
         }
 
-        let baseline = self.rows.baseline;
+        let baseline = BASELINE;
         let area = Path::new(|builder| {
             trace(builder, &points);
             builder.line_to(Point::new(last.0, baseline));
@@ -431,7 +469,7 @@ impl Chart<'_> {
 
     fn precipitation(&self, frame: &mut Frame, slots: Slots, ink: Color) {
         let units = self.model.config.units;
-        let baseline = self.rows.baseline;
+        let baseline = BASELINE;
         frame.stroke(
             &Path::line(
                 Point::new(slots.x(0.0), baseline + 0.5),
@@ -441,7 +479,7 @@ impl Chart<'_> {
                 .with_color(palette::alpha(ink, 0.14))
                 .with_width(1.0),
         );
-        if self.rows.bars {
+        if self.hours.iter().any(|hour| most(hour) >= LEAST_AMOUNT) {
             let peak = self.hours.iter().map(most).fold(LEAST_PEAK, f32::max);
             let scale = Scale {
                 low: 0.0,
@@ -487,14 +525,16 @@ impl Chart<'_> {
                 frame.fill_text(label(amount, x, y, palette::alpha(ink, 0.8)));
             }
         }
-        let Some(row) = self.rows.chances else {
-            return;
-        };
         for (middle, chance) in chances(self.hours) {
             if chance >= LEAST_CHANCE {
                 let strength = 0.55 + 0.45 * f32::from(chance.min(100)) / 100.0;
                 let color = palette::alpha(palette::mix(ink, palette::RAIN, 0.75), strength);
-                frame.fill_text(label(format!("{chance}%"), slots.x(middle), row, color));
+                frame.fill_text(label(
+                    format!("{chance}%"),
+                    slots.x(middle),
+                    CHANCES_Y,
+                    color,
+                ));
             }
         }
     }
@@ -509,14 +549,11 @@ impl Chart<'_> {
                 frame.fill_text(label(
                     name,
                     x.max(PAD + 8.0),
-                    self.rows.hours,
+                    HOURS_Y,
                     palette::alpha(ink, 0.6),
                 ));
                 frame.stroke(
-                    &Path::line(
-                        Point::new(x, self.rows.baseline + 1.0),
-                        Point::new(x, self.rows.baseline + 5.0),
-                    ),
+                    &Path::line(Point::new(x, BASELINE + 1.0), Point::new(x, BASELINE + 5.0)),
                     Stroke::default()
                         .with_color(palette::alpha(ink, 0.25))
                         .with_width(1.0),
@@ -532,10 +569,7 @@ impl Chart<'_> {
         };
         let x = slots.x(at);
         frame.stroke(
-            &Path::line(
-                Point::new(x, LINE_TOP - 22.0),
-                Point::new(x, self.rows.baseline),
-            ),
+            &Path::line(Point::new(x, SHADE_TOP), Point::new(x, BASELINE)),
             Stroke {
                 style: Style::Solid(palette::alpha(ink, 0.5)),
                 width: 1.0,
@@ -635,21 +669,11 @@ mod tests {
     }
 
     #[test]
-    fn a_dry_day_needs_less_room() {
-        let dry = Rows::of(&[Hour::default(); 24]);
-        assert!(!dry.bars && dry.chances.is_none());
-        let mut hours = vec![Hour::default(); 24];
-        hours[3].precipitation_probability = Some(40);
-        let maybe = Rows::of(&hours);
-        assert!(!maybe.bars && maybe.chances.is_some());
-        hours[3].precipitation_range = Some((0.0, 1.2));
-        let wet = Rows::of(&hours);
-        assert!(wet.bars);
-        assert!(dry.height < maybe.height && maybe.height < wet.height);
-        for rows in [dry, maybe, wet] {
-            assert!(rows.baseline > LINE_BOTTOM && rows.hours > rows.baseline - 4.0);
-            assert!(rows.height > rows.hours);
-        }
+    fn an_hour_of_sun_fills_its_bar_and_no_more() {
+        assert!(sun_share(0.0).abs() < f32::EPSILON);
+        assert!((sun_share(30.0) - 0.5).abs() < f32::EPSILON);
+        assert!((sun_share(75.0) - 1.0).abs() < f32::EPSILON);
+        assert!(sun_share(-3.0).abs() < f32::EPSILON);
     }
 
     #[test]
