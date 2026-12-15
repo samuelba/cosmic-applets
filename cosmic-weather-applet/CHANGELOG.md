@@ -1,1 +1,25 @@
 # Changelog
+
+## 0.1.0 (2026-12-15)
+
+
+### Features
+
+* **meteoswiss:** read MeteoSwiss's local forecast and its list of points ([650f84b](https://github.com/samuelba/cosmic-applets/commit/650f84b5ca9de56569901d7e12cae849b3b4f3d3))
+* **openmeteo:** read Open-Meteo's forecasts and find places by name ([a14af88](https://github.com/samuelba/cosmic-applets/commit/a14af8895e1d2cb74cd8eea0786b2089b873edcb))
+* **weather-core:** model forecasts, units and what the providers share ([5da5aea](https://github.com/samuelba/cosmic-applets/commit/5da5aea69735052daa6bdb00998a8254e1f440d8))
+* **weather:** choose how many days to show and chart the sunshine ([3ef6f4e](https://github.com/samuelba/cosmic-applets/commit/3ef6f4efe2a232256d779f4249c577aca355bb35))
+* **weather:** choose how many days to show and chart the sunshine ([de063eb](https://github.com/samuelba/cosmic-applets/commit/de063eb4b7e45b19ff1d77e66d124bb156f6e006))
+* **weather:** draw coloured icons for every condition, by day and by night ([7544802](https://github.com/samuelba/cosmic-applets/commit/75448024ad4984aa31c21be97b292400e4b7b969))
+* **weather:** let a shooting star cross a clear night now and then ([24da317](https://github.com/samuelba/cosmic-applets/commit/24da317240c51dcc173d1a8eefd424ced2a1e96e))
+* **weather:** paint a moving sky behind the weather ([6a1d04c](https://github.com/samuelba/cosmic-applets/commit/6a1d04cefa3882468fc377f671cf2f3e2d9e05f5))
+* **weather:** show the weather in the panel and its forecast in a popup ([43ef3f7](https://github.com/samuelba/cosmic-applets/commit/43ef3f71897b17f9674a9c95ed3d93b44a18acc3))
+* **weather:** switch places with arrows and dots on the sky ([fc11dbb](https://github.com/samuelba/cosmic-applets/commit/fc11dbb2a7c5381b1401a1f811a4b447fd63dc66))
+
+
+### Bug Fixes
+
+* brace the tag prefix in the installers ([7b39f04](https://github.com/samuelba/cosmic-applets/commit/7b39f04c2df48dff99578bd5d2277389c3e841a6))
+* **weather:** draw the sunrise and sunset as large as the other details ([27711cc](https://github.com/samuelba/cosmic-applets/commit/27711cc69df72869465627a97779906b2b0920b2))
+
+## Changelog
