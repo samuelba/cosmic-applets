@@ -1,7 +1,13 @@
-# COSMIC applets
+<h1 align="center">COSMIC applets</h1>
 
-[![CI](https://github.com/samuelba/cosmic-applets/actions/workflows/ci.yml/badge.svg)](https://github.com/samuelba/cosmic-applets/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/samuelba/cosmic-applets)](LICENSE)
+<p align="center">
+  <img src="docs/icon.svg" width="128" alt="The icon: a panel with three applets, the middle one with its popup open on a ringed planet">
+</p>
+
+<p align="center">
+  <a href="https://github.com/samuelba/cosmic-applets/actions/workflows/ci.yml"><img src="https://github.com/samuelba/cosmic-applets/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/samuelba/cosmic-applets" alt="License"></a>
+</p>
 
 Panel applets for the [COSMIC](https://system76.com/cosmic) desktop. Each one lives in its own
 folder and is released, packaged and updated on its own.
