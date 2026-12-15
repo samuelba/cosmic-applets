@@ -119,6 +119,8 @@ fn model(forecast: Forecast, location: Location, now: UnixTime) -> Model {
     };
     let mut model = Model::new(config, now);
     model.set_weather(Some(forecast));
+    model.scene_time = 6.0;
+    model.show_sky(true, view::SKY_SIZE, SCALE, false);
     model
 }
 
@@ -193,6 +195,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for night in [false, true] {
             let mut demo = model(swiss(ZURICH), zurich(), RECORDED);
             demo.demo = Some(Demo { condition, night });
+            demo.show_sky(true, view::SKY_SIZE, SCALE, false);
             let name = format!("{condition:?}-{}.png", if night { "night" } else { "day" });
             std::fs::create_dir_all(folder.join("scene"))?;
             save(

@@ -305,65 +305,8 @@ impl App {
         (count > 1).then_some((index + step) % count)
     }
 
-    fn animating(&self) -> bool {
-        self.popup.is_some() && self.model.page == Page::Main && self.model.config.animations
-    }
-}
-
-/// Runs work that waits for the network or the disk off the event loop.
-async fn blocking<T: Send + 'static>(
-    work: impl FnOnce() -> Result<T, Error> + Send + 'static,
-) -> Result<T, Error> {
-    tokio::task::spawn_blocking(work)
-        .await
-        .unwrap_or_else(|error| Err(Error::Interrupted(error.to_string())))
-}
-
-impl cosmic::Application for App {
-    type Executor = cosmic::executor::Default;
-    type Flags = ();
-    type Message = Message;
-    const APP_ID: &'static str = APP_ID;
-
-    fn core(&self) -> &Core {
-        &self.core
-    }
-
-    fn core_mut(&mut self) -> &mut Core {
-        &mut self.core
-    }
-
-    fn init(core: Core, (): ()) -> (Self, Task<Message>) {
-        let (config_handler, config) = crate::config::load(APP_ID);
-        let mut model = Model::new(config, now());
-        model.update.kind = APPLET.install_kind(std::env::current_exe().ok().as_deref());
-        model.demo = std::env::var("COSMIC_WEATHER_DEMO")
-            .ok()
-            .and_then(|demo| Demo::parse(&demo));
-        let mut app = Self {
-            core,
-            popup: None,
-            config_handler,
-            services: Arc::new(Services::from_env()),
-            model,
-            failures: 0,
-            next_fetch: 0,
-            fetch: 0,
-            checking_update: false,
-        };
-        let mut tasks = vec![app.show_active()];
-        if app.update_due() {
-            tasks.push(cosmic::task::message(Message::CheckUpdate));
-        }
-        (app, Task::batch(tasks))
-    }
-
-    fn on_close_requested(&self, id: Id) -> Option<Message> {
-        Some(Message::PopupClosed(id))
-    }
-
     #[allow(clippy::too_many_lines)]
-    fn update(&mut self, message: Message) -> Task<Message> {
+    fn handle(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::PopupClosed(id) => {
                 if self.popup == Some(id) {
@@ -548,6 +491,73 @@ impl cosmic::Application for App {
             }
         }
         Task::none()
+    }
+
+    fn animating(&self) -> bool {
+        self.popup.is_some() && self.model.page == Page::Main && self.model.config.animations
+    }
+}
+
+/// Runs work that waits for the network or the disk off the event loop.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, Error> + Send + 'static,
+) -> Result<T, Error> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .unwrap_or_else(|error| Err(Error::Interrupted(error.to_string())))
+}
+
+impl cosmic::Application for App {
+    type Executor = cosmic::executor::Default;
+    type Flags = ();
+    type Message = Message;
+    const APP_ID: &'static str = APP_ID;
+
+    fn core(&self) -> &Core {
+        &self.core
+    }
+
+    fn core_mut(&mut self) -> &mut Core {
+        &mut self.core
+    }
+
+    fn init(core: Core, (): ()) -> (Self, Task<Message>) {
+        let (config_handler, config) = crate::config::load(APP_ID);
+        let mut model = Model::new(config, now());
+        model.update.kind = APPLET.install_kind(std::env::current_exe().ok().as_deref());
+        model.demo = std::env::var("COSMIC_WEATHER_DEMO")
+            .ok()
+            .and_then(|demo| Demo::parse(&demo));
+        let mut app = Self {
+            core,
+            popup: None,
+            config_handler,
+            services: Arc::new(Services::from_env()),
+            model,
+            failures: 0,
+            next_fetch: 0,
+            fetch: 0,
+            checking_update: false,
+        };
+        let mut tasks = vec![app.show_active()];
+        if app.update_due() {
+            tasks.push(cosmic::task::message(Message::CheckUpdate));
+        }
+        (app, Task::batch(tasks))
+    }
+
+    fn on_close_requested(&self, id: Id) -> Option<Message> {
+        Some(Message::PopupClosed(id))
+    }
+
+    fn update(&mut self, message: Message) -> Task<Message> {
+        let moved = matches!(message, Message::Frame);
+        let task = self.handle(message);
+        let visible = self.popup.is_some() && self.model.page == Page::Main;
+        let scale = self.core.scale_factor().clamp(1.0, 2.0);
+        self.model
+            .show_sky(visible, crate::view::SKY_SIZE, scale, moved);
+        task
     }
 
     fn subscription(&self) -> Subscription<Message> {

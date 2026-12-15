@@ -7,6 +7,7 @@ use cosmic_weather_core::{Clock, Condition, Day, Error, Forecast, Location, Mome
 use semver::Version;
 
 use crate::config::Config;
+use crate::scene::{Sky, Spec};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Page {
@@ -109,6 +110,8 @@ pub struct Model {
     pub demo: Option<Demo>,
     /// How long the popup's sky has been moving, in seconds.
     pub scene_time: f32,
+    /// The sky behind the weather, while the popup shows it.
+    pub sky: Option<Sky>,
     /// The drawing of the chart, kept until what it shows changes.
     pub chart: cosmic::widget::canvas::Cache,
     /// The version that is running.
@@ -131,6 +134,7 @@ impl Model {
             update: Update::default(),
             demo: None,
             scene_time: 0.0,
+            sky: None,
             chart: cosmic::widget::canvas::Cache::new(),
             version: env!("CARGO_PKG_VERSION"),
         };
@@ -153,6 +157,23 @@ impl Model {
         self.weather = weather;
         self.selected_day = None;
         self.chart.clear();
+    }
+
+    /// Keeps the sky in step with the weather: painted anew when the weather is another,
+    /// moved on when `moved`, and dropped while nobody sees it.
+    pub fn show_sky(&mut self, visible: bool, size: (f32, f32), scale: f32, moved: bool) {
+        let Some(spec) = Spec::of(self).filter(|_| visible) else {
+            self.sky = None;
+            return;
+        };
+        match &mut self.sky {
+            Some(sky) if sky.shows(&spec, scale) => {
+                if moved {
+                    sky.move_to(self.scene_time);
+                }
+            }
+            _ => self.sky = Some(Sky::new(spec, size, scale, self.scene_time)),
+        }
     }
 
     /// What holds now; `None` without a forecast or when it no longer reaches the present.
@@ -376,5 +397,43 @@ pub mod tests {
         let cleared = search.cleared();
         assert_eq!(cleared.generation, 5);
         assert!(cleared.query.is_empty() && !cleared.busy && !cleared.answered);
+    }
+
+    #[test]
+    fn the_sky_is_painted_while_it_is_seen_and_follows_the_weather() {
+        const SIZE: (f32, f32) = (80.0, 40.0);
+        let mut model = model();
+        model.show_sky(false, SIZE, 1.0, false);
+        assert!(model.sky.is_none());
+
+        model.show_sky(true, SIZE, 1.0, false);
+        let first = model.sky.as_ref().unwrap().frame.clone();
+        model.show_sky(true, SIZE, 1.0, false);
+        assert_eq!(model.sky.as_ref().unwrap().frame, first, "nothing moved");
+
+        model.scene_time = 2.0;
+        model.show_sky(true, SIZE, 1.0, true);
+        assert_ne!(
+            model.sky.as_ref().unwrap().frame,
+            first,
+            "the clouds drifted"
+        );
+
+        let drifted = model.sky.as_ref().unwrap().frame.clone();
+        model.demo = Demo::parse("snow,night");
+        model.show_sky(true, SIZE, 1.0, false);
+        assert_ne!(model.sky.as_ref().unwrap().frame, drifted, "other weather");
+        model.show_sky(true, SIZE, 2.0, false);
+        assert!(
+            model
+                .sky
+                .as_ref()
+                .unwrap()
+                .shows(&Spec::of(&model).unwrap(), 2.0)
+        );
+
+        model.set_weather(None);
+        model.show_sky(true, SIZE, 1.0, false);
+        assert!(model.sky.is_none());
     }
 }

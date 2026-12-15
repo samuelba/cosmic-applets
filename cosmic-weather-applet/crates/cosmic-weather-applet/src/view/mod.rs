@@ -1,7 +1,9 @@
 //! What the applet draws: the panel button and the popup's pages.
 
 pub mod chart;
+mod hero;
 mod main;
+pub use hero::SKY_SIZE;
 pub mod panel;
 mod settings;
 
