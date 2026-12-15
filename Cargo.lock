@@ -1238,6 +1238,7 @@ dependencies = [
  "libcosmic",
  "notify-rust",
  "open",
+ "png 0.18.1",
  "semver",
  "serde",
  "tokio",

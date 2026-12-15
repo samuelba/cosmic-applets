@@ -15,6 +15,14 @@ A panel applet for the [COSMIC](https://system76.com/cosmic) desktop that puts
 panel shows whether you are connected. Click it to connect, pick an exit node, find a device and
 copy its address, or send it a file.
 
+<p align="center">
+  <img src="docs/popup.png" width="720" alt="The popup in the light and the dark theme: Tailscale with its devices unfolded, each with its address and how it is reached, and NetBird below it, both connected">
+</p>
+
+<p align="center">
+  <img src="docs/sections.png" width="880" alt="Three more views of the popup: choosing an exit node, switching NetBird's networks on and off, and Taildrop with two received files and the devices to send to">
+</p>
+
 ## Install
 
 ```sh
@@ -123,7 +131,12 @@ Run these from the root of the repository.
 
 `cargo test --workspace` runs the tests. They run against fake daemons, so neither VPN has to be
 installed. `cargo run -p cosmic-vpn-tailscale --example status` prints what the applet would show
-for the Tailscale on this machine.
+for the Tailscale on this machine. To look at the applet without the panel or a VPN:
+
+```sh
+# The popup's pages as pictures, with made-up devices
+cargo run -p cosmic-vpn-applet --example snapshot -- /tmp/vpn-snapshots
+```
 
 ## License
 

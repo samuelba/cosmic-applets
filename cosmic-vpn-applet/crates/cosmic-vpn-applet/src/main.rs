@@ -1,10 +1,6 @@
 //! A COSMIC panel applet for Tailscale and NetBird.
 
-mod app;
-mod backends;
-mod config;
-mod icons;
-mod view;
+use cosmic_vpn_applet::app;
 
 fn main() -> cosmic::iced::Result {
     // The installer reads the version this way, without starting the applet.
