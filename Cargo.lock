@@ -1304,6 +1304,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-weather-meteoswiss"
+version = "0.0.0"
+dependencies = [
+ "cosmic-weather-core",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "cpufeatures"
 version = "0.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

@@ -1,0 +1,21 @@
+point_id;point_type_id;station_abbr;postal_code;point_name;point_type_de;point_type_fr;point_type_it;point_type_en;point_height_masl;point_coordinates_lv95_east;point_coordinates_lv95_north;point_coordinates_wgs84_lat;point_coordinates_wgs84_lon
+1;1;ARO;;Arosa;Station;Station;Stazione;Station;1878.0;2771031.0;1184830.0;46.792661;9.679014
+2;1;RAG;;Bad Ragaz;Station;Station;Stazione;Station;497.0;2756911.0;1209351.0;47.016631;9.502594
+1040;1;DUB;;Dübendorf;Station;Station;Stazione;Station;435.0;2690211.0;1250775.0;47.401611;8.633719
+100025;2;;1000;Lausanne 25;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;837.0;2542061.0;1156539.0;46.557622;6.683067
+100026;2;;1000;Lausanne 26;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;849.0;2543070.0;1156357.0;46.556072;6.696247
+120100;2;;1201;Genève;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;381.0;2500069.0;1118423.0;46.209839;6.143739
+301100;2;;3011;Bern;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;542.0;2600550.0;1199625.0;46.947708;7.445861
+392000;2;;3920;Zermatt;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;1610.0;2623981.0;1096538.0;46.019961;7.748289
+400100;2;;4001;Basel;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;255.0;2611290.0;1267348.0;47.55675;7.588633
+650000;2;;6500;Bellinzona;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;233.0;2722259.0;1117087.0;46.194139;9.022436
+727000;2;;7270;Davos Platz;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;1538.0;2782095.0;1185389.0;46.794753;9.824081
+800100;2;;8001;Zürich;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;409.0;2683348.0;1247414.0;47.372289;8.542189
+804600;2;;8046;Zürich;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;461.0;2680833.0;1252670.0;47.419872;8.509842
+805000;2;;8050;Zürich;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;433.0;2683797.0;1251734.0;47.411083;8.548942
+805100;2;;8051;Zürich;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;429.0;2686138.0;1251025.0;47.404406;8.579819
+805200;2;;8052;Zürich;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;436.0;2683649.0;1253196.0;47.42425;8.547253
+840000;2;;8400;Winterthur;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;441.0;2697223.0;1261882.0;47.500497;8.729017
+900000;2;;9000;St. Gallen;Zentrum Postleitzahl;Centre code postal;Centro codice postale;Postal code center;672.0;2746056.0;1254370.0;47.423922;9.374475
+213;3;;;Ouest romand;Point of Interest;Point of Interest;Point of Interest;Point of Interest;490.0;2562127.0;1184612.0;46.811586;6.942417
+230;3;;;Flachland Deutschschweiz;Point of Interest;Point of Interest;Point of Interest;Point of Interest;387.0;2648390.0;1248365.0;47.384339;8.079461
