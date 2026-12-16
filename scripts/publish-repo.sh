@@ -13,10 +13,10 @@
 # signed SHA256SUMS of every release in it, and refuses unless every package an applet's metadata
 # lists has the name and hash the release key signed for one of that applet's tags, and carries
 # only the fields the applet's packages have: its version and architecture from the signed file
-# name, and dependencies on system libraries alone, so nothing can conflict with, replace or
-# obsolete another package. apt and dnf check each package they download against the signed
-# metadata, so they only ever install those. Each applet's install.sh must be the one its newest
-# release signed.
+# name, and dependencies on system libraries and the packages listed for it below alone, so nothing
+# can conflict with, replace or obsolete another package. apt and dnf check each package they
+# download against the signed metadata, so they only ever install those. Each applet's install.sh
+# must be the one its newest release signed.
 #
 # Needs gh (logged in), gpg and gpgv, jq, sha256sum, and minisign or rsign. Signs with the key
 # $COSMIC_APPLETS_REPO_KEY names, or else the one in the applet's packaging/repo/<applet>.asc.
@@ -41,6 +41,10 @@ trap 'rm -rf -- "$work"' EXIT
 trap 'exit 130' INT TERM
 site="$work/site"
 sha256() { sha256sum <"$1" | cut -d' ' -f1; }
+
+# The package besides system libraries that an applet's Cargo.toml makes its deb and rpm depend on.
+declare -A deb_depends=([cosmic-network-applet]=network-manager)
+declare -A rpm_requires=([cosmic-network-applet]=NetworkManager)
 
 # --- The run --------------------------------------------------------------------------------
 
@@ -163,8 +167,8 @@ check_apt() {
         [[ -s "$packages" ]] || continue
         # One "<sha256> <tag>/<name>" per stanza that has only the fields cargo-deb and
         # apt-ftparchive write, for the applet at the version and architecture its signed file
-        # name says. Depends holds the system libraries cargo-deb found.
-        awk -v RS= -F '\n' -v want="$arch" -v applet="$applet" '
+        # name says. Depends holds the system libraries cargo-deb found and the applet's deb_depends.
+        awk -v RS= -F '\n' -v want="$arch" -v applet="$applet" -v extra="${deb_depends[$applet]:-}" '
             {
                 ok = 1; field = ""; package = ""; version = ""; arch = ""; file = ""; hash = ""
                 delete seen
@@ -183,7 +187,7 @@ check_apt() {
                     else if (field == "Depends") {
                         count = split(value, depends, ", ")
                         for (j = 1; j <= count; j++)
-                            if (depends[j] !~ /^lib[a-z0-9.+-]+( \(>= [0-9][0-9A-Za-z.+~-]*\))?$/) ok = 0
+                            if ((extra == "" || depends[j] != extra) && depends[j] !~ /^lib[a-z0-9.+-]+( \(>= [0-9][0-9A-Za-z.+~-]*\))?$/) ok = 0
                     }
                     else if (field !~ /^(Priority|Section|Maintainer|Installed-Size|Size|Homepage|Description)$/) ok = 0
                 }
@@ -225,8 +229,8 @@ check_dnf() {
     # Each package may hold only the elements createrepo_c writes for the applet: its own name and
     # version from the signed file name, provides of the applet alone (config(<applet>) comes with
     # its %config files under /etc, and the package requires it too), requires of system libraries
-    # alone, and no conflicts, obsoletes or weak dependencies.
-    awk -v applet="$applet" '
+    # and the applet's rpm_requires alone, and no conflicts, obsoletes or weak dependencies.
+    awk -v applet="$applet" -v extra="${rpm_requires[$applet]:-}" '
         function attr(line, key) {
             if (match(line, " " key "=\"[^\"]*\"")) return substr(line, RSTART + length(key) + 3, RLENGTH - length(key) - 4)
             return ""
@@ -269,7 +273,7 @@ check_dnf() {
             else if (tag == "rpm:entry") {
                 entry = attr($0, "name")
                 if (section == "rpm:provides") { if (entry !~ provides) ok = 0 }
-                else if (section == "rpm:requires") { if (entry !~ requires) ok = 0 }
+                else if (section == "rpm:requires") { if ((extra == "" || entry != extra) && entry !~ requires) ok = 0 }
                 else ok = 0
             }
             else if (tag == "file") { if (index(tolower($0), applet) == 0) ok = 0 }
