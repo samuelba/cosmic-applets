@@ -15,7 +15,6 @@ mod watch;
 use cosmic_network_core::{Error, Secrets};
 use zbus::Connection;
 
-pub use actions::Radios;
 pub use agent::{AgentEvent, Prompt};
 pub use profile::{Login, NewNetwork};
 pub use watch::Watch;

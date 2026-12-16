@@ -12,7 +12,7 @@ mod snapshot;
 
 pub use failure::{Error, LOGIN_FAILED, explain};
 pub use overview::{
-    Choice, Interface, InterfaceKind, Network, Overview, Status, Vpn, fits, speed_text,
+    Choice, Interface, InterfaceKind, Network, Overview, Radios, Status, Vpn, fits, speed_text,
 };
 pub use secrets::{Field, Secrets, Wanted, agent_keeps, is_wifi_password, wanted};
 pub use snapshot::{

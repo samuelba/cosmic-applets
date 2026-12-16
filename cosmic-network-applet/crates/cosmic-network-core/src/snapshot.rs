@@ -302,6 +302,8 @@ pub struct Snapshot {
     /// Whether a Bluetooth adapter is on, when there is one.
     pub bluetooth_enabled: Option<bool>,
     pub connectivity: Connectivity,
+    /// The page that NetworkManager looks for the internet with. A captive portal takes it over.
+    pub check_page: Option<String>,
     /// The active connection that has the default route.
     pub primary: Option<String>,
     pub devices: Vec<Device>,

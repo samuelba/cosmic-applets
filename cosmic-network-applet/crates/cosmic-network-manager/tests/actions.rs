@@ -4,8 +4,8 @@ mod support;
 
 use std::time::Duration;
 
-use cosmic_network_core::{Error, Security, Ssid};
-use cosmic_network_manager::{Login, NewNetwork, Radios};
+use cosmic_network_core::{Error, Radios, Security, Ssid};
+use cosmic_network_manager::{Login, NewNetwork};
 use support::{Bus, Nm, Outcome, bluez, device, profile};
 
 async fn office(bus: &Bus) -> Nm {

@@ -101,6 +101,41 @@ pub struct Vpn {
     pub primary: bool,
 }
 
+/// Which radios are on. `None` stands for one that is not there, or that stays as it is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Radios {
+    pub wifi: Option<bool>,
+    pub wwan: Option<bool>,
+    pub bluetooth: Option<bool>,
+}
+
+impl Radios {
+    fn map(self, change: impl Fn(Option<bool>) -> Option<bool>) -> Self {
+        Self {
+            wifi: change(self.wifi),
+            wwan: change(self.wwan),
+            bluetooth: change(self.bluetooth),
+        }
+    }
+
+    /// Only those that are on.
+    #[must_use]
+    pub fn on(self) -> Self {
+        self.map(|radio| radio.filter(|on| *on))
+    }
+
+    /// The same radios, all on or all off.
+    #[must_use]
+    pub fn switched(self, on: bool) -> Self {
+        self.map(|radio| radio.map(|_| on))
+    }
+
+    /// There are radios, and every one is off.
+    pub fn is_airplane(self) -> bool {
+        self != Self::default() && self.on() == Self::default()
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 #[allow(clippy::struct_excessive_bools)]
 pub struct Overview {
@@ -110,7 +145,10 @@ pub struct Overview {
     pub wifi_hardware_enabled: bool,
     /// Every radio there is, is off.
     pub airplane: bool,
+    pub radios: Radios,
     pub connectivity: Connectivity,
+    /// The page to sign in on, when the network wants that first.
+    pub sign_in: Option<String>,
     pub interfaces: Vec<Interface>,
     pub vpns: Vec<Vpn>,
 }
@@ -329,11 +367,11 @@ impl Overview {
     pub fn new(snapshot: &Snapshot) -> Self {
         let has = |kind| snapshot.devices.iter().any(|device| device.kind == kind);
         let has_wifi = has(DeviceKind::Wifi);
-        let radios = [
-            has_wifi.then_some(snapshot.wifi_enabled),
-            has(DeviceKind::Modem).then_some(snapshot.wwan_enabled),
-            snapshot.bluetooth_enabled,
-        ];
+        let radios = Radios {
+            wifi: has_wifi.then_some(snapshot.wifi_enabled),
+            wwan: has(DeviceKind::Modem).then_some(snapshot.wwan_enabled),
+            bluetooth: snapshot.bluetooth_enabled,
+        };
         let mut interfaces: Vec<Interface> = snapshot
             .devices
             .iter()
@@ -355,8 +393,13 @@ impl Overview {
             has_wifi,
             wifi_enabled: snapshot.wifi_enabled,
             wifi_hardware_enabled: snapshot.wifi_hardware_enabled,
-            airplane: radios.iter().any(Option::is_some) && !radios.contains(&Some(true)),
+            airplane: radios.is_airplane(),
+            radios,
             connectivity: snapshot.connectivity,
+            sign_in: snapshot
+                .check_page
+                .clone()
+                .filter(|_| snapshot.connectivity == Connectivity::Portal),
             interfaces,
             vpns,
         }
@@ -371,11 +414,6 @@ impl Overview {
     pub fn vpn(&self, uuid: &str) -> Option<&Vpn> {
         self.vpns.iter().find(|vpn| vpn.uuid == uuid)
     }
-
-    /// The network wants a sign-in in the browser before it lets anything through.
-    pub fn needs_sign_in(&self) -> bool {
-        self.connectivity == Connectivity::Portal
-    }
 }
 
 #[cfg(test)]
@@ -389,6 +427,24 @@ mod tests {
         assert_eq!(speed_text(1_000).as_deref(), Some("1 Gbps"));
         assert_eq!(speed_text(2_500).as_deref(), Some("2.5 Gbps"));
         assert_eq!(speed_text(1_000_000).as_deref(), Some("1 Tbps"));
+    }
+
+    #[test]
+    fn airplane_mode_remembers_what_was_on() {
+        let before = Radios {
+            wifi: Some(true),
+            wwan: None,
+            bluetooth: Some(false),
+        };
+        assert!(!before.is_airplane() && !Radios::default().is_airplane());
+        assert!(before.switched(false).is_airplane());
+        assert_eq!(
+            before.on(),
+            Radios {
+                wifi: Some(true),
+                ..Radios::default()
+            }
+        );
     }
 
     #[test]

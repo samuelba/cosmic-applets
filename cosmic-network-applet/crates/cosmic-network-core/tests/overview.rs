@@ -1,8 +1,8 @@
 //! What the popup makes of machines like real ones.
 
 use cosmic_network_core::{
-    AccessPoint, Active, ActiveState, Addresses, Device, DeviceKind, DeviceState, InterfaceKind,
-    KeyKind, Overview, Profile, ProfileKind, Security, Snapshot, Ssid, Status, fits,
+    AccessPoint, Active, ActiveState, Addresses, Connectivity, Device, DeviceKind, DeviceState,
+    InterfaceKind, KeyKind, Overview, Profile, ProfileKind, Security, Snapshot, Ssid, Status, fits,
 };
 
 fn ethernet(interface: &str, state: DeviceState) -> Device {
@@ -348,4 +348,19 @@ fn airplane_mode_means_every_radio_is_off() {
     assert!(!Overview::new(&snapshot).airplane);
     // A machine without radios is never in airplane mode.
     assert!(!Overview::new(&Snapshot::default()).airplane);
+}
+
+#[test]
+fn a_captive_portal_gives_the_page_to_sign_in_on() {
+    let mut snapshot = Snapshot {
+        check_page: Some("http://check.example.com".into()),
+        connectivity: Connectivity::Full,
+        ..cafe()
+    };
+    assert_eq!(Overview::new(&snapshot).sign_in, None);
+    snapshot.connectivity = Connectivity::Portal;
+    assert_eq!(
+        Overview::new(&snapshot).sign_in.as_deref(),
+        Some("http://check.example.com")
+    );
 }

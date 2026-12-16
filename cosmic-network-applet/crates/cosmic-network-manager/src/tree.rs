@@ -277,6 +277,9 @@ pub(crate) fn snapshot(
             nm.read::<u32>(NM_PATH, NM, "Connectivity")
                 .unwrap_or_default(),
         ),
+        check_page: nm
+            .read(NM_PATH, NM, "ConnectivityCheckUri")
+            .filter(|page: &String| !page.is_empty()),
         primary: nm
             .with(NM)
             .next()

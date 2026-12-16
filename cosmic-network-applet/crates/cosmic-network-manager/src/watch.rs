@@ -49,16 +49,18 @@ impl Service {
     async fn read(&mut self, bus: &Connection) {
         self.tree.clear();
         self.owner = bus::owner(bus, self.name).await;
-        self.stale = false;
         let Some(owner) = &self.owner else {
+            self.stale = false;
             return;
         };
         match objects(bus, owner.as_str(), self.root).await {
-            Ok(objects) => self.tree.fill(objects),
+            Ok(objects) => {
+                self.tree.fill(objects);
+                self.stale = false;
+            }
             Err(e) => {
                 tracing::warn!("{} does not list its objects: {e}", self.name);
                 self.owner = None;
-                self.stale = true;
             }
         }
     }

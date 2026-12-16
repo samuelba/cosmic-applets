@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::time::Duration;
 
-use cosmic_network_core::{Error, explain};
+use cosmic_network_core::{Error, Radios, explain};
 use futures::StreamExt;
 use futures::stream::SelectAll;
 use zbus::message::Type;
@@ -20,14 +20,6 @@ const WIRELESS: &str = "org.freedesktop.NetworkManager.Device.Wireless";
 
 /// How long to wait for a device's reason after its connection ended.
 const DEVICE_REASON: Duration = Duration::from_millis(300);
-
-/// Radios to switch. `None` leaves one as it is.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Radios {
-    pub wifi: Option<bool>,
-    pub wwan: Option<bool>,
-    pub bluetooth: Option<bool>,
-}
 
 /// Listens from before an activation is asked for, so that its end is not missed.
 struct Attempt {
