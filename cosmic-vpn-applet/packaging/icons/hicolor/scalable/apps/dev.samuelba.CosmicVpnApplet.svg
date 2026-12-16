@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
   <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#49bac8"/>
+      <stop offset="1" stop-color="#229fad"/>
+    </linearGradient>
     <linearGradient id="shield" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#62a0ea"/>
-      <stop offset="1" stop-color="#1a5fb4"/>
+      <stop offset="0" stop-color="#be6dee"/>
+      <stop offset="1" stop-color="#8e3fc0"/>
     </linearGradient>
   </defs>
-  <path fill="#0d3a73" opacity=".25" d="M64 14 20 32v30c0 26 19 47 44 56 25-9 44-30 44-56V32Z" transform="translate(0 4)"/>
-  <path fill="url(#shield)" d="M64 10 20 28v32c0 26 19 47 44 56 25-9 44-30 44-56V28Z"/>
-  <path fill="#fff" opacity=".18" d="M64 10 20 28v32c0 26 19 47 44 56V10Z"/>
-  <path fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="m42 64 15 15 30-30"/>
+  <path fill="url(#rim)" d="M58.5 9a15 15 0 0 1 11 0L103 21.6a14 14 0 0 1 9 13V60c0 29-17 50-43 60.6a13 13 0 0 1-10 0C33 110 16 89 16 60V34.6a14 14 0 0 1 9-13Z"/>
+  <path fill="url(#shield)" d="M60 23.3a11 11 0 0 1 8 0l25 9.3a10.4 10.4 0 0 1 6.5 9.7V61c0 21.5-12.5 37-31.8 44.9a9.6 9.6 0 0 1-7.4 0C41 98 28.5 82.5 28.5 61V42.3a10.4 10.4 0 0 1 6.5-9.7Z"/>
+  <path fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="m46 64 13 13 24-25"/>
 </svg>
