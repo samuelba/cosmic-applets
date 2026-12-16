@@ -1,0 +1,16 @@
+[package]
+name = "cosmic-network-core"
+description = "What the network applet knows about interfaces, profiles, Wi-Fi networks and VPNs, and what it shows of them"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+thiserror.workspace = true
+
+[lints]
+workspace = true
