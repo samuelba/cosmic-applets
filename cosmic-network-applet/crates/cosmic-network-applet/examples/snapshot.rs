@@ -259,6 +259,18 @@ fn unplugged() -> App {
     app
 }
 
+/// A cable straight to another device, with no router to give an address.
+fn direct() -> App {
+    let mut app = app(&[Fold::Interface(DOCK.to_owned())]);
+    if let Some(overview) = &mut app.overview {
+        overview.interfaces[0].addresses = Addresses {
+            ip6: vec!["fe80::c635:34bc:309a:7026".to_owned()],
+            ..Addresses::default()
+        };
+    }
+    app
+}
+
 fn joining(ssid: &str) -> App {
     let mut app = app(&[Fold::Others(WIFI.to_owned())]);
     app.join = wifi()
@@ -343,6 +355,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ("main", app(&[])),
         ("profiles", app(&[Fold::Interface(DOCK.to_owned())])),
         ("unplugged", unplugged()),
+        ("direct", direct()),
         ("wifi", app(&[Fold::Interface(WIFI.to_owned())])),
         ("networks", app(&[Fold::Others(WIFI.to_owned())])),
         ("password", joining("Upstairs")),

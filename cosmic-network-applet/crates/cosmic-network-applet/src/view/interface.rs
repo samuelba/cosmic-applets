@@ -4,7 +4,7 @@ use cosmic::applet::{menu_button, padded_control};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, icon, text, toggler};
-use cosmic_network_core::{Choice, Interface, InterfaceKind, Status, speed_text};
+use cosmic_network_core::{Choice, Interface, InterfaceKind, Status, is_link_local, speed_text};
 
 use super::{
     El, INDENT, arrow, caption_line, choice, column_filled, indented, named_icon, notice, row,
@@ -195,10 +195,18 @@ fn details(interface: &Interface) -> Vec<El<'_>> {
             .map(|value| (label, value.clone()))
             .collect::<Vec<_>>()
     };
+    let ip6 = addresses.useful_ip6().into_iter().map(|address| {
+        let label = if is_link_local(address) {
+            "IPv6 (link-local)"
+        } else {
+            "IPv6 address"
+        };
+        (label, address.to_owned())
+    });
     let hardware = (!interface.hw_address.is_empty()).then(|| interface.hw_address.clone());
     [
         all("IPv4 address", &addresses.ip4),
-        all("IPv6 address", &addresses.ip6),
+        ip6.collect(),
         all("Gateway", addresses.gateway.as_slice()),
         all("DNS server", &addresses.dns),
         all("Hardware address", hardware.as_slice()),

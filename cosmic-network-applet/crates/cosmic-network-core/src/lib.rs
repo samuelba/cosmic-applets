@@ -17,5 +17,5 @@ pub use overview::{
 pub use secrets::{Field, Secrets, Wanted, agent_keeps, is_wifi_password, wanted};
 pub use snapshot::{
     AccessPoint, Active, ActiveState, Addresses, Connectivity, Device, DeviceKind, DeviceState,
-    KeyKind, Profile, ProfileKind, Security, Snapshot, Ssid,
+    KeyKind, Profile, ProfileKind, Security, Snapshot, Ssid, is_link_local,
 };

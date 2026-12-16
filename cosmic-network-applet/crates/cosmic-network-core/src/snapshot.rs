@@ -1,6 +1,7 @@
 //! What NetworkManager says, as plain data. Objects name each other by their D-Bus path.
 
 use std::fmt;
+use std::net::Ipv6Addr;
 
 /// Whether the internet can be reached, as NetworkManager's check found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -240,6 +241,26 @@ pub struct Addresses {
     pub dns: Vec<String>,
 }
 
+impl Addresses {
+    /// The IPv6 addresses worth showing. Every interface has a link-local one, which only helps
+    /// when there is no other.
+    pub fn useful_ip6(&self) -> Vec<&str> {
+        let (local, wider): (Vec<&str>, Vec<&str>) = self
+            .ip6
+            .iter()
+            .map(String::as_str)
+            .partition(|address| is_link_local(address));
+        if wider.is_empty() { local } else { wider }
+    }
+}
+
+/// An address that only works on the same cable or Wi-Fi.
+pub fn is_link_local(address: &str) -> bool {
+    address
+        .parse::<Ipv6Addr>()
+        .is_ok_and(|address| address.is_unicast_link_local())
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Device {
     pub path: String,
@@ -322,6 +343,21 @@ mod tests {
             Ssid::from("a\nb\u{202e}c").to_string(),
             "a\u{fffd}b\u{fffd}c"
         );
+    }
+
+    #[test]
+    fn a_link_local_address_shows_only_without_another() {
+        let with = |ip6: &[&str]| Addresses {
+            ip6: ip6.iter().map(ToString::to_string).collect(),
+            ..Addresses::default()
+        };
+        assert_eq!(
+            with(&["fe80::1", "fd00::2", "2001:db8::3"]).useful_ip6(),
+            ["fd00::2", "2001:db8::3"]
+        );
+        assert_eq!(with(&["fe80::1"]).useful_ip6(), ["fe80::1"]);
+        assert!(with(&[]).useful_ip6().is_empty());
+        assert!(is_link_local("febf::1") && !is_link_local("fec0::1"));
     }
 
     #[test]
