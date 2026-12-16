@@ -58,10 +58,20 @@ pub fn agent_keeps(flags: u32) -> bool {
     flags & AGENT_OWNED != 0 && flags & NOT_SAVED == 0
 }
 
+/// Whether a Wi-Fi network could take this password: 8 to 63 characters, or 64 hex digits.
+pub fn is_wifi_password(password: &str) -> bool {
+    match password.len() {
+        8..=63 => true,
+        64 => password.bytes().all(|byte| byte.is_ascii_hexdigit()),
+        _ => false,
+    }
+}
+
 fn label(key: &str) -> String {
     match key {
         "password" | "Xauth password" => "Password".to_owned(),
-        "psk" => "Wi-Fi password".to_owned(),
+        "psk" | "wep-key0" => "Wi-Fi password".to_owned(),
+        "private-key" => "Private key".to_owned(),
         "username" => "User name".to_owned(),
         "cert-pass" | "private-key-password" => "Private key password".to_owned(),
         "http-proxy-password" => "Proxy password".to_owned(),
@@ -200,6 +210,13 @@ mod tests {
     fn only_what_the_user_wants_kept_goes_to_the_keyring() {
         assert!(agent_keeps(0x1));
         assert!(!agent_keeps(0x0) && !agent_keeps(0x2) && !agent_keeps(0x3));
+    }
+
+    #[test]
+    fn wifi_passwords_have_a_length() {
+        assert!(!is_wifi_password("1234567") && is_wifi_password("12345678"));
+        assert!(is_wifi_password(&"a".repeat(63)) && is_wifi_password(&"a".repeat(64)));
+        assert!(!is_wifi_password(&"x".repeat(64)) && !is_wifi_password(&"a".repeat(65)));
     }
 
     #[test]
