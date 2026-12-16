@@ -42,6 +42,22 @@
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-meteoswiss')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-weather-openmeteo')].version" }
       ]
+    },
+    "cosmic-network-applet": {
+      "release-type": "simple",
+      "component": "cosmic-network-applet",
+      "package-name": "cosmic-network-applet",
+      "initial-version": "0.1.0",
+      "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
+      "extra-files": [
+        { "type": "toml", "path": "crates/cosmic-network-applet/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-network-core/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-network-manager/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-network-applet')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-network-core')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-network-manager')].version" }
+      ]
     }
   }
 }

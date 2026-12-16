@@ -460,7 +460,7 @@ mod tests {
 
     /// The repository files the applets' packages install: their names and their `enabled` keys
     /// are what the updater reads.
-    const PACKAGED: [(&str, &str, &str); 2] = [
+    const PACKAGED: [(&str, &str, &str); 3] = [
         (
             "cosmic-vpn-applet",
             include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.sources"),
@@ -473,6 +473,15 @@ mod tests {
             ),
             include_str!(
                 "../../../../cosmic-weather-applet/packaging/repo/cosmic-weather-applet.repo"
+            ),
+        ),
+        (
+            "cosmic-network-applet",
+            include_str!(
+                "../../../../cosmic-network-applet/packaging/repo/cosmic-network-applet.sources"
+            ),
+            include_str!(
+                "../../../../cosmic-network-applet/packaging/repo/cosmic-network-applet.repo"
             ),
         ),
     ];

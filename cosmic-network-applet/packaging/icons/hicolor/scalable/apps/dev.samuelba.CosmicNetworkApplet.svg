@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#49bac8"/>
+      <stop offset="1" stop-color="#229fad"/>
+    </linearGradient>
+    <linearGradient id="port" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#be6dee"/>
+      <stop offset="1" stop-color="#8e3fc0"/>
+    </linearGradient>
+  </defs>
+  <path fill="none" stroke="url(#wave)" stroke-width="14" stroke-linecap="round" d="M18 38a68 68 0 0 1 92 0"/>
+  <rect x="24" y="52" width="80" height="68" rx="16" fill="url(#port)"/>
+  <path fill="#fff" d="M45 68h38a5 5 0 0 1 5 5v17a5 5 0 0 1-5 5h-6v5a5 5 0 0 1-5 5H56a5 5 0 0 1-5-5v-5h-6a5 5 0 0 1-5-5V73a5 5 0 0 1 5-5Z"/>
+</svg>

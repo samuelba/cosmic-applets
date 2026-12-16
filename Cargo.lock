@@ -1135,6 +1135,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-network-applet"
+version = "0.1.0"
+dependencies = [
+ "cosmic-applet-update",
+ "cosmic-network-core",
+ "cosmic-network-manager",
+ "futures",
+ "libcosmic",
+ "notify-rust",
+ "open",
+ "png 0.18.1",
+ "semver",
+ "serde",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "cosmic-network-core"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "cosmic-network-manager"
+version = "0.1.0"
+dependencies = [
+ "cosmic-network-core",
+ "futures",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "cosmic-panel-config"
 version = "1.12.0"
 source = "git+https://github.com/pop-os/cosmic-panel#682cd41ba7f586659356de61cd608641a9892e98"

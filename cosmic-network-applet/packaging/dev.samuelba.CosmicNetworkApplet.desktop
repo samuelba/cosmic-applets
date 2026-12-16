@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Network Profiles
+GenericName=Network Applet
+Comment=Connections in the panel, and the profile each interface uses
+Exec=cosmic-network-applet
+Icon=dev.samuelba.CosmicNetworkApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Network;Ethernet;Wi-Fi;WiFi;VPN;WireGuard;Profile;NetworkManager;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto
