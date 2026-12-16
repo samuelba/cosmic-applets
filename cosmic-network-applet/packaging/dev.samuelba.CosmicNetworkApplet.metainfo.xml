@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>dev.samuelba.CosmicNetworkApplet</id>
+  <extends>com.system76.CosmicPanel</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Network Profiles Applet</name>
+  <summary>Switch connection profiles from the COSMIC panel</summary>
+  <description>
+    <p>
+      A panel applet for the COSMIC desktop that shows Ethernet, Wi-Fi and VPN side by side and
+      switches the connection profile of an interface right from the popup. It works with
+      NetworkManager and takes the place of COSMIC's own network applet.
+    </p>
+    <ul>
+      <li>One icon in the panel for each kind of connection that is up</li>
+      <li>The profiles of every Ethernet and Wi-Fi interface, one click apart</li>
+      <li>Addresses, gateway, DNS servers and link speed, ready to copy</li>
+      <li>Wi-Fi networks with WPA2, WPA3 and enterprise logins</li>
+      <li>VPN and WireGuard profiles, with their passwords from the keyring</li>
+      <li>Airplane mode that remembers which radios were on</li>
+      <li>Checks for new versions and updates itself when installed with the script</li>
+    </ul>
+  </description>
+  <url type="homepage">https://samuelba.dev/cosmic-network-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-network-applet</url>
+  <developer id="dev.samuelba">
+    <name>Samuel Bachmann</name>
+  </developer>
+  <provides>
+    <binary>cosmic-network-applet</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>
