@@ -34,6 +34,16 @@ pub fn page(model: &Model) -> El<'_> {
     items.push(rule());
     items.extend(panel_items(model));
     items.push(toggle_line(
+        "Wind in the chart",
+        model.config.chart_wind,
+        Message::SetChartWind,
+    ));
+    items.push(toggle_line(
+        "Sunshine in the chart",
+        model.config.chart_sunshine,
+        Message::SetChartSunshine,
+    ));
+    items.push(toggle_line(
         "Moving sky",
         model.config.animations,
         Message::SetAnimations,

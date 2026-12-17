@@ -118,6 +118,11 @@ pub fn glyph(glyph: Glyph) -> icon::Handle {
     icon::from_svg_bytes(glyph_bytes(glyph)).symbolic(false)
 }
 
+/// The same picture for drawing on a canvas.
+pub fn glyph_svg(glyph: Glyph) -> cosmic::iced::core::svg::Handle {
+    cosmic::iced::core::svg::Handle::from_memory(glyph_bytes(glyph))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
