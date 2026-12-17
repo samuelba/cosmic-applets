@@ -1,9 +1,10 @@
-//! Icons for connections: from the icon theme, except for the VPN's and the profile's, which
-//! COSMIC's lacks.
+//! Icons for connections: from the icon theme, except for the lock, the profile's and the VPN's,
+//! which has a state for each [`Link`] that COSMIC's key lacks.
 
 use cosmic::widget::icon;
 use cosmic_network_core::panel::{Glyph, Link, Signal};
 
+const LOCK: &[u8] = include_bytes!("../icons/lock-symbolic.svg");
 const PROFILE: &[u8] = include_bytes!("../icons/profile-symbolic.svg");
 const VPN: &[u8] = include_bytes!("../icons/vpn-symbolic.svg");
 const VPN_CONNECTING: &[u8] = include_bytes!("../icons/vpn-connecting-symbolic.svg");
@@ -37,11 +38,17 @@ fn name(glyph: Glyph) -> Option<&'static str> {
     })
 }
 
+/// A padlock, for a Wi-Fi network that asks for a password or a login.
+pub fn lock() -> icon::Handle {
+    icon::from_svg_bytes(LOCK).symbolic(true)
+}
+
 /// A card with sliders, for a set of settings to choose.
 pub fn profile() -> icon::Handle {
     icon::from_svg_bytes(PROFILE).symbolic(true)
 }
 
+/// A key, as COSMIC Settings shows for VPNs.
 pub fn vpn(link: Link) -> icon::Handle {
     icon::from_svg_bytes(match link {
         Link::Up => VPN,
