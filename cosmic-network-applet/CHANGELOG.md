@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-network-applet-v0.1.0...cosmic-network-applet-v0.1.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **network:** show a key for VPNs and a padlock for secured Wi-Fi (@samuelba) ([5a5242c](https://github.com/samuelba/cosmic-applets/commit/5a5242c62502a24913da7362b36338a72f1af7f6))
+
 ## 0.1.0 (2026-12-16)
 
 
