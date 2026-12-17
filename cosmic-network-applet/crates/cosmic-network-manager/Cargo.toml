@@ -1,7 +1,7 @@
 [package]
 name = "cosmic-network-manager"
 description = "Talks to NetworkManager and the keyring over D-Bus"
-version = "0.1.0"
+version = "0.1.1"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
