@@ -1,6 +1,7 @@
-//! The chosen day by the hour: the weather's icons, the sunshine, the temperature as a line, and
-//! what falls as bars with the chance of it. Every day takes the same room, so that the popup
-//! keeps its height from one day to the next.
+//! The chosen day by the hour: the weather's icons, the wind, the sunshine, the temperature as a
+//! line, and what falls as bars with the chance of it. The settings can leave out the wind and the
+//! sunshine. Every day takes the same room, so that the popup keeps its height from one day to
+//! the next.
 
 use std::cell::Cell;
 
@@ -15,26 +16,26 @@ use cosmic_weather_core::{Day, HOUR, Hour, UnixTime};
 
 use super::El;
 use crate::app::Message;
+use crate::config::Config;
 use crate::icons;
 use crate::model::Model;
 use crate::palette;
+use crate::panel::wind_glyph;
 
 const PAD: f32 = 14.0;
 const ICON: f32 = 24.0;
 const ICON_Y: f32 = 16.0;
-/// Where the sunshine's bars stand, and how tall a whole hour of sun makes them.
-const SUN_BOTTOM: f32 = 54.0;
+const ICONS_BOTTOM: f32 = 32.0;
+const ARROW: f32 = 15.0;
+/// Where the wind's arrows and speeds lie in their row, and how tall the row is.
+const ARROW_Y: f32 = 8.0;
+const SPEED_Y: f32 = 23.0;
+const WIND_HEIGHT: f32 = 34.0;
+/// How tall a whole hour of sun makes its bar, and how tall the row of bars is.
 const SUN_HEIGHT: f32 = 18.0;
-const LINE_TOP: f32 = 74.0;
-const LINE_BOTTOM: f32 = 126.0;
+const SUN_ROW: f32 = SUN_HEIGHT + 4.0;
+const LINE_HEIGHT: f32 = 52.0;
 const BARS_HEIGHT: f32 = 26.0;
-/// Where what falls stands, and where the temperature's area fades out.
-const BASELINE: f32 = LINE_BOTTOM + 8.0 + BARS_HEIGHT;
-const CHANCES_Y: f32 = BASELINE + 12.0;
-const HOURS_Y: f32 = CHANCES_Y + 18.0;
-const HEIGHT: f32 = HOURS_Y + 14.0;
-/// Where the shading of the night and the mark of the present begin.
-const SHADE_TOP: f32 = SUN_BOTTOM - SUN_HEIGHT - 4.0;
 const LABEL_SIZE: f32 = 11.0;
 /// The least amount in mm, and the least chance in percent, that are worth showing.
 const LEAST_AMOUNT: f32 = 0.05;
@@ -70,6 +71,48 @@ impl Drawing {
             self.cache.clear();
         }
         self.cache.draw(renderer, size, paint)
+    }
+}
+
+/// Where the chart's parts lie from top to bottom, which the rows it shows decide.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Layout {
+    /// Where the shading of the night and the mark of the present begin.
+    pub shade_top: f32,
+    /// Where the sunshine's bars stand.
+    pub sun_bottom: f32,
+    pub line_top: f32,
+    pub line_bottom: f32,
+    /// Where what falls stands, and where the temperature's area fades out.
+    pub baseline: f32,
+    pub chances: f32,
+    pub hours: f32,
+    pub height: f32,
+}
+
+impl Layout {
+    pub fn new(wind: bool, sunshine: bool) -> Self {
+        let shade_top = ICONS_BOTTOM + if wind { WIND_HEIGHT } else { 0.0 };
+        let sun_bottom = shade_top + if sunshine { SUN_ROW } else { 0.0 };
+        let line_top = sun_bottom + 20.0;
+        let line_bottom = line_top + LINE_HEIGHT;
+        let baseline = line_bottom + 8.0 + BARS_HEIGHT;
+        let chances = baseline + 12.0;
+        let hours = chances + 18.0;
+        Self {
+            shade_top,
+            sun_bottom,
+            line_top,
+            line_bottom,
+            baseline,
+            chances,
+            hours,
+            height: hours + 14.0,
+        }
+    }
+
+    fn of(config: &Config) -> Self {
+        Self::new(config.chart_wind, config.chart_sunshine)
     }
 }
 
@@ -206,9 +249,15 @@ pub fn view(model: &Model) -> Option<El<'_>> {
     if hours.len() < 2 {
         return None;
     }
-    let chart = Canvas::new(Chart { model, day, hours })
-        .width(Length::Fill)
-        .height(Length::Fixed(HEIGHT));
+    let layout = Layout::of(&model.config);
+    let chart = Canvas::new(Chart {
+        model,
+        day,
+        hours,
+        layout,
+    })
+    .width(Length::Fill)
+    .height(Length::Fixed(layout.height));
     Some(widget::container(chart).padding([4, 0, 0, 0]).into())
 }
 
@@ -216,6 +265,7 @@ struct Chart<'a> {
     model: &'a Model,
     day: &'a Day,
     hours: &'a [Hour],
+    layout: Layout,
 }
 
 impl canvas::Program<Message, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
@@ -240,7 +290,12 @@ impl canvas::Program<Message, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
                 };
                 self.night(frame, slots, ink);
                 self.icons(frame, slots);
-                self.sunshine(frame, slots, ink);
+                if self.model.config.chart_wind {
+                    self.wind(frame, slots, ink);
+                }
+                if self.model.config.chart_sunshine {
+                    self.sunshine(frame, slots, ink);
+                }
                 self.temperature(frame, slots, ink);
                 self.precipitation(frame, slots, ink);
                 self.axis(frame, slots, ink);
@@ -248,6 +303,14 @@ impl canvas::Program<Message, cosmic::Theme, cosmic::Renderer> for Chart<'_> {
             });
         vec![drawing]
     }
+}
+
+/// A square around its middle.
+fn square(x: f32, y: f32, side: f32) -> Rectangle {
+    Rectangle::new(
+        Point::new(x - side / 2.0, y - side / 2.0),
+        Size::new(side, side),
+    )
 }
 
 fn label(content: String, x: f32, y: f32, color: Color) -> Text {
@@ -315,8 +378,11 @@ impl Chart<'_> {
         for (from, to) in [(0.0, rise), (set, end)] {
             if to > from {
                 let shape = Path::rounded_rectangle(
-                    Point::new(slots.x(from), SHADE_TOP),
-                    Size::new(slots.x(to) - slots.x(from), BASELINE - SHADE_TOP),
+                    Point::new(slots.x(from), self.layout.shade_top),
+                    Size::new(
+                        slots.x(to) - slots.x(from),
+                        self.layout.baseline - self.layout.shade_top,
+                    ),
                     4.0.into(),
                 );
                 frame.fill(&shape, shade);
@@ -324,27 +390,50 @@ impl Chart<'_> {
         }
     }
 
+    /// The middle of each stretch of `STEP` hours from left to right, with the hour that stands
+    /// for the stretch.
+    fn stretches(&self, slots: Slots) -> impl Iterator<Item = (f32, &Hour)> {
+        self.hours
+            .iter()
+            .enumerate()
+            .filter(|(_, hour)| self.marked(hour))
+            .map(move |(index, hour)| {
+                #[allow(clippy::cast_precision_loss)]
+                let middle = slots.x(index as f32 + f32::from(STEP) / 2.0);
+                (middle, self.hours.get(index + 1).unwrap_or(hour))
+            })
+    }
+
     fn icons(&self, frame: &mut Frame, slots: Slots) {
-        for (index, hour) in self.hours.iter().enumerate() {
-            if !self.marked(hour) {
-                continue;
-            }
-            let Some(shown) = self.hours.get(index + 1).or(Some(hour)) else {
-                continue;
-            };
+        for (middle, shown) in self.stretches(slots) {
             let night = self
                 .model
                 .weather
                 .as_ref()
                 .is_some_and(|forecast| forecast.is_night(shown.time + HOUR / 2));
             let handle = icons::condition_svg(shown.condition, night);
-            #[allow(clippy::cast_precision_loss)]
-            let middle = slots.x(index as f32 + f32::from(STEP) / 2.0);
-            let bounds = Rectangle::new(
-                Point::new(middle - ICON / 2.0, ICON_Y - ICON / 2.0),
-                Size::new(ICON, ICON),
+            frame.draw_svg(square(middle, ICON_Y, ICON), svg::Svg::new(handle));
+        }
+    }
+
+    /// Where the wind blows to, as arrows, with its speed below.
+    fn wind(&self, frame: &mut Frame, slots: Slots, ink: Color) {
+        let units = self.model.config.units;
+        for (middle, shown) in self.stretches(slots) {
+            let Some(speed) = shown.wind_speed else {
+                continue;
+            };
+            let arrow = icons::glyph_svg(wind_glyph(shown.wind_direction));
+            frame.draw_svg(
+                square(middle, ICONS_BOTTOM + ARROW_Y, ARROW),
+                svg::Svg::new(arrow),
             );
-            frame.draw_svg(bounds, svg::Svg::new(handle));
+            frame.fill_text(label(
+                units.speed_number(speed),
+                middle,
+                ICONS_BOTTOM + SPEED_Y,
+                ink,
+            ));
         }
     }
 
@@ -357,10 +446,11 @@ impl Chart<'_> {
         {
             return;
         }
+        let bottom = self.layout.sun_bottom;
         frame.stroke(
             &Path::line(
-                Point::new(slots.x(0.0), SUN_BOTTOM + 0.5),
-                Point::new(slots.width - PAD, SUN_BOTTOM + 0.5),
+                Point::new(slots.x(0.0), bottom + 0.5),
+                Point::new(slots.width - PAD, bottom + 0.5),
             ),
             Stroke::default()
                 .with_color(palette::alpha(ink, 0.1))
@@ -376,7 +466,7 @@ impl Chart<'_> {
             }
             let height = (SUN_HEIGHT * share).max(1.5);
             let shape = Path::rounded_rectangle(
-                Point::new(slots.middle(index) - width / 2.0, SUN_BOTTOM - height),
+                Point::new(slots.middle(index) - width / 2.0, bottom - height),
                 Size::new(width, height),
                 (width / 2.0).min(2.0).into(),
             );
@@ -385,7 +475,7 @@ impl Chart<'_> {
     }
 
     fn temperature(&self, frame: &mut Frame, slots: Slots, ink: Color) {
-        let scale = temperature_scale(self.hours, LINE_TOP, LINE_BOTTOM);
+        let scale = temperature_scale(self.hours, self.layout.line_top, self.layout.line_bottom);
         let points: Vec<(f32, f32)> = self
             .hours
             .iter()
@@ -403,7 +493,7 @@ impl Chart<'_> {
             frame.fill(&self.likely_band(slots, scale), warmth(scale, 0.16));
         }
 
-        let baseline = BASELINE;
+        let baseline = self.layout.baseline;
         let area = Path::new(|builder| {
             trace(builder, &points);
             builder.line_to(Point::new(last.0, baseline));
@@ -469,7 +559,7 @@ impl Chart<'_> {
 
     fn precipitation(&self, frame: &mut Frame, slots: Slots, ink: Color) {
         let units = self.model.config.units;
-        let baseline = BASELINE;
+        let baseline = self.layout.baseline;
         frame.stroke(
             &Path::line(
                 Point::new(slots.x(0.0), baseline + 0.5),
@@ -532,7 +622,7 @@ impl Chart<'_> {
                 frame.fill_text(label(
                     format!("{chance}%"),
                     slots.x(middle),
-                    CHANCES_Y,
+                    self.layout.chances,
                     color,
                 ));
             }
@@ -541,6 +631,7 @@ impl Chart<'_> {
 
     fn axis(&self, frame: &mut Frame, slots: Slots, ink: Color) {
         let clock = &self.model.clock;
+        let baseline = self.layout.baseline;
         for (index, hour) in self.hours.iter().enumerate() {
             if self.marked(hour) {
                 #[allow(clippy::cast_precision_loss)]
@@ -549,11 +640,11 @@ impl Chart<'_> {
                 frame.fill_text(label(
                     name,
                     x.max(PAD + 8.0),
-                    HOURS_Y,
+                    self.layout.hours,
                     palette::alpha(ink, 0.6),
                 ));
                 frame.stroke(
-                    &Path::line(Point::new(x, BASELINE + 1.0), Point::new(x, BASELINE + 5.0)),
+                    &Path::line(Point::new(x, baseline + 1.0), Point::new(x, baseline + 5.0)),
                     Stroke::default()
                         .with_color(palette::alpha(ink, 0.25))
                         .with_width(1.0),
@@ -569,7 +660,10 @@ impl Chart<'_> {
         };
         let x = slots.x(at);
         frame.stroke(
-            &Path::line(Point::new(x, SHADE_TOP), Point::new(x, BASELINE)),
+            &Path::line(
+                Point::new(x, self.layout.shade_top),
+                Point::new(x, self.layout.baseline),
+            ),
             Stroke {
                 style: Style::Solid(palette::alpha(ink, 0.5)),
                 width: 1.0,
@@ -615,6 +709,23 @@ mod tests {
             count: 0,
         };
         assert!(none.slot().is_finite());
+    }
+
+    #[test]
+    fn a_row_left_out_gives_its_room_back() {
+        let all = Layout::new(true, true);
+        let calm = Layout::new(false, true);
+        let dull = Layout::new(true, false);
+        let bare = Layout::new(false, false);
+        assert!((all.height - calm.height - WIND_HEIGHT).abs() < 1e-3);
+        assert!((all.height - dull.height - SUN_ROW).abs() < 1e-3);
+        assert!((all.height - bare.height - WIND_HEIGHT - SUN_ROW).abs() < 1e-3);
+        for layout in [all, calm, dull, bare] {
+            assert!(layout.shade_top >= ICONS_BOTTOM);
+            assert!(layout.sun_bottom >= layout.shade_top);
+            assert!((layout.line_bottom - layout.line_top - LINE_HEIGHT).abs() < 1e-3);
+            assert!(layout.baseline < layout.chances && layout.hours < layout.height);
+        }
     }
 
     #[test]

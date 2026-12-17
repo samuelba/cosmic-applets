@@ -128,6 +128,14 @@ fn swiss(json: &[u8]) -> Forecast {
     cosmic_weather_meteoswiss::parse(json, RECORDED, None).expect("a recorded forecast")
 }
 
+fn popup(model: &Model, theme: &cosmic::Theme, height: f32) -> (Vec<u8>, u32, u32) {
+    draw(
+        framed(view::popup(model)),
+        Size::new(POPUP_WIDTH, height),
+        theme,
+    )
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let folder = std::env::args()
         .nth(1)
@@ -136,13 +144,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(folder)?;
     let (dark, light) = (cosmic::Theme::dark(), cosmic::Theme::light());
     let zurich = || place("Zürich", "8052", "Switzerland", "CH", Some(805_200));
-    let popup = |model: &Model, theme: &cosmic::Theme, height: f32| {
-        draw(
-            framed(view::popup(model)),
-            Size::new(POPUP_WIDTH, height),
-            theme,
-        )
-    };
 
     let now = model(swiss(ZURICH), zurich(), RECORDED);
     save(&folder.join("zurich-dark.png"), &popup(&now, &dark, 1000.0))?;
@@ -156,6 +157,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     save(
         &folder.join("zurich-later.png"),
         &popup(&tomorrow, &dark, 1000.0),
+    )?;
+
+    let mut bare = model(swiss(ZURICH), zurich(), RECORDED);
+    bare.config.chart_wind = false;
+    bare.config.chart_sunshine = false;
+    save(
+        &folder.join("zurich-bare-chart.png"),
+        &popup(&bare, &dark, 1000.0),
     )?;
 
     let davos = model(
@@ -186,7 +195,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     settings.open.insert(Section::Days);
     save(
         &folder.join("settings-dark.png"),
-        &popup(&settings, &dark, 1200.0),
+        &popup(&settings, &dark, 1700.0),
     )?;
 
     let empty = Model::new(Config::default(), RECORDED);

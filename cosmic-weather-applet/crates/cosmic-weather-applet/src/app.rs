@@ -35,7 +35,7 @@ const SEARCH_PAUSE: Duration = Duration::from_millis(350);
 /// How wide the popup is.
 pub const POPUP_WIDTH: f32 = 440.0;
 /// The popup scrolls beyond this height, so that it fits a small screen too.
-const POPUP_MAX_HEIGHT: f32 = 860.0;
+const POPUP_MAX_HEIGHT: f32 = 900.0;
 
 pub struct App {
     core: Core,
@@ -96,6 +96,8 @@ pub enum Message {
     ShowItem(PanelItem, bool),
     /// Moves a panel item towards the start, or the end.
     MoveItem(PanelItem, bool),
+    SetChartWind(bool),
+    SetChartSunshine(bool),
     SetAnimations(bool),
     SetForecastDays(u8),
     SetRefresh(u32),
@@ -420,6 +422,7 @@ impl App {
                     ..self.model.config.units
                 };
                 self.save(|config, handler| config.set_units(handler, units));
+                self.model.chart.clear();
             }
             Message::SetPrecipitation(unit) => {
                 let units = Units {
@@ -440,6 +443,14 @@ impl App {
             Message::MoveItem(item, earlier) => {
                 let items = self.model.config.with_item_moved(item, earlier);
                 self.save(|config, handler| config.set_panel_items(handler, items));
+            }
+            Message::SetChartWind(on) => {
+                self.save(|config, handler| config.set_chart_wind(handler, on));
+                self.model.chart.clear();
+            }
+            Message::SetChartSunshine(on) => {
+                self.save(|config, handler| config.set_chart_sunshine(handler, on));
+                self.model.chart.clear();
             }
             Message::SetAnimations(on) => {
                 self.save(|config, handler| config.set_animations(handler, on));

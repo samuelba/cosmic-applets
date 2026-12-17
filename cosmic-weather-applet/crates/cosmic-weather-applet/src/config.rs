@@ -55,6 +55,7 @@ impl PanelItem {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, CosmicConfigEntry)]
 #[version = 1]
 #[serde(default)]
+#[allow(clippy::struct_excessive_bools)]
 pub struct Config {
     pub locations: Vec<Location>,
     /// The id of the location the panel shows; the first one when none has it.
@@ -66,6 +67,10 @@ pub struct Config {
     pub panel_items: Vec<PanelItem>,
     /// How many days the popup lists, today included, as far as the source forecasts.
     pub forecast_days: u8,
+    /// Whether the chart has a row for the wind.
+    pub chart_wind: bool,
+    /// Whether the chart has a row for the sunshine.
+    pub chart_sunshine: bool,
     /// Whether the popup's sky moves.
     pub animations: bool,
     pub refresh_minutes: u32,
@@ -87,6 +92,8 @@ impl Default for Config {
             time_24h: true,
             panel_items: vec![PanelItem::Icon, PanelItem::Temperature],
             forecast_days: 7,
+            chart_wind: true,
+            chart_sunshine: true,
             animations: true,
             refresh_minutes: Refresh::DEFAULT_MINUTES,
             check_updates: true,
@@ -188,6 +195,7 @@ mod tests {
             [PanelItem::Icon, PanelItem::Temperature]
         );
         assert!(config.animations && config.check_updates && config.time_24h);
+        assert!(config.chart_wind && config.chart_sunshine);
         assert!(config.location().is_none());
         assert_eq!(config.refresh(), Refresh::default());
     }

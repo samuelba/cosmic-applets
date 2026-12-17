@@ -8,7 +8,6 @@
   forecast has none of them; Open-Meteo's ICON-CH has.
 * [ ] A notification when a warning of level 3 or more starts for the place shown.
 * [ ] The rain radar of the next hours, as MeteoSwiss's app shows it.
-* [ ] A row for the wind in the hourly chart: arrows by direction, sized by speed.
 * [ ] Paint the sky off the event loop. Painting one for an overcast sky takes about 70 ms when
   the popup opens; a frame after that takes about 1 ms.
 * [ ] Air quality and pollen, which Open-Meteo has for Europe.

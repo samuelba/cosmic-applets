@@ -127,11 +127,16 @@ impl Units {
 
     /// A wind speed with its unit, e.g. `12 km/h` or `Bft 3`.
     pub fn speed(self, kmh: f32) -> String {
-        let value = whole(self.speed.convert(kmh));
+        let value = self.speed_number(kmh);
         match self.speed {
             SpeedUnit::Beaufort => format!("Bft {value}"),
             unit => format!("{value} {}", unit.label()),
         }
+    }
+
+    /// A wind speed as a whole number without its unit, for where there is no room for one.
+    pub fn speed_number(self, kmh: f32) -> String {
+        whole(self.speed.convert(kmh)).to_string()
     }
 
     /// An amount of rain or melted snow with its unit, e.g. `1.2 mm`.
@@ -181,6 +186,9 @@ mod tests {
         assert_eq!(with(SpeedUnit::Beaufort).speed(5.0), "Bft 1");
         assert_eq!(with(SpeedUnit::Beaufort).speed(118.0), "Bft 12");
         assert_eq!(with(SpeedUnit::Beaufort).speed(400.0), "Bft 12");
+        assert_eq!(with(SpeedUnit::Kmh).speed_number(3.6), "4");
+        assert_eq!(with(SpeedUnit::Knots).speed_number(36.0), "19");
+        assert_eq!(with(SpeedUnit::Beaufort).speed_number(36.0), "5");
     }
 
     #[test]
