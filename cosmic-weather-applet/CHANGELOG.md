@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-weather-applet-v0.1.0...cosmic-weather-applet-v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **weather:** chart the wind and choose the chart's rows ([46e2ec3](https://github.com/samuelba/cosmic-applets/commit/46e2ec36193ff401bbbe9b70b812c55884da1e1c))
+* **weather:** chart the wind and choose the chart's rows ([3c47575](https://github.com/samuelba/cosmic-applets/commit/3c475755ae1d88ef198558c2fb623f2cced53700))
+
 ## 0.1.0 (2026-12-15)
 
 
