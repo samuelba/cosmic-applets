@@ -15,13 +15,11 @@ jobs:
     outputs:
       tags: ${{ steps.drafts.outputs.tags }}
     steps:
-      # Also drops merge commits and rebased copies from the notes of the release pull request.
-      # Each applet has its own release pull request; the cleanup reads one changelog.
-      - uses: samuelba/actions/release-please@563bf7ae6023a9191920575d554f912a7389a888 # v1.1.0
+      # Also drops merge commits and rebased copies from the notes of each applet's release pull request.
+      - uses: samuelba/actions/release-please@3bf4492cc31fd283e969b6f2b9d918ba518d7645 # v1.2.0
         with:
           # A fine-grained PAT lets CI run on the release pull request. Without it, the release still works.
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
-          changelog-path: cosmic-vpn-applet/CHANGELOG.md
       - uses: actions/checkout@v7
       - id: drafts
         run: ./scripts/release-drafts.sh >> "$GITHUB_OUTPUT"
