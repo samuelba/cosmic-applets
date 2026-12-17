@@ -2,7 +2,7 @@
 
 use cosmic::applet::menu_button;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget::text;
+use cosmic::widget::{icon, text};
 use cosmic_network_core::{Interface, InterfaceKind, KeyKind, Network, Overview, Status};
 
 use super::{
@@ -131,7 +131,7 @@ fn network_rows<'a>(app: &'a App, radio: &'a Interface, network: &'a Network) ->
         parts.push(text::caption("Connecting…").into());
     }
     if key_kind != KeyKind::Open {
-        parts.push(named_icon("network-wireless-encrypted-symbolic"));
+        parts.push(icon(icons::lock()).size(16).into());
     }
     if several {
         parts.push(arrow(open));
