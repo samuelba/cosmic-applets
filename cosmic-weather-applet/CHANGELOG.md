@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-weather-applet-v0.1.0...cosmic-weather-applet-v0.2.0) (2026-12-17)
+
+
+### Features
+
+* **weather:** chart the wind and choose the chart's rows (@samuelba) ([3c47575](https://github.com/samuelba/cosmic-applets/commit/3c475755ae1d88ef198558c2fb623f2cced53700))
+
 ## 0.1.0 (2026-12-15)
 
 
@@ -8,7 +15,6 @@
 * **meteoswiss:** read MeteoSwiss's local forecast and its list of points ([650f84b](https://github.com/samuelba/cosmic-applets/commit/650f84b5ca9de56569901d7e12cae849b3b4f3d3))
 * **openmeteo:** read Open-Meteo's forecasts and find places by name ([a14af88](https://github.com/samuelba/cosmic-applets/commit/a14af8895e1d2cb74cd8eea0786b2089b873edcb))
 * **weather-core:** model forecasts, units and what the providers share ([5da5aea](https://github.com/samuelba/cosmic-applets/commit/5da5aea69735052daa6bdb00998a8254e1f440d8))
-* **weather:** choose how many days to show and chart the sunshine ([3ef6f4e](https://github.com/samuelba/cosmic-applets/commit/3ef6f4efe2a232256d779f4249c577aca355bb35))
 * **weather:** choose how many days to show and chart the sunshine ([de063eb](https://github.com/samuelba/cosmic-applets/commit/de063eb4b7e45b19ff1d77e66d124bb156f6e006))
 * **weather:** draw coloured icons for every condition, by day and by night ([7544802](https://github.com/samuelba/cosmic-applets/commit/75448024ad4984aa31c21be97b292400e4b7b969))
 * **weather:** let a shooting star cross a clear night now and then ([24da317](https://github.com/samuelba/cosmic-applets/commit/24da317240c51dcc173d1a8eefd424ced2a1e96e))
