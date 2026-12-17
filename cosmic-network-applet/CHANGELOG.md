@@ -5,8 +5,7 @@
 
 ### Bug Fixes
 
-* **network:** show a key for VPNs and a padlock for secured Wi-Fi ([fd68a93](https://github.com/samuelba/cosmic-applets/commit/fd68a9363ef93e94cc7f71d869dc5e012d19f1ed))
-* **network:** show a key for VPNs and a padlock for secured Wi-Fi ([5a5242c](https://github.com/samuelba/cosmic-applets/commit/5a5242c62502a24913da7362b36338a72f1af7f6))
+* **network:** show a key for VPNs and a padlock for secured Wi-Fi (@samuelba) ([5a5242c](https://github.com/samuelba/cosmic-applets/commit/5a5242c62502a24913da7362b36338a72f1af7f6))
 
 ## 0.1.0 (2026-12-16)
 
