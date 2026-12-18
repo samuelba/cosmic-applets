@@ -80,7 +80,7 @@ command to run. Turn the check off in the applet's settings (the gear in the pop
 
 | | |
 |---|---|
-| **Panel** | An icon for Ethernet, for Wi-Fi with its signal strength and for the VPN, each only while it is up. They also show when a connection is coming up or has no internet. The tooltip names every connection with its address. |
+| **Panel** | An icon for Ethernet, for Wi-Fi with its signal strength and for the VPN, each only while it is up. They also show when a connection is coming up or has no internet. The tooltip names every connection with its address. In the settings, the Wi-Fi network's name can be shown after its icon. |
 | **Profiles** | Click an interface to see the profiles that fit it, and click one to switch. With the cable unplugged they are listed, but greyed out. If a switch fails, the popup says why. An unfolded Ethernet port also has a switch that turns it off, and on again with the profile used last. |
 | **Details** | The link speed and the IP address at a glance; unfolded also the IPv6 address, the gateway, the DNS servers and the hardware address. Click one to copy it. |
 | **Wi-Fi** | The networks you have a profile for come first, then the others by signal. A network with several profiles unfolds to choose one. New networks can be open, WPA2, WPA3 or enterprise with a user name and a password (PEAP). |

@@ -18,6 +18,8 @@ pub struct Config {
     pub notified_version: String,
     /// The radios that airplane mode turned off, by name, to turn them on again.
     pub radios_before_airplane: Vec<String>,
+    /// Show the Wi-Fi network's name after its icon in the panel.
+    pub show_wifi_name: bool,
 }
 
 impl Default for Config {
@@ -27,6 +29,7 @@ impl Default for Config {
             last_update_check: 0,
             notified_version: String::new(),
             radios_before_airplane: Vec::new(),
+            show_wifi_name: false,
         }
     }
 }
@@ -118,5 +121,6 @@ mod tests {
     fn without_a_memory_wifi_comes_back() {
         assert_eq!(Config::default().radios_after_airplane().wifi, Some(true));
         assert!(Config::default().check_updates);
+        assert!(!Config::default().show_wifi_name);
     }
 }

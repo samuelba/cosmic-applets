@@ -92,6 +92,11 @@ pub fn glyphs(overview: &Overview) -> Vec<Glyph> {
     }]
 }
 
+/// The name of the Wi-Fi network that the panel's Wi-Fi icon stands for.
+pub fn wifi_name(overview: &Overview) -> Option<&str> {
+    best(overview, InterfaceKind::Wifi).and_then(|(_, interface)| interface.connection.as_deref())
+}
+
 /// One line for each connection that is up, with its address.
 pub fn tooltip(overview: &Overview) -> String {
     let interfaces = overview.interfaces.iter().map(|interface| {
@@ -202,6 +207,25 @@ mod tests {
             vec![vpn(Status::Disconnected)],
         );
         assert_eq!(glyphs(&wifi), [Glyph::Wifi(Signal::Good, Link::Up)]);
+    }
+
+    #[test]
+    fn the_wifi_name_is_that_of_the_network_in_the_icon() {
+        let mut two = overview(
+            vec![
+                interface(InterfaceKind::Wired, Status::Connected),
+                interface(InterfaceKind::Wifi, Status::Connecting),
+                interface(InterfaceKind::Wifi, Status::Connected),
+            ],
+            Vec::new(),
+        );
+        two.interfaces[1].connection = Some("Cafe".into());
+        two.interfaces[2].connection = Some("Home".into());
+        assert_eq!(wifi_name(&two), Some("Home"));
+        two.interfaces.truncate(2);
+        assert_eq!(wifi_name(&two), Some("Cafe"));
+        two.interfaces[1].status = Status::Disconnected;
+        assert_eq!(wifi_name(&two), None);
     }
 
     #[test]

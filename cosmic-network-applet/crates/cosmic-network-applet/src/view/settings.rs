@@ -16,6 +16,11 @@ pub(super) fn page(app: &App) -> El<'_> {
             app.config.check_updates,
             Some(Box::new(Message::SetCheckUpdates)),
         ),
+        toggle_line(
+            "Show the Wi-Fi name in the panel",
+            app.config.show_wifi_name,
+            Some(Box::new(Message::SetShowWifiName)),
+        ),
         line(),
         menu_button(row(vec![
             text::caption(format!("Network applet {}", APPLET.version))

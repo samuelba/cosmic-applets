@@ -313,7 +313,7 @@ fn settings() -> App {
 
 fn bar(overview: &Overview) -> Element<'static> {
     let core = cosmic::app::Core::default();
-    let button = view::panel::button(&panel::glyphs(overview), &core.applet);
+    let button = view::panel::button(&panel::glyphs(overview), None, &core.applet);
     framed(button.into(), Length::Shrink)
 }
 

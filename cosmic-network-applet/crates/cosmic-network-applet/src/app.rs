@@ -172,6 +172,7 @@ pub enum Message {
     /// Opens a page of COSMIC Settings.
     OpenSettings(&'static str),
     SetCheckUpdates(bool),
+    SetShowWifiName(bool),
     CheckUpdate,
     UpdateChecked(Result<Option<Release>, UpdateError>),
     InstallUpdate,
@@ -669,6 +670,9 @@ impl cosmic::Application for App {
                     return cosmic::task::message(Message::CheckUpdate);
                 }
             }
+            Message::SetShowWifiName(show) => {
+                self.save(|config, handler| config.set_show_wifi_name(handler, show));
+            }
             Message::CheckUpdate => {
                 return cosmic::task::future(async {
                     Message::UpdateChecked(APPLET.check().await)
@@ -718,8 +722,11 @@ impl cosmic::Application for App {
         let open = self.popup;
         let overview = self.overview.as_ref();
         let glyphs = overview.map_or_else(Vec::new, panel::glyphs);
-        let button = view::panel::button(&glyphs, &self.core.applet).on_press_with_rectangle(
-            move |offset, bounds| {
+        let wifi_name = overview
+            .filter(|_| self.config.show_wifi_name)
+            .and_then(panel::wifi_name);
+        let button = view::panel::button(&glyphs, wifi_name, &self.core.applet)
+            .on_press_with_rectangle(move |offset, bounds| {
                 if let Some(id) = open {
                     return Message::Surface(destroy_popup(id));
                 }
@@ -743,8 +750,7 @@ impl cosmic::Application for App {
                             .map(cosmic::Action::App)
                     })),
                 ))
-            },
-        );
+            });
         let applet = &self.core.applet;
         let tooltip = applet.applet_tooltip(
             button,
