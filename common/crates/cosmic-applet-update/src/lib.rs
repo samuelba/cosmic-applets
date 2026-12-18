@@ -135,6 +135,17 @@ impl Applet {
         newer_than(self, releases)
     }
 
+    /// Whether this instance is the one to announce `version`. The panel runs one instance per
+    /// panel, and they find the release at the same moment: the first to create a marker under
+    /// the runtime folder announces it. Without that folder every instance does.
+    pub fn claim_notice(self, version: &Version) -> bool {
+        let dirs = directories::BaseDirs::new();
+        let Some(runtime) = dirs.as_ref().and_then(directories::BaseDirs::runtime_dir) else {
+            return true;
+        };
+        claim_notice_in(self, runtime, version)
+    }
+
     /// How the binary at `running` was installed. `install.sh` puts it in `XDG_BIN_HOME` or
     /// `~/.local/bin`, as `directories` finds those.
     pub fn install_kind(self, running: Option<&Path>) -> InstallKind {
@@ -149,6 +160,28 @@ impl Applet {
         };
         let marker = std::fs::read_to_string(dirs.data_dir().join(self.marker())).ok();
         kind_of(marker.as_deref(), running, &script_binary(self, bin_dir))
+    }
+}
+
+/// Creates `<runtime>/<applet>/notified-<version>`, which only one process can do. A marker that
+/// cannot be written leaves the notice to this instance: a duplicate beats none.
+fn claim_notice_in(applet: Applet, runtime: &Path, version: &Version) -> bool {
+    let dir = runtime.join(applet.name);
+    if let Err(error) = std::fs::create_dir_all(&dir) {
+        tracing::debug!(%error, "cannot create the notice marker's folder");
+        return true;
+    }
+    match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(dir.join(format!("notified-{version}")))
+    {
+        Ok(_) => true,
+        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => false,
+        Err(error) => {
+            tracing::debug!(%error, "cannot create the notice marker");
+            true
+        }
     }
 }
 
@@ -443,6 +476,26 @@ mod tests {
             !due(Some(now + Duration::from_secs(60)), now),
             "a clock set back waits"
         );
+    }
+
+    #[test]
+    fn only_the_first_instance_announces_a_release() {
+        let dir =
+            std::env::temp_dir().join(format!("cosmic-vpn-applet-run-{}", std::process::id()));
+        let applet = vpn("0.1.0");
+        let version = Version::new(0, 3, 0);
+        assert!(claim_notice_in(applet, &dir, &version));
+        assert!(!claim_notice_in(applet, &dir, &version));
+        assert!(claim_notice_in(applet, &dir, &Version::new(0, 4, 0)));
+        assert!(
+            claim_notice_in(
+                Applet::new("cosmic-weather-applet", "0.1.0"),
+                &dir,
+                &version
+            ),
+            "each applet announces its own releases"
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

@@ -217,7 +217,9 @@ impl App {
         match result {
             Ok(Some(release)) => {
                 let version = release.version.to_string();
-                if self.model.config.notified_version != version {
+                if self.model.config.notified_version != version
+                    && APPLET.claim_notice(&release.version)
+                {
                     notify(
                         &format!("Weather applet {version} is available"),
                         "Open the weather applet to update.",

@@ -678,7 +678,8 @@ impl App {
         match result {
             Ok(Some(release)) => {
                 let version = release.version.to_string();
-                if self.config.notified_version != version {
+                if self.config.notified_version != version && APPLET.claim_notice(&release.version)
+                {
                     notify(
                         &format!("VPN applet {version} is available"),
                         "Open the VPN applet to update.",
