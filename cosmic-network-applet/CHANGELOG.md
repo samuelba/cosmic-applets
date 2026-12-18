@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-network-applet-v0.1.1...cosmic-network-applet-v0.2.0) (2026-12-18)
+
+
+### Features
+
+* **network:** color a connected interface's or VPN's icon in the accent ([3bd5206](https://github.com/samuelba/cosmic-applets/commit/3bd5206b0b12e39cc8f9a50650dafae569709075))
+* **network:** color a connected interface's or VPN's icon in the accent ([efe2f72](https://github.com/samuelba/cosmic-applets/commit/efe2f72eb6975f4f40d1ca921fbe7ce28b7fbdf6))
+* **network:** let interfaces be given labels of their own ([fd1809a](https://github.com/samuelba/cosmic-applets/commit/fd1809a96b29e32a6e367088fbb13c01b7d928f1))
+* **network:** show the Wi-Fi network's name in the panel ([9e1ab57](https://github.com/samuelba/cosmic-applets/commit/9e1ab57857cd57fcbbf56bba17fbac1049e66190))
+
+
+### Bug Fixes
+
+* **update:** exit with a failure so the panel restarts the applet ([d397eb1](https://github.com/samuelba/cosmic-applets/commit/d397eb1435f2c61ddce2a3529e7370cd612da3f2))
+
 ## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-network-applet-v0.1.0...cosmic-network-applet-v0.1.1) (2026-12-17)
 
 
