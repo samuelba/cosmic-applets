@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.2.0...cosmic-vpn-applet-v0.3.0) (2026-12-18)
+
+
+### Features
+
+* **vpn:** match the icon to the other applets (@samuelba) ([4a2ebd9](https://github.com/samuelba/cosmic-applets/commit/4a2ebd9519d0487b7d71b619d9afc68e122c0ed8))
+
+
+### Bug Fixes
+
+* **update:** exit with a failure so the panel restarts the applet (@samuelba) ([d397eb1](https://github.com/samuelba/cosmic-applets/commit/d397eb1435f2c61ddce2a3529e7370cd612da3f2))
+
 ## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.1.0...cosmic-vpn-applet-v0.2.0) (2026-12-15)
 
 
