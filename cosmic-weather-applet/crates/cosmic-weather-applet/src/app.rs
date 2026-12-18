@@ -500,9 +500,7 @@ impl App {
                 }
             }
             Message::Restart => {
-                // The panel starts the applet again when it exits, from the new binary.
-                tracing::info!("exiting so the panel starts the new version");
-                std::process::exit(0);
+                cosmic_applet_update::restart();
             }
         }
         Task::none()
