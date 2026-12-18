@@ -490,7 +490,8 @@ impl App {
         match result {
             Ok(Some(release)) => {
                 let version = release.version.to_string();
-                if self.config.notified_version != version {
+                if self.config.notified_version != version && APPLET.claim_notice(&release.version)
+                {
                     notify(
                         &format!("Network applet {version} is available"),
                         "Open the network applet to update.",
