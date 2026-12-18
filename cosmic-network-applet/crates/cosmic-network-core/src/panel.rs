@@ -1,5 +1,7 @@
 //! Which icons the panel shows: one for each kind of connection that is up.
 
+use std::collections::BTreeMap;
+
 use crate::overview::{Interface, InterfaceKind, Overview, Status};
 use crate::snapshot::Connectivity;
 
@@ -97,12 +99,17 @@ pub fn wifi_name(overview: &Overview) -> Option<&str> {
     best(overview, InterfaceKind::Wifi).and_then(|(_, interface)| interface.connection.as_deref())
 }
 
-/// One line for each connection that is up, with its address.
-pub fn tooltip(overview: &Overview) -> String {
+/// One line for each connection that is up, with its address. An interface without a
+/// connection name goes by its label from `labels`, keyed by interface name, or else its own name.
+pub fn tooltip(overview: &Overview, labels: &BTreeMap<String, String>) -> String {
     let interfaces = overview.interfaces.iter().map(|interface| {
         (
             interface.status,
-            interface.connection.as_ref().unwrap_or(&interface.name),
+            interface
+                .connection
+                .as_ref()
+                .or_else(|| labels.get(&interface.name))
+                .unwrap_or(&interface.name),
             &interface.addresses,
         )
     });
@@ -232,12 +239,15 @@ mod tests {
     fn nothing_up_still_shows_an_icon() {
         let mut none = overview(Vec::new(), Vec::new());
         assert_eq!(glyphs(&none), [Glyph::Disconnected]);
-        assert_eq!(tooltip(&none), "Not connected");
+        assert_eq!(tooltip(&none, &BTreeMap::new()), "Not connected");
         none.airplane = true;
         assert_eq!(glyphs(&none), [Glyph::Airplane]);
-        assert_eq!(tooltip(&none), "Airplane mode");
+        assert_eq!(tooltip(&none, &BTreeMap::new()), "Airplane mode");
         none.running = false;
-        assert_eq!(tooltip(&none), "NetworkManager is not running");
+        assert_eq!(
+            tooltip(&none, &BTreeMap::new()),
+            "NetworkManager is not running"
+        );
     }
 
     #[test]
@@ -274,11 +284,25 @@ mod tests {
             [Glyph::Wired(Link::Up), Glyph::Vpn(Link::Connecting)]
         );
         assert_eq!(
-            tooltip(&two),
+            tooltip(&two, &BTreeMap::new()),
             "Office: Connecting…\nOffice: 10.0.0.2\nLab: Connecting…"
         );
         two.interfaces.truncate(1);
         assert_eq!(glyphs(&two)[0], Glyph::Wired(Link::Connecting));
+    }
+
+    #[test]
+    fn an_interface_without_a_connection_name_goes_by_its_label() {
+        let mut one = overview(
+            vec![interface(InterfaceKind::Wired, Status::Connected)],
+            Vec::new(),
+        );
+        one.interfaces[0].connection = None;
+        assert_eq!(tooltip(&one, &BTreeMap::new()), "eth0: 10.0.0.2");
+        let labels = BTreeMap::from([("eth0".to_owned(), "Dock".to_owned())]);
+        assert_eq!(tooltip(&one, &labels), "Dock: 10.0.0.2");
+        one.interfaces[0].connection = Some("Office".into());
+        assert_eq!(tooltip(&one, &labels), "Office: 10.0.0.2");
     }
 
     #[test]

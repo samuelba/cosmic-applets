@@ -1,6 +1,6 @@
 //! The applet: its state, what each message does, and the panel button.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fmt;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -117,6 +117,8 @@ pub struct App {
     pub update: Update,
     /// What was copied last, shown for a moment.
     pub copied: Option<String>,
+    /// Labels being typed, by interface name, until they are saved.
+    pub label_drafts: HashMap<String, String>,
     tokens: Option<TokenSender<TokenRequest>>,
 }
 
@@ -173,6 +175,10 @@ pub enum Message {
     OpenSettings(&'static str),
     SetCheckUpdates(bool),
     SetShowWifiName(bool),
+    /// A label being typed for an interface, by its name.
+    LabelInput(String, String),
+    /// Keeps the label typed for an interface.
+    SaveLabel(String),
     CheckUpdate,
     UpdateChecked(Result<Option<Release>, UpdateError>),
     InstallUpdate,
@@ -196,6 +202,24 @@ impl App {
         };
         if let Err(error) = set(&mut self.config, handler) {
             tracing::warn!(%error, "cannot save the applet's config");
+        }
+    }
+
+    /// Keeps the label typed for an interface, if one was.
+    fn save_label(&mut self, interface: &str) {
+        let Some(text) = self.label_drafts.remove(interface) else {
+            return;
+        };
+        let labels = config::with_label(&self.config.interface_labels, interface, &text);
+        if labels != self.config.interface_labels {
+            self.save(|config, handler| config.set_interface_labels(handler, labels));
+        }
+    }
+
+    fn save_labels(&mut self) {
+        let typed: Vec<String> = self.label_drafts.keys().cloned().collect();
+        for interface in typed {
+            self.save_label(&interface);
         }
     }
 
@@ -519,6 +543,7 @@ impl cosmic::Application for App {
                 error: None,
             },
             copied: None,
+            label_drafts: HashMap::new(),
             tokens: None,
         };
         let task = if app.update_due() {
@@ -539,6 +564,7 @@ impl cosmic::Application for App {
             Message::PopupClosed(id) => {
                 if self.popup == Some(id) {
                     self.popup = None;
+                    self.save_labels();
                     self.page = Page::Main;
                     self.copied = None;
                     self.notices.clear();
@@ -566,6 +592,15 @@ impl cosmic::Application for App {
             Message::Toggle(fold) => {
                 if !self.open.remove(&fold) {
                     self.open.insert(fold);
+                } else if let Fold::Interface(device) = &fold {
+                    let name = self
+                        .overview
+                        .as_ref()
+                        .and_then(|overview| overview.interface(device))
+                        .map(|interface| interface.name.clone());
+                    if let Some(name) = name {
+                        self.save_label(&name);
+                    }
                 }
             }
             Message::Page(page) => self.page = page,
@@ -670,6 +705,10 @@ impl cosmic::Application for App {
                     return cosmic::task::message(Message::CheckUpdate);
                 }
             }
+            Message::LabelInput(interface, text) => {
+                self.label_drafts.insert(interface, text);
+            }
+            Message::SaveLabel(interface) => self.save_label(&interface),
             Message::SetShowWifiName(show) => {
                 self.save(|config, handler| config.set_show_wifi_name(handler, show));
             }
@@ -754,7 +793,10 @@ impl cosmic::Application for App {
         let applet = &self.core.applet;
         let tooltip = applet.applet_tooltip(
             button,
-            overview.map_or_else(|| "Network".to_owned(), panel::tooltip),
+            overview.map_or_else(
+                || "Network".to_owned(),
+                |overview| panel::tooltip(overview, &self.config.interface_labels),
+            ),
             self.popup.is_some(),
             Message::Surface,
             None,
