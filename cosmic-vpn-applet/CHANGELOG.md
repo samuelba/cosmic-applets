@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.3.0...cosmic-vpn-applet-v0.3.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* notify about a new release once, not once per panel (@samuelba) ([dadb4b8](https://github.com/samuelba/cosmic-applets/commit/dadb4b8343388ac16bb8002444a94d88d945b6a9))
+* restart every panel's applet after an update, not only the updating one (@samuelba) ([5a23bbe](https://github.com/samuelba/cosmic-applets/commit/5a23bbe04610dd929350775a9a7ad7ff054f3268))
+
 ## [0.3.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.2.0...cosmic-vpn-applet-v0.3.0) (2026-12-18)
 
 
