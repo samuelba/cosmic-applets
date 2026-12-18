@@ -1,11 +1,11 @@
 //! The VPN and WireGuard profiles, each with a switch.
 
 use cosmic::applet::padded_control;
-use cosmic::widget::{icon, toggler};
+use cosmic::widget::toggler;
 use cosmic_network_core::panel::Link;
 use cosmic_network_core::{Overview, Status, Vpn};
 
-use super::{El, line, list, notice, row, two_lines};
+use super::{El, connection_icon, line, list, notice, row, two_lines};
 use crate::app::{App, Message, Target};
 use crate::icons;
 
@@ -43,7 +43,7 @@ fn rows<'a>(app: &'a App, vpn: &'a Vpn) -> Vec<El<'a>> {
         .on_toggle_maybe(possible.then_some(move |on| Message::SetVpn(uuid.clone(), on)));
     let mut items = vec![
         padded_control(row(vec![
-            icon(icons::vpn(Link::Up)).size(16).into(),
+            connection_icon(icons::vpn(Link::Up), status),
             two_lines(vpn.name.clone(), detail(vpn, status)),
             switch.into(),
         ]))

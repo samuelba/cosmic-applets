@@ -7,8 +7,8 @@ use cosmic::widget::{self, icon, text, text_input, toggler};
 use cosmic_network_core::{Choice, Interface, InterfaceKind, Status, is_link_local, speed_text};
 
 use super::{
-    El, INDENT, arrow, caption_line, choice, column_filled, indented, named_icon, notice, row,
-    two_lines,
+    El, INDENT, arrow, caption_line, choice, column_filled, connection_icon, indented, named_icon,
+    notice, row, two_lines,
 };
 use crate::app::{App, Busy, Fold, Message, Target, Work};
 use crate::icons;
@@ -124,7 +124,7 @@ pub(super) fn rows<'a>(app: &'a App, interface: &'a Interface) -> Vec<El<'a>> {
     let label = app.config.label(&interface.name);
     let mut items = vec![
         menu_button(row(vec![
-            named_icon(icon_name(interface)),
+            connection_icon(icon::from_name(icon_name(interface)).handle(), status),
             two_lines(title(interface, label), detail(interface, label, status)),
             text::caption(speed_text(interface.speed_mbps).unwrap_or_default()).into(),
             arrow(open),

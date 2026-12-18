@@ -13,7 +13,7 @@ use cosmic::Element;
 use cosmic::applet::{menu_button, padded_control};
 use cosmic::iced::{Alignment, Length};
 use cosmic::widget::{self, divider, icon, space, text, toggler};
-use cosmic_network_core::{InterfaceKind, Overview};
+use cosmic_network_core::{InterfaceKind, Overview, Status};
 
 use crate::app::{App, Message, Page, Target};
 
@@ -153,6 +153,16 @@ fn named_icon(name: &str) -> El<'static> {
     icon::from_name(name.to_owned()).size(16).icon().into()
 }
 
+/// A connection's icon, in the accent color while the connection is up.
+fn connection_icon(symbol: icon::Handle, status: Status) -> El<'static> {
+    let symbol = icon(symbol).size(16);
+    if status == Status::Connected {
+        symbol.class(accent_icon()).into()
+    } else {
+        symbol.into()
+    }
+}
+
 fn heading_row<'a>(title: &'a str, back: bool, trailing: Option<El<'a>>) -> El<'a> {
     let mut parts: Vec<El<'a>> = Vec::new();
     if back {
@@ -221,6 +231,13 @@ fn faded_text(theme: &cosmic::Theme) -> cosmic::iced::widget::text::Style {
 fn faded_icon() -> cosmic::theme::Svg {
     cosmic::theme::Svg::Custom(Rc::new(|theme| cosmic::iced::widget::svg::Style {
         color: Some(faded(theme)),
+    }))
+}
+
+/// The accent color as the theme gives it for text, so it reads on the popup's background.
+fn accent_icon() -> cosmic::theme::Svg {
+    cosmic::theme::Svg::Custom(Rc::new(|theme| cosmic::iced::widget::svg::Style {
+        color: Some(theme.cosmic().accent_text_color().into()),
     }))
 }
 
