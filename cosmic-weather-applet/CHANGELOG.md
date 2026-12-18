@@ -5,10 +5,8 @@
 
 ### Bug Fixes
 
-* notify about a new release once, not once per panel ([a82abf4](https://github.com/samuelba/cosmic-applets/commit/a82abf44e2cd39368ef7502d6b0e928af64ef880))
-* notify about a new release once, not once per panel ([dadb4b8](https://github.com/samuelba/cosmic-applets/commit/dadb4b8343388ac16bb8002444a94d88d945b6a9))
-* restart every panel's applet after an update, not only the updating one ([9da4ada](https://github.com/samuelba/cosmic-applets/commit/9da4ada4b0fd63470c507bcc17eca8dc38f80ffe))
-* restart every panel's applet after an update, not only the updating one ([5a23bbe](https://github.com/samuelba/cosmic-applets/commit/5a23bbe04610dd929350775a9a7ad7ff054f3268))
+* notify about a new release once, not once per panel (@samuelba) ([dadb4b8](https://github.com/samuelba/cosmic-applets/commit/dadb4b8343388ac16bb8002444a94d88d945b6a9))
+* restart every panel's applet after an update, not only the updating one (@samuelba) ([5a23bbe](https://github.com/samuelba/cosmic-applets/commit/5a23bbe04610dd929350775a9a7ad7ff054f3268))
 
 ## [0.3.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-weather-applet-v0.2.0...cosmic-weather-applet-v0.3.0) (2026-12-18)
 
