@@ -21,6 +21,9 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// How often the running applet looks for a newer release.
 pub const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 
+/// How often a running applet looks whether [`Applet::replaced`] it.
+pub const REPLACED_EVERY: Duration = Duration::from_secs(5);
+
 /// The exit code [`restart`] ends the applet with: `EX_TEMPFAIL`, "try again".
 pub const RESTART_EXIT_CODE: i32 = 75;
 
@@ -160,6 +163,21 @@ impl Applet {
         };
         let marker = std::fs::read_to_string(dirs.data_dir().join(self.marker())).ok();
         kind_of(marker.as_deref(), running, &script_binary(self, bin_dir))
+    }
+
+    /// Whether `install.sh` put a newer version in place since the applet found `known` at its
+    /// start, from another instance's update or from a shell. The panel runs one instance per
+    /// panel and only the updating one restarts itself; the others learn it here. `known` is
+    /// kept rather than read again: the script moves a new binary over the old one, and the
+    /// running binary's path then names a deleted file.
+    pub fn replaced(self, known: &InstallKind) -> bool {
+        let InstallKind::Script { installed } = known else {
+            return false;
+        };
+        let now = directories::BaseDirs::new()
+            .and_then(|dirs| std::fs::read_to_string(dirs.data_dir().join(self.marker())).ok())
+            .and_then(|marker| marker_version(&marker));
+        replaced(self.version, installed.as_ref(), now.as_ref())
     }
 }
 
@@ -327,18 +345,36 @@ fn script_binary(applet: Applet, bin_dir: &Path) -> PathBuf {
 /// The install kind from the marker's text, the running binary and the one the script put in
 /// place.
 fn kind_of(marker: Option<&str>, running: Option<&Path>, binary: &Path) -> InstallKind {
-    let value = |key: &str| {
-        marker?
-            .lines()
-            .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
-            .map(str::trim)
+    let Some(marker) = marker else {
+        return InstallKind::Other;
     };
-    if value("method") != Some("script") || running != Some(binary) {
+    if marker_value(marker, "method") != Some("script") || running != Some(binary) {
         return InstallKind::Other;
     }
     InstallKind::Script {
-        installed: value("version").and_then(|version| Version::parse(version).ok()),
+        installed: marker_version(marker),
     }
+}
+
+fn marker_value<'a>(marker: &'a str, key: &str) -> Option<&'a str> {
+    marker
+        .lines()
+        .find_map(|line| line.strip_prefix(key)?.strip_prefix('='))
+        .map(str::trim)
+}
+
+fn marker_version(marker: &str) -> Option<Version> {
+    Version::parse(marker_value(marker, "version")?).ok()
+}
+
+/// Whether the version the marker names `now` is newer than the `running` one and was put in
+/// place after the applet read `known` at its start. A marker already ahead at the start means a
+/// binary the script did not replace: restarting would only start it again.
+fn replaced(running: &str, known: Option<&Version>, now: Option<&Version>) -> bool {
+    let (Ok(running), Some(now)) = (Version::parse(running), now) else {
+        return false;
+    };
+    now > &running && known != Some(now)
 }
 
 #[cfg(test)]
@@ -358,6 +394,31 @@ mod tests {
             draft: false,
             prerelease: false,
         }
+    }
+
+    #[test]
+    fn a_newer_install_since_the_start_replaces_the_running_binary() {
+        let v = |minor| Version::new(0, minor, 0);
+        assert!(replaced("0.2.0", Some(&v(2)), Some(&v(3))));
+        assert!(replaced("0.2.0", None, Some(&v(3))));
+        assert!(!replaced("0.2.0", Some(&v(2)), Some(&v(2))));
+        assert!(!replaced("0.3.0", Some(&v(2)), Some(&v(3))));
+        assert!(!replaced("0.2.0", Some(&v(2)), None));
+        assert!(
+            !replaced("0.2.0", Some(&v(3)), Some(&v(3))),
+            "a marker already ahead at the start never restarts in a loop"
+        );
+        assert!(!replaced("nightly", Some(&v(2)), Some(&v(3))));
+    }
+
+    #[test]
+    fn the_marker_names_the_installed_version() {
+        assert_eq!(
+            marker_version("method=script\nversion=0.3.0\n"),
+            Some(Version::new(0, 3, 0))
+        );
+        assert_eq!(marker_version("method=script\n"), None);
+        assert_eq!(marker_version("version=latest\n"), None);
     }
 
     #[test]

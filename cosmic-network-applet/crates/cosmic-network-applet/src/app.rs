@@ -184,6 +184,7 @@ pub enum Message {
     InstallUpdate,
     UpdateInstalled(Result<(), UpdateError>),
     Restart,
+    CheckReplaced,
 }
 
 /// The input that a question or a login starts with.
@@ -736,6 +737,11 @@ impl cosmic::Application for App {
                     Err(error) => self.update.error = Some(error.to_string()),
                 }
             }
+            Message::CheckReplaced => {
+                if APPLET.replaced(&self.update.kind) {
+                    cosmic_applet_update::restart();
+                }
+            }
             Message::Restart => {
                 cosmic_applet_update::restart();
             }
@@ -754,6 +760,12 @@ impl cosmic::Application for App {
         ];
         if self.popup.is_some() {
             subscriptions.push(Subscription::run(scans));
+        }
+        if matches!(self.update.kind, InstallKind::Script { .. }) {
+            subscriptions.push(
+                cosmic::iced::time::every(cosmic_applet_update::REPLACED_EVERY)
+                    .map(|_| Message::CheckReplaced),
+            );
         }
         Subscription::batch(subscriptions)
     }
