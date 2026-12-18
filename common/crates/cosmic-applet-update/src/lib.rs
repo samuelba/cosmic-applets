@@ -21,6 +21,19 @@ const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// How often the running applet looks for a newer release.
 pub const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
 
+/// The exit code [`restart`] ends the applet with: `EX_TEMPFAIL`, "try again".
+pub const RESTART_EXIT_CODE: i32 = 75;
+
+/// Ends the applet so the panel starts it again, from the binary now installed.
+///
+/// The panel restarts an applet only when it fails: one that exits with 0 has quit, and stays
+/// gone until the next login. So this exits with [`RESTART_EXIT_CODE`], and the panel logs it as
+/// a failure.
+pub fn restart() -> ! {
+    tracing::info!("exiting so the panel starts the new version");
+    std::process::exit(RESTART_EXIT_CODE)
+}
+
 /// Whether a look for a newer release is due, by the wall clock: a timer alone runs late after
 /// the machine slept, and a day of it can take a week.
 pub fn due(last: Option<SystemTime>, now: SystemTime) -> bool {

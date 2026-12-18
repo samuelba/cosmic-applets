@@ -3,12 +3,12 @@
 use cosmic::applet::{menu_button, padded_control};
 use cosmic::iced::core::text::Wrapping;
 use cosmic::iced::{Alignment, Length};
-use cosmic::widget::{self, icon, text, toggler};
+use cosmic::widget::{self, icon, text, text_input, toggler};
 use cosmic_network_core::{Choice, Interface, InterfaceKind, Status, is_link_local, speed_text};
 
 use super::{
-    El, INDENT, arrow, caption_line, choice, column_filled, indented, named_icon, notice, row,
-    two_lines,
+    El, INDENT, arrow, caption_line, choice, column_filled, connection_icon, indented, named_icon,
+    notice, row, two_lines,
 };
 use crate::app::{App, Busy, Fold, Message, Target, Work};
 use crate::icons;
@@ -16,12 +16,14 @@ use crate::icons;
 /// The longest value that fits beside its label.
 const BESIDE_LABEL: usize = 26;
 
-/// The name of what is up, or of the interface when nothing is.
-fn title(interface: &Interface) -> String {
+/// The name of what is up, or else the interface's label, or else its own name.
+fn title(interface: &Interface, label: Option<&str>) -> String {
     interface
         .connection
-        .clone()
-        .unwrap_or_else(|| interface.name.clone())
+        .as_deref()
+        .or(label)
+        .unwrap_or(&interface.name)
+        .to_owned()
 }
 
 /// What was asked for counts already, before NetworkManager starts with it.
@@ -35,7 +37,8 @@ fn shown_status(interface: &Interface, busy: Option<&Busy>) -> Status {
     }
 }
 
-fn detail(interface: &Interface, status: Status) -> String {
+/// The interface's own name is here whenever the title is something else.
+fn detail(interface: &Interface, label: Option<&str>, status: Status) -> String {
     let address = interface
         .addresses
         .ip4
@@ -45,8 +48,10 @@ fn detail(interface: &Interface, status: Status) -> String {
         (Status::Connected, Some(address)) => address.clone(),
         _ => status.label().to_owned(),
     };
-    let named = interface.connection.is_some();
-    [named.then(|| interface.name.clone()), Some(state)]
+    let connected = interface.connection.is_some();
+    let name = (connected || label.is_some()).then(|| interface.name.clone());
+    let label = label.filter(|_| connected).map(str::to_owned);
+    [label, name, Some(state)]
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
@@ -116,10 +121,11 @@ pub(super) fn rows<'a>(app: &'a App, interface: &'a Interface) -> Vec<El<'a>> {
     let open = app.open.contains(&fold);
     let busy = app.busy.get(&target);
     let status = shown_status(interface, busy);
+    let label = app.config.label(&interface.name);
     let mut items = vec![
         menu_button(row(vec![
-            named_icon(icon_name(interface)),
-            two_lines(title(interface), detail(interface, status)),
+            connection_icon(icon::from_name(icon_name(interface)).handle(), status),
+            two_lines(title(interface, label), detail(interface, label, status)),
             text::caption(speed_text(interface.speed_mbps).unwrap_or_default()).into(),
             arrow(open),
         ]))
@@ -148,8 +154,30 @@ pub(super) fn rows<'a>(app: &'a App, interface: &'a Interface) -> Vec<El<'a>> {
             Some(Message::Disconnect(interface.device.clone())),
         ));
     }
+    items.push(label_row(app, interface));
     items.extend(details(interface));
     items
+}
+
+/// Where the interface gets a name of the user's own. Enter keeps it; so does folding it.
+fn label_row<'a>(app: &'a App, interface: &'a Interface) -> El<'a> {
+    let name = interface.name.clone();
+    let typed = app
+        .label_drafts
+        .get(&interface.name)
+        .map(String::as_str)
+        .or_else(|| app.config.label(&interface.name))
+        .unwrap_or_default();
+    padded_control(row(vec![
+        widget::space::horizontal().width(INDENT - 8.0).into(),
+        text::body("Label").into(),
+        text_input::text_input(interface.name.as_str(), typed)
+            .on_input(move |text| Message::LabelInput(name.clone(), text))
+            .on_submit(|_| Message::SaveLabel(interface.name.clone()))
+            .width(Length::Fill)
+            .into(),
+    ]))
+    .into()
 }
 
 /// The profiles with a check mark on the active one. A click switches to another.
@@ -205,6 +233,7 @@ fn details(interface: &Interface) -> Vec<El<'_>> {
     });
     let hardware = (!interface.hw_address.is_empty()).then(|| interface.hw_address.clone());
     [
+        vec![("Interface", interface.name.clone())],
         all("IPv4 address", &addresses.ip4),
         ip6.collect(),
         all("Gateway", addresses.gateway.as_slice()),
@@ -268,18 +297,45 @@ mod tests {
     #[test]
     fn a_connected_interface_shows_its_profile_first() {
         let office = interface(Status::Connected, Some("Office"));
-        assert_eq!(title(&office), "Office");
-        assert_eq!(detail(&office, Status::Connected), "eth0 · 192.168.7.2");
-        assert_eq!(detail(&office, Status::Connecting), "eth0 · Connecting…");
+        assert_eq!(title(&office, None), "Office");
+        assert_eq!(
+            detail(&office, None, Status::Connected),
+            "eth0 · 192.168.7.2"
+        );
+        assert_eq!(
+            detail(&office, None, Status::Connecting),
+            "eth0 · Connecting…"
+        );
     }
 
     #[test]
     fn an_interface_without_a_connection_shows_its_name_once() {
         let unplugged = interface(Status::Unplugged, None);
-        assert_eq!(title(&unplugged), "eth0");
-        assert_eq!(detail(&unplugged, Status::Unplugged), "Cable unplugged");
+        assert_eq!(title(&unplugged, None), "eth0");
+        assert_eq!(
+            detail(&unplugged, None, Status::Unplugged),
+            "Cable unplugged"
+        );
         assert_eq!(icon_name(&unplugged), "network-wired-disconnected-symbolic");
     }
+
+    #[test]
+    fn a_label_takes_the_names_place_and_the_name_stays_beside_it() {
+        let office = interface(Status::Connected, Some("Office"));
+        let dock = Some("Dock");
+        assert_eq!(title(&office, dock), "Office");
+        assert_eq!(
+            detail(&office, dock, Status::Connected),
+            "Dock · eth0 · 192.168.7.2"
+        );
+        let unplugged = interface(Status::Unplugged, None);
+        assert_eq!(title(&unplugged, dock), "Dock");
+        assert_eq!(
+            detail(&unplugged, dock, Status::Unplugged),
+            "eth0 · Cable unplugged"
+        );
+    }
+
     fn busy(work: Work) -> Busy {
         Busy { run: 1, work }
     }

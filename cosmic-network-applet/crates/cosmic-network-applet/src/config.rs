@@ -1,5 +1,7 @@
 //! The applet's settings, kept by cosmic-config under `dev.samuelba.CosmicNetworkApplet`.
 
+use std::collections::BTreeMap;
+
 use cosmic::cosmic_config::{self, CosmicConfigEntry, cosmic_config_derive::CosmicConfigEntry};
 use cosmic_network_core::Radios;
 use serde::{Deserialize, Serialize};
@@ -18,6 +20,10 @@ pub struct Config {
     pub notified_version: String,
     /// The radios that airplane mode turned off, by name, to turn them on again.
     pub radios_before_airplane: Vec<String>,
+    /// Show the Wi-Fi network's name after its icon in the panel.
+    pub show_wifi_name: bool,
+    /// Names the user gave to interfaces, by the interface's own name.
+    pub interface_labels: BTreeMap<String, String>,
 }
 
 impl Default for Config {
@@ -27,6 +33,8 @@ impl Default for Config {
             last_update_check: 0,
             notified_version: String::new(),
             radios_before_airplane: Vec::new(),
+            show_wifi_name: false,
+            interface_labels: BTreeMap::new(),
         }
     }
 }
@@ -45,7 +53,26 @@ pub fn names(radios: Radios) -> Vec<String> {
     .collect()
 }
 
+/// The labels with `interface`'s set to `text`, or taken away when `text` is blank.
+pub fn with_label(
+    labels: &BTreeMap<String, String>,
+    interface: &str,
+    text: &str,
+) -> BTreeMap<String, String> {
+    let mut labels = labels.clone();
+    match text.trim() {
+        "" => labels.remove(interface),
+        text => labels.insert(interface.to_owned(), text.to_owned()),
+    };
+    labels
+}
+
 impl Config {
+    /// The name the user gave to an interface.
+    pub fn label(&self, interface: &str) -> Option<&str> {
+        self.interface_labels.get(interface).map(String::as_str)
+    }
+
     /// What leaving airplane mode turns on: what was on before, or else Wi-Fi.
     pub fn radios_after_airplane(&self) -> Radios {
         let was_on = |name: &str| {
@@ -118,5 +145,22 @@ mod tests {
     fn without_a_memory_wifi_comes_back() {
         assert_eq!(Config::default().radios_after_airplane().wifi, Some(true));
         assert!(Config::default().check_updates);
+        assert!(!Config::default().show_wifi_name);
+        assert!(Config::default().interface_labels.is_empty());
+    }
+
+    #[test]
+    fn a_label_is_trimmed_and_a_blank_one_is_taken_away() {
+        let labels = with_label(&BTreeMap::new(), "enp0s31f6", "  Dock ");
+        assert_eq!(labels["enp0s31f6"], "Dock");
+        let labels = with_label(&labels, "enp0s31f6", "Desk");
+        assert_eq!(labels["enp0s31f6"], "Desk");
+        let config = Config {
+            interface_labels: labels.clone(),
+            ..Config::default()
+        };
+        assert_eq!(config.label("enp0s31f6"), Some("Desk"));
+        assert_eq!(config.label("wlp0s20f3"), None);
+        assert!(with_label(&labels, "enp0s31f6", "   ").is_empty());
     }
 }
