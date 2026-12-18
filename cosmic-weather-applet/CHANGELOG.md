@@ -3,14 +3,9 @@
 ## [0.3.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-weather-applet-v0.2.0...cosmic-weather-applet-v0.3.0) (2026-12-18)
 
 
-### Features
-
-* **network:** color a connected interface's or VPN's icon in the accent ([3bd5206](https://github.com/samuelba/cosmic-applets/commit/3bd5206b0b12e39cc8f9a50650dafae569709075))
-
-
 ### Bug Fixes
 
-* **update:** exit with a failure so the panel restarts the applet ([d397eb1](https://github.com/samuelba/cosmic-applets/commit/d397eb1435f2c61ddce2a3529e7370cd612da3f2))
+* **update:** exit with a failure so the panel restarts the applet (@samuelba) ([d397eb1](https://github.com/samuelba/cosmic-applets/commit/d397eb1435f2c61ddce2a3529e7370cd612da3f2))
 
 ## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-weather-applet-v0.1.0...cosmic-weather-applet-v0.2.0) (2026-12-17)
 
