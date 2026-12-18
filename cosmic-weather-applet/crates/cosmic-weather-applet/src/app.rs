@@ -10,7 +10,7 @@ use cosmic::iced::window::Id;
 use cosmic::iced::{Limits, Rectangle, Subscription};
 use cosmic::surface::action::{app_popup, destroy_popup};
 use cosmic::{Element, widget};
-use cosmic_applet_update::{Applet, Release, UpdateError};
+use cosmic_applet_update::{Applet, InstallKind, Release, UpdateError};
 use cosmic_weather_core::{
     Error, Forecast, Location, PrecipitationUnit, ProviderChoice, SpeedUnit, TemperatureUnit,
     Units, UnixTime,
@@ -107,6 +107,7 @@ pub enum Message {
     InstallUpdate,
     UpdateInstalled(Result<(), UpdateError>),
     Restart,
+    CheckReplaced,
 }
 
 fn now() -> UnixTime {
@@ -501,6 +502,11 @@ impl App {
                     Err(error) => self.model.update.error = Some(error.to_string()),
                 }
             }
+            Message::CheckReplaced => {
+                if APPLET.replaced(&self.model.update.kind) {
+                    cosmic_applet_update::restart();
+                }
+            }
             Message::Restart => {
                 cosmic_applet_update::restart();
             }
@@ -584,6 +590,12 @@ impl cosmic::Application for App {
         ];
         if self.animating() {
             subscriptions.push(cosmic::iced::time::every(FRAME).map(|_| Message::Frame));
+        }
+        if matches!(self.model.update.kind, InstallKind::Script { .. }) {
+            subscriptions.push(
+                cosmic::iced::time::every(cosmic_applet_update::REPLACED_EVERY)
+                    .map(|_| Message::CheckReplaced),
+            );
         }
         Subscription::batch(subscriptions)
     }
