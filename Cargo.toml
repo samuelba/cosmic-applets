@@ -23,6 +23,7 @@ cosmic-network-manager = { path = "cosmic-network-applet/crates/cosmic-network-m
 cosmic-syncthing-core = { path = "cosmic-syncthing-applet/crates/cosmic-syncthing-core" }
 cosmic-syncthing-client = { path = "cosmic-syncthing-applet/crates/cosmic-syncthing-client" }
 cosmic-container-core = { path = "cosmic-container-applet/crates/cosmic-container-core" }
+cosmic-container-engine = { path = "cosmic-container-applet/crates/cosmic-container-engine" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"

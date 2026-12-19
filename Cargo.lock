@@ -1172,6 +1172,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-container-engine"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "cosmic-container-core",
+ "futures",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "jiff 1.1.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "cosmic-freedesktop-icons"
 version = "0.4.0"
 source = "git+https://github.com/pop-os/freedesktop-icons#ab4c57b8e416c6af9297cb04d101889896fd9a92"
