@@ -157,6 +157,7 @@ pub enum Message {
     SetPanelMode(PanelMode),
     SetPanelExtra(PanelExtra),
     SetOnlyAttention(bool),
+    SetPanelColors(bool),
     SetHidden(String, String, bool),
     SetNotify(Notify, bool),
     SetCheckUpdates(bool),
@@ -787,6 +788,9 @@ impl cosmic::Application for App {
             Message::SetPanelExtra(extra) => {
                 self.save(|config, handler| config.set_panel_extra(handler, extra));
             }
+            Message::SetPanelColors(colored) => {
+                self.save(|config, handler| config.set_panel_colors(handler, colored));
+            }
             Message::SetOnlyAttention(only) => {
                 self.save(|config, handler| config.set_only_attention(handler, only));
             }
@@ -869,33 +873,38 @@ impl cosmic::Application for App {
     fn view(&self) -> Element<'_, Message> {
         let open = self.popup;
         let (icons, extra) = self.panel();
-        let button = view::panel::button(&icons, extra.as_deref(), &self.core.applet)
-            .on_press_with_rectangle(move |offset, bounds| {
-                if let Some(id) = open {
-                    return Message::Surface(destroy_popup(id));
-                }
-                Message::Surface(app_popup::<App>(
-                    |_| cosmic::surface::action::LiveSettings::default(),
-                    move |state: &mut App| {
-                        let id = Id::unique();
-                        state.popup = Some(id);
-                        state.looking.store(true, Ordering::Relaxed);
-                        let mut settings = state.core.applet.get_popup_settings(
-                            state.core.main_window_id().unwrap_or(Id::NONE),
-                            id,
-                            None,
-                            None,
-                            None,
-                        );
-                        settings.positioner.anchor_rect = rect(offset, bounds);
-                        settings
-                    },
-                    Some(Box::new(|state: &App| {
-                        Element::from(state.core.applet.popup_container(view::popup(state)))
-                            .map(cosmic::Action::App)
-                    })),
-                ))
-            });
+        let button = view::panel::button(
+            &icons,
+            extra.as_deref(),
+            self.config.panel_colors,
+            &self.core.applet,
+        )
+        .on_press_with_rectangle(move |offset, bounds| {
+            if let Some(id) = open {
+                return Message::Surface(destroy_popup(id));
+            }
+            Message::Surface(app_popup::<App>(
+                |_| cosmic::surface::action::LiveSettings::default(),
+                move |state: &mut App| {
+                    let id = Id::unique();
+                    state.popup = Some(id);
+                    state.looking.store(true, Ordering::Relaxed);
+                    let mut settings = state.core.applet.get_popup_settings(
+                        state.core.main_window_id().unwrap_or(Id::NONE),
+                        id,
+                        None,
+                        None,
+                        None,
+                    );
+                    settings.positioner.anchor_rect = rect(offset, bounds);
+                    settings
+                },
+                Some(Box::new(|state: &App| {
+                    Element::from(state.core.applet.popup_container(view::popup(state)))
+                        .map(cosmic::Action::App)
+                })),
+            ))
+        });
         let applet = &self.core.applet;
         let tooltip = applet.applet_tooltip(
             button,

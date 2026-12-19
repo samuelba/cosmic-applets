@@ -20,7 +20,7 @@ rescanned from the popup, and **Web UI** opens Syncthing's own page for everythi
 </p>
 
 <p align="center">
-  <img src="docs/panel.png" width="414" alt="The panel button up to date, syncing at 75 %, paused, unreachable, with errors, and with one icon for each of three servers">
+  <img src="docs/panel.png" width="277" alt="The panel button up to date in green, syncing at 75 % in blue, paused, unreachable in amber and with errors in red, the same without colors, and with one icon for each of three servers">
 </p>
 
 ## Install
@@ -78,7 +78,7 @@ command to run. Turn the check off in the applet's settings (the gear in the pop
 
 | | |
 |---|---|
-| **Panel** | One icon for the worst state of all servers: up to date, syncing, paused, unreachable or with errors. In the settings, it can be one icon for each server instead, followed while syncing by the percent done or the speed. The tooltip has a line for each server. |
+| **Panel** | One icon for the worst state of all servers: up to date, syncing, paused, unreachable or with errors. It is green when everything is up to date, blue while syncing, amber when no device is connected or Syncthing does not answer, and red with errors; the colors can be turned off. In the settings, it can be one icon for each server instead, followed while syncing by the percent done or the speed. The tooltip has a line for each server. |
 | **Servers** | This computer's Syncthing is found by itself, from its `config.xml`. Other servers are added in the settings with their address and API key. With several servers, each one folds. |
 | **Folders** | Folders with errors come first, then those that sync, with a progress bar. Each can be paused, resumed, rescanned and, on this computer, opened. A folder with errors unfolds to list the files and why. Which folders a server lists is set in the settings, and a switch lists only those that need attention. |
 | **Devices** | Whether each device is connected over the LAN, directly or through a relay, and how far it has synced. Each can be paused, and all of a server's devices at once. |

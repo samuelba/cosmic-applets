@@ -39,6 +39,11 @@ pub(super) fn page(app: &App) -> El<'_> {
         Message::SetPanelExtra,
     ));
     items.push(toggle_line(
+        "Color the icons by how the servers are",
+        config.panel_colors,
+        Some(Box::new(Message::SetPanelColors)),
+    ));
+    items.push(toggle_line(
         "List only folders that need attention",
         config.only_attention,
         Some(Box::new(Message::SetOnlyAttention)),

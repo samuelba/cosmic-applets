@@ -263,23 +263,27 @@ fn framed(content: Element<'_>, width: Length) -> Element<'_> {
         .into()
 }
 
-fn bar(statuses: &[Status], extra: Option<&str>) -> Element<'static> {
+fn bar(statuses: &[Status], extra: Option<&str>, colored: bool) -> Element<'static> {
     let core = cosmic::app::Core::default();
-    let button = view::panel::button(statuses, extra, &core.applet);
+    let button = view::panel::button(statuses, extra, colored, &core.applet);
     framed(button.into(), Length::Shrink)
 }
 
 /// The panel button in each state, and with one icon for each server.
 fn bars() -> Element<'static> {
-    widget::Column::with_children([
-        bar(&[Status::Idle], None),
-        bar(&[Status::Syncing], Some("75 %")),
-        bar(&[Status::Paused], None),
-        bar(&[Status::Unreachable], None),
-        bar(&[Status::Error], None),
-        bar(&[Status::Idle, Status::Syncing, Status::Error], None),
-    ])
-    .into()
+    let row = |colored| {
+        widget::Row::with_children([
+            bar(&[Status::Idle], None, colored),
+            bar(&[Status::Syncing], Some("75 %"), colored),
+            bar(&[Status::Paused], None, colored),
+            bar(&[Status::Unreachable], None, colored),
+            bar(&[Status::Error], None, colored),
+        ])
+        .into()
+    };
+    let servers = [Status::Idle, Status::Syncing, Status::Error];
+    let each = widget::Row::with_children([bar(&servers, None, true), bar(&servers, None, false)]);
+    widget::Column::with_children([row(true), row(false), each.into()]).into()
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {

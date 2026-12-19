@@ -166,6 +166,23 @@ fn the_panel_shows_the_worst_or_each_server() {
 }
 
 #[test]
+fn the_panel_is_colored_unless_turned_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let mut app = app(vec![nas()]);
+    app.config_handler = Some(
+        cosmic::cosmic_config::Config::with_custom_path(
+            APP_ID,
+            config::VERSION,
+            dir.path().to_owned(),
+        )
+        .unwrap(),
+    );
+    assert!(app.config.panel_colors);
+    let _ = app.update(Message::SetPanelColors(false));
+    assert!(!app.config.panel_colors);
+}
+
+#[test]
 fn hidden_folders_do_not_count() {
     let mut app = app(vec![nas()]);
     app.set_state("nas", online(vec![folder("big", FolderState::Syncing, 10)]));

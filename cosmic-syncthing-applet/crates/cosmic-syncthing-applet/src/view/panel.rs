@@ -1,5 +1,7 @@
 //! The panel button: one status icon for all servers, or one for each.
 
+use std::rc::Rc;
+
 use cosmic::Element;
 use cosmic::applet::Context;
 use cosmic::iced::{Alignment, Length};
@@ -7,20 +9,25 @@ use cosmic::widget::{self, Column, Row};
 use cosmic_syncthing_core::Status;
 
 use crate::app::Message;
-use crate::icons;
+use crate::icons::{self, Tint};
 
 /// The icons side by side, or one over the other in a panel that stands. In a panel that lies,
 /// `extra` follows them.
 pub fn button<'a>(
     statuses: &[Status],
     extra: Option<&str>,
+    colored: bool,
     applet: &Context,
 ) -> widget::Button<'a, Message> {
     let (size, _) = applet.suggested_size(true);
     let (major, minor) = applet.suggested_padding(true);
     let thickness = Length::Fixed(f32::from(size + 2 * minor));
     let icon = |status: Status| -> Element<'a, Message> {
-        widget::icon(icons::status(status)).size(size).into()
+        let symbol = widget::icon(icons::status(status)).size(size);
+        match icons::tint(status).filter(|_| colored) {
+            Some(tint) => symbol.class(tinted(tint)).into(),
+            None => symbol.into(),
+        }
     };
     let spacing = size / 3;
     let button = if applet.is_horizontal() {
@@ -39,4 +46,10 @@ pub fn button<'a>(
         widget::button::custom(widget::container(content).center_x(thickness)).padding([major, 0])
     };
     button.class(cosmic::theme::Button::AppletIcon)
+}
+
+fn tinted(tint: Tint) -> cosmic::theme::Svg {
+    cosmic::theme::Svg::Custom(Rc::new(move |theme| cosmic::iced::widget::svg::Style {
+        color: Some(icons::color(theme, tint)),
+    }))
 }

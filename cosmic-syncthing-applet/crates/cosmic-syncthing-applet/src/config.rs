@@ -103,6 +103,8 @@ pub struct Config {
     pub local_checked: bool,
     pub panel_mode: PanelMode,
     pub panel_extra: PanelExtra,
+    /// Color the panel's icons by how the servers are.
+    pub panel_colors: bool,
     /// List only the folders that sync, scan or have errors.
     pub only_attention: bool,
     pub notify_errors: bool,
@@ -121,6 +123,7 @@ impl Default for Config {
             local_checked: false,
             panel_mode: PanelMode::Overall,
             panel_extra: PanelExtra::Nothing,
+            panel_colors: true,
             only_attention: false,
             notify_errors: true,
             notify_pending: true,
