@@ -28,7 +28,7 @@ zbus = { version = "6.6", default-features = false, features = ["tokio", "proxy"
 
 [dev-dependencies]
 hyper = { workspace = true, features = ["server"] }
-rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 tempfile.workspace = true
 tokio = { workspace = true, features = ["test-util", "process"] }
 

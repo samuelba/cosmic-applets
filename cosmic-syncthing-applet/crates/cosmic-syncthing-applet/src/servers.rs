@@ -53,8 +53,7 @@ pub fn reach(
             Error::Service("This computer has no Syncthing set up for this user.".to_owned())
         })?;
         let endpoint = Endpoint::parse(&local.url).map_err(Error::Service)?;
-        // Syncthing's own certificate on this computer is trusted as it is.
-        return Ok((endpoint, local.api_key.clone(), None));
+        return Ok((endpoint, local.api_key.clone(), local.cert_sha256.clone()));
     }
     let endpoint = Endpoint::parse(&server.url).map_err(Error::Service)?;
     match key {
@@ -170,6 +169,7 @@ mod tests {
             url: "http://127.0.0.1:8384".into(),
             api_key: "local-key".into(),
             config: PathBuf::from("/config.xml"),
+            cert_sha256: None,
         }
     }
 
@@ -192,6 +192,18 @@ mod tests {
             reach(&ServerConfig::local(), None, None, true),
             Err(Error::Service(_))
         ));
+    }
+
+    #[test]
+    fn the_local_server_over_https_is_pinned_to_its_certificate() {
+        let secure = Local {
+            url: "https://127.0.0.1:8384".into(),
+            cert_sha256: Some("AB:CD".into()),
+            ..local()
+        };
+        let (endpoint, _, pin) = reach(&ServerConfig::local(), Some(&secure), None, true).unwrap();
+        assert!(endpoint.tls);
+        assert_eq!(pin.as_deref(), Some("AB:CD"));
     }
 
     #[test]

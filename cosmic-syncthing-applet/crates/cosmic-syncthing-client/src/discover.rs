@@ -5,12 +5,19 @@ use std::path::{Path, PathBuf};
 
 use cosmic_syncthing_core::Error;
 use serde::Deserialize;
+use tokio_rustls::rustls::pki_types::CertificateDer;
+use tokio_rustls::rustls::pki_types::pem::PemObject as _;
+
+/// The GUI's certificate, next to `config.xml`.
+const CERTIFICATE: &str = "https-cert.pem";
 
 #[derive(Clone, PartialEq, Eq)]
 pub struct Local {
     pub url: String,
     pub api_key: String,
     pub config: PathBuf,
+    /// The fingerprint of the GUI's own certificate, when it uses HTTPS.
+    pub cert_sha256: Option<String>,
 }
 
 impl std::fmt::Debug for Local {
@@ -18,6 +25,7 @@ impl std::fmt::Debug for Local {
         f.debug_struct("Local")
             .field("url", &self.url)
             .field("config", &self.config)
+            .field("cert_sha256", &self.cert_sha256)
             .finish_non_exhaustive()
     }
 }
@@ -97,11 +105,22 @@ pub fn read(xml: &str, path: &Path) -> Result<Local, Error> {
     let url = url(gui.address.trim(), gui.tls).ok_or_else(|| {
         Error::Service(format!("Syncthing's GUI listens at {}", gui.address.trim()))
     })?;
+    let cert_sha256 = path.parent().filter(|_| gui.tls).and_then(certificate_pin);
     Ok(Local {
         url,
         api_key: gui.apikey.trim().to_owned(),
         config: path.to_owned(),
+        cert_sha256,
     })
+}
+
+/// The fingerprint of the certificate Syncthing keeps in `folder` for its GUI.
+fn certificate_pin(folder: &Path) -> Option<String> {
+    let path = folder.join(CERTIFICATE);
+    CertificateDer::from_pem_file(&path)
+        .inspect_err(|error| tracing::info!(%error, path = %path.display(), "no GUI certificate"))
+        .ok()
+        .map(|certificate| crate::fingerprint(&certificate))
 }
 
 /// The address to reach a GUI that listens at `address`; none for a Unix socket.
@@ -187,6 +206,35 @@ mod tests {
         );
         let custom = |name: &str| (name == "STHOMEDIR").then(|| "/srv/st".to_owned());
         assert_eq!(candidates(custom), [PathBuf::from("/srv/st/config.xml")]);
+    }
+
+    #[test]
+    fn a_gui_with_tls_is_pinned_to_its_own_certificate() {
+        let dir = tempfile::tempdir().unwrap();
+        let config = dir.path().join("config.xml");
+        std::fs::write(&config, CONFIG.replace(r#"tls="false""#, r#"tls="true""#)).unwrap();
+        assert_eq!(
+            discover_in(std::slice::from_ref(&config))
+                .unwrap()
+                .cert_sha256,
+            None
+        );
+
+        let made = rcgen::generate_simple_self_signed(vec!["syncthing".to_owned()]).unwrap();
+        std::fs::write(dir.path().join(CERTIFICATE), made.cert.pem()).unwrap();
+        let local = discover_in(std::slice::from_ref(&config)).unwrap();
+        assert_eq!(local.url, "https://127.0.0.1:8384");
+        assert_eq!(local.cert_sha256, Some(crate::fingerprint(made.cert.der())));
+
+        std::fs::write(&config, CONFIG).unwrap();
+        assert_eq!(discover_in(&[config]).unwrap().cert_sha256, None);
+    }
+
+    #[test]
+    fn a_broken_certificate_pins_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join(CERTIFICATE), "not a certificate").unwrap();
+        assert_eq!(certificate_pin(dir.path()), None);
     }
 
     #[test]

@@ -48,14 +48,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::env::var("SYNCTHING_URL"),
         std::env::var("SYNCTHING_API_KEY"),
     );
-    let (url, key) = if let (Ok(url), Ok(key)) = given {
-        (url, key)
+    let (url, key, pin) = if let (Ok(url), Ok(key)) = given {
+        (url, key, std::env::var("SYNCTHING_PIN").ok())
     } else {
         let local = discover::discover().ok_or("no Syncthing config found for this user")?;
         println!("using {}", local.config.display());
-        (local.url, local.api_key)
+        (local.url, local.api_key, local.cert_sha256)
     };
-    let pin = std::env::var("SYNCTHING_PIN").ok();
     let server = Server::new(Endpoint::parse(&url)?, &key, pin.as_deref());
     let mut updates = Box::pin(follow(server, Arc::new(AtomicBool::new(true))));
     let mut state = ServerState::default();

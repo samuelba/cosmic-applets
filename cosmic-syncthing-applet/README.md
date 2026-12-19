@@ -93,8 +93,9 @@ The API key of a server other than this computer is kept in the keyring (the Sec
 GNOME Keyring or KWallet), never in the applet's settings. This computer's key is read from
 Syncthing's own `config.xml` each time.
 
-Syncthing's Web UI uses a certificate of its own, which no browser trusts. When the applet meets
-one, it shows its SHA-256 fingerprint and connects only once you trust it; from then on it checks
+Syncthing's Web UI uses a certificate of its own, which no browser trusts. On this computer the
+applet reads it from Syncthing's folder and trusts only that one. For another server, it shows
+the certificate's SHA-256 fingerprint and connects only once you trust it; from then on it checks
 that the server still shows the same. Compare the fingerprint with the server's:
 
 ```sh
