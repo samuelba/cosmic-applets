@@ -10,6 +10,7 @@ on:
       - .release-please-manifest.json
       - "*/crates/*/Cargo.toml"
       - "*/packaging/**"
+      - packaging/repo/**
       - scripts/package.sh
       - scripts/check-linux-packages.sh
       - .github/workflows/dist.yml

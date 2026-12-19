@@ -1,0 +1,17 @@
+#!/bin/sh
+# The .deb's postinst, rendered for each applet by scripts/package.sh. Adds the apt repository the
+# applets share, so apt updates this applet and installs the others. dpkg lets only one package own
+# a file, so the package ships the repository under /usr/share/@APPLET@/repo and copies it.
+set -e
+
+dpkg-maintscript-helper rm_conffile /etc/apt/sources.list.d/@APPLET@.sources @VERSION@~ -- "$@"
+dpkg-maintscript-helper rm_conffile /etc/apt/keyrings/@APPLET@.asc @VERSION@~ -- "$@"
+
+if [ "$1" = configure ]; then
+    templates=/usr/share/@APPLET@/repo
+    install -D -m 0644 "$templates/cosmic-applets.asc" /etc/apt/keyrings/cosmic-applets.asc
+    # Like a conffile: a user's `Enabled: no` stays.
+    if [ ! -e /etc/apt/sources.list.d/cosmic-applets.sources ]; then
+        install -D -m 0644 "$templates/cosmic-applets.sources" /etc/apt/sources.list.d/cosmic-applets.sources
+    fi
+fi

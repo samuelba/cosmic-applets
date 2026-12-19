@@ -1,10 +1,10 @@
 name: Repository
 
-# Builds every applet's apt and dnf repository metadata for GitHub Pages from its last published
-# releases, once a release is published (by scripts/sign-release.sh). The packages stay on the releases;
-# samuelba.dev redirects to them. Nothing is signed here: the maintainer runs
+# Builds the metadata of the apt and dnf repository the applets share for GitHub Pages from their
+# last published releases, once a release is published (by scripts/sign-release.sh). The packages
+# stay on the releases; samuelba.dev redirects to them. Nothing is signed here: the maintainer runs
 # scripts/publish-repo.sh, which checks the metadata, signs it with a key CI never sees and starts
-# the Repository deploy workflow. Run this one by hand to rebuild the repositories.
+# the Repository deploy workflow. Run this one by hand to rebuild the repository.
 on:
   release:
     types: [published]
@@ -28,4 +28,4 @@ jobs:
           name: repo
           path: site/
           if-no-files-found: error
-      - run: echo "::notice::Run scripts/publish-repo.sh ${{ github.run_id }} to sign and deploy the repositories."
+      - run: echo "::notice::Run scripts/publish-repo.sh ${{ github.run_id }} to sign and deploy the repository."

@@ -79,23 +79,6 @@ impl Applet {
         Path::new("/usr/bin").join(self.name)
     }
 
-    /// The repository files the .deb and .rpm install (packaging/repo/), the separator of their
-    /// `key: value` or `key=value` lines, and the command that updates from them.
-    fn repositories(self) -> [(String, char, &'static str); 2] {
-        [
-            (
-                format!("/etc/apt/sources.list.d/{}.sources", self.name),
-                ':',
-                "sudo apt update && sudo apt upgrade",
-            ),
-            (
-                format!("/etc/yum.repos.d/{}.repo", self.name),
-                '=',
-                "sudo dnf upgrade --refresh",
-            ),
-        ]
-    }
-
     /// The prefix of the variables `install.sh` reads, e.g. `COSMIC_VPN_APPLET`.
     pub(crate) fn env_prefix(self) -> String {
         self.name.to_ascii_uppercase().replace('-', "_")
@@ -153,7 +136,7 @@ impl Applet {
     /// `~/.local/bin`, as `directories` finds those.
     pub fn install_kind(self, running: Option<&Path>) -> InstallKind {
         if running == Some(self.package_binary().as_path()) {
-            return repository(self, |path| std::fs::read_to_string(path).ok());
+            return repository(|path| std::fs::read_to_string(path).ok());
         }
         let Some(dirs) = directories::BaseDirs::new() else {
             return InstallKind::Other;
@@ -299,6 +282,22 @@ fn newer_than(
     }))
 }
 
+/// The repository files every applet's .deb and .rpm install (packaging/repo/), the separator of
+/// their `key: value` or `key=value` lines, and the command that updates from them. The applets
+/// share one repository.
+const REPOSITORIES: [(&str, char, &str); 2] = [
+    (
+        "/etc/apt/sources.list.d/cosmic-applets.sources",
+        ':',
+        "sudo apt update && sudo apt upgrade",
+    ),
+    (
+        "/etc/yum.repos.d/cosmic-applets.repo",
+        '=',
+        "sudo dnf upgrade --refresh",
+    ),
+];
+
 /// How the running binary was installed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InstallKind {
@@ -313,9 +312,8 @@ pub enum InstallKind {
 }
 
 /// The first repository the package installed that is still turned on.
-fn repository(applet: Applet, read: impl Fn(&str) -> Option<String>) -> InstallKind {
-    applet
-        .repositories()
+fn repository(read: impl Fn(&str) -> Option<String>) -> InstallKind {
+    REPOSITORIES
         .iter()
         .find(|(path, separator, _)| read(path).is_some_and(|text| enabled(&text, *separator)))
         .map_or(InstallKind::Other, |&(_, _, command)| {
@@ -585,34 +583,10 @@ mod tests {
         std::fs::remove_dir_all(&dir).unwrap();
     }
 
-    /// The repository files the applets' packages install: their names and their `enabled` keys
-    /// are what the updater reads.
-    const PACKAGED: [(&str, &str, &str); 3] = [
-        (
-            "cosmic-vpn-applet",
-            include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.sources"),
-            include_str!("../../../../cosmic-vpn-applet/packaging/repo/cosmic-vpn-applet.repo"),
-        ),
-        (
-            "cosmic-weather-applet",
-            include_str!(
-                "../../../../cosmic-weather-applet/packaging/repo/cosmic-weather-applet.sources"
-            ),
-            include_str!(
-                "../../../../cosmic-weather-applet/packaging/repo/cosmic-weather-applet.repo"
-            ),
-        ),
-        (
-            "cosmic-network-applet",
-            include_str!(
-                "../../../../cosmic-network-applet/packaging/repo/cosmic-network-applet.sources"
-            ),
-            include_str!(
-                "../../../../cosmic-network-applet/packaging/repo/cosmic-network-applet.repo"
-            ),
-        ),
-    ];
-
+    /// The repository files every applet's package installs: their `enabled` keys are what the
+    /// updater reads.
+    const APT: &str = include_str!("../../../../packaging/repo/cosmic-applets.sources");
+    const DNF: &str = include_str!("../../../../packaging/repo/cosmic-applets.repo");
     fn files<'a>(files: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<String> + 'a {
         |path| {
             files
@@ -624,42 +598,38 @@ mod tests {
 
     #[test]
     fn a_package_with_its_repository_updates_through_the_package_manager() {
-        for (name, apt, dnf) in PACKAGED {
-            let applet = Applet::new(name, "0.1.0");
-            let [(apt_path, _, apt_command), (dnf_path, _, dnf_command)] = applet.repositories();
-            assert_eq!(
-                repository(applet, files(&[(&apt_path, apt)])),
-                InstallKind::Repository {
-                    command: apt_command
-                }
-            );
-            assert_eq!(
-                repository(applet, files(&[(&dnf_path, dnf)])),
-                InstallKind::Repository {
-                    command: dnf_command
-                }
-            );
-        }
+        let [(apt_path, _, apt_command), (dnf_path, _, dnf_command)] = REPOSITORIES;
+        assert_eq!(apt_path, "/etc/apt/sources.list.d/cosmic-applets.sources");
+        assert_eq!(dnf_path, "/etc/yum.repos.d/cosmic-applets.repo");
+        assert_eq!(
+            repository(files(&[(apt_path, APT)])),
+            InstallKind::Repository {
+                command: apt_command
+            }
+        );
+        assert_eq!(
+            repository(files(&[(dnf_path, DNF)])),
+            InstallKind::Repository {
+                command: dnf_command
+            }
+        );
     }
 
     #[test]
     fn a_turned_off_or_missing_repository_leaves_the_release_page() {
-        for (name, apt, dnf) in PACKAGED {
-            let applet = Applet::new(name, "0.1.0");
-            let [(apt_path, ..), (dnf_path, ..)] = applet.repositories();
-            let apt_off = format!("{apt}Enabled: no\n");
-            let dnf_off = dnf.replace("enabled=1", "enabled = 0");
-            assert_ne!(dnf_off, dnf, "{name}.repo turns its repository on");
-            assert_eq!(
-                repository(applet, files(&[(&apt_path, &apt_off)])),
-                InstallKind::Other
-            );
-            assert_eq!(
-                repository(applet, files(&[(&dnf_path, &dnf_off)])),
-                InstallKind::Other
-            );
-            assert_eq!(repository(applet, files(&[])), InstallKind::Other);
-        }
+        let [(apt_path, ..), (dnf_path, ..)] = REPOSITORIES;
+        let apt_off = format!("{APT}Enabled: no\n");
+        let dnf_off = DNF.replace("enabled=1", "enabled = 0");
+        assert_ne!(dnf_off, DNF, "cosmic-applets.repo turns its repository on");
+        assert_eq!(
+            repository(files(&[(apt_path, &apt_off)])),
+            InstallKind::Other
+        );
+        assert_eq!(
+            repository(files(&[(dnf_path, &dnf_off)])),
+            InstallKind::Other
+        );
+        assert_eq!(repository(files(&[])), InstallKind::Other);
     }
 
     #[test]

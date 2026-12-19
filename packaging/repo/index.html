@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>COSMIC VPN applet packages</title>
+    <title>COSMIC applets packages</title>
     <style>
       :root {
         color-scheme: light dark;
@@ -61,38 +61,42 @@
   </head>
   <body>
     <main>
-      <h1>COSMIC VPN applet packages</h1>
+      <h1>COSMIC applets packages</h1>
       <p class="muted">
-        The apt and dnf repositories of the
-        <a href="https://samuelba.dev/cosmic-vpn-applet">COSMIC VPN applet</a>, a panel applet for
-        Tailscale and NetBird.
+        The apt and dnf repository of the <a href="https://samuelba.dev/cosmic-applets">COSMIC applets</a>, panel
+        applets for weather, VPN, network and Syncthing.
       </p>
 
       <p>
-        Installing a <code>.deb</code> or <code>.rpm</code> from the
-        <a href="https://github.com/samuelba/cosmic-applets/releases?q=cosmic-vpn-applet-v">latest release</a> adds the
-        repository for you, and your package manager keeps the applet up to date from then on. To add it
+        Installing any applet's <code>.deb</code> or <code>.rpm</code> from the
+        <a href="https://github.com/samuelba/cosmic-applets/releases">releases</a> adds the repository for you: your
+        package manager keeps the applet up to date from then on, and installs the other applets by name. To add it
         without downloading a package first:
       </p>
 
       <h2>Ubuntu 24.04+, Pop!_OS 24.04, Debian 13</h2>
       <pre>
 sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/cosmic-vpn-applet.asc https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/cosmic-vpn-applet.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-vpn-applet.sources https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/deb/cosmic-vpn-applet.sources
+sudo curl -fsSLo /etc/apt/keyrings/cosmic-applets.asc https://samuelba.github.io/cosmic-applets/cosmic-applets.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-applets.sources https://samuelba.github.io/cosmic-applets/deb/cosmic-applets.sources
 sudo apt update &amp;&amp; sudo apt install cosmic-vpn-applet</pre>
 
       <h2>Fedora</h2>
       <pre>
-sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-vpn-applet https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/cosmic-vpn-applet.asc
-sudo curl -fsSLo /etc/yum.repos.d/cosmic-vpn-applet.repo https://samuelba.github.io/cosmic-applets/cosmic-vpn-applet/rpm/cosmic-vpn-applet.repo
+sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-applets https://samuelba.github.io/cosmic-applets/cosmic-applets.asc
+sudo curl -fsSLo /etc/yum.repos.d/cosmic-applets.repo https://samuelba.github.io/cosmic-applets/rpm/cosmic-applets.repo
 sudo dnf install cosmic-vpn-applet</pre>
 
+      <p>
+        The applets are <code>cosmic-weather-applet</code>, <code>cosmic-vpn-applet</code>,
+        <code>cosmic-network-applet</code> and <code>cosmic-syncthing-applet</code>.
+      </p>
+
       <p class="muted">
-        The metadata is signed with the key in <a href="cosmic-vpn-applet.asc">cosmic-vpn-applet.asc</a>; the packages are
+        The metadata is signed with the key in <a href="cosmic-applets.asc">cosmic-applets.asc</a>; the packages are
         downloaded from the GitHub releases. To stop updates from here, set
-        <code>Enabled: no</code> in <code>/etc/apt/sources.list.d/cosmic-vpn-applet.sources</code> or
-        <code>enabled=0</code> in <code>/etc/yum.repos.d/cosmic-vpn-applet.repo</code>.
+        <code>Enabled: no</code> in <code>/etc/apt/sources.list.d/cosmic-applets.sources</code> or
+        <code>enabled=0</code> in <code>/etc/yum.repos.d/cosmic-applets.repo</code>.
       </p>
     </main>
   </body>

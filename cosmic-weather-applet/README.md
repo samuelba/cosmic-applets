@@ -48,27 +48,28 @@ Open the popup and search for a place to add your first one.
 ### Pop!_OS, Ubuntu and Fedora
 
 Install the `.deb` or `.rpm` from the
-[latest release](https://github.com/samuelba/cosmic-applets/releases?q=cosmic-weather-applet-v).
-It adds the applet's apt or dnf repository, so your package manager keeps the applet up to date
-from then on. To add the repository without downloading a package first:
+[latest release](https://github.com/samuelba/cosmic-applets/releases?q=cosmic-weather-applet-v). It adds the
+apt or dnf repository all the COSMIC applets share, so your package manager keeps the applet up to
+date from then on, and installs the other applets by name (`sudo apt install cosmic-vpn-applet`).
+To add the repository without downloading a package first:
 
 ```sh
 # Pop!_OS 24.04, Ubuntu 24.04+
 sudo install -d -m 0755 /etc/apt/keyrings
-sudo curl -fsSLo /etc/apt/keyrings/cosmic-weather-applet.asc https://samuelba.github.io/cosmic-applets/cosmic-weather-applet/cosmic-weather-applet.asc
-sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-weather-applet.sources https://samuelba.github.io/cosmic-applets/cosmic-weather-applet/deb/cosmic-weather-applet.sources
+sudo curl -fsSLo /etc/apt/keyrings/cosmic-applets.asc https://samuelba.github.io/cosmic-applets/cosmic-applets.asc
+sudo curl -fsSLo /etc/apt/sources.list.d/cosmic-applets.sources https://samuelba.github.io/cosmic-applets/deb/cosmic-applets.sources
 sudo apt update && sudo apt install cosmic-weather-applet
 
 # Fedora
-sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-weather-applet https://samuelba.github.io/cosmic-applets/cosmic-weather-applet/cosmic-weather-applet.asc
-sudo curl -fsSLo /etc/yum.repos.d/cosmic-weather-applet.repo https://samuelba.github.io/cosmic-applets/cosmic-weather-applet/rpm/cosmic-weather-applet.repo
+sudo curl -fsSLo /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-applets https://samuelba.github.io/cosmic-applets/cosmic-applets.asc
+sudo curl -fsSLo /etc/yum.repos.d/cosmic-applets.repo https://samuelba.github.io/cosmic-applets/rpm/cosmic-applets.repo
 sudo dnf install cosmic-weather-applet
 ```
 
-The repositories' metadata and the `.rpm` files are signed with the key in
-[packaging/repo/cosmic-weather-applet.asc](packaging/repo/cosmic-weather-applet.asc). To stop
-updates from them, set `Enabled: no` in `/etc/apt/sources.list.d/cosmic-weather-applet.sources`
-or `enabled=0` in `/etc/yum.repos.d/cosmic-weather-applet.repo`.
+The repository's metadata and the `.rpm` files are signed with the key in
+[packaging/repo/cosmic-applets.asc](../packaging/repo/cosmic-applets.asc). To stop updates from
+it, set `Enabled: no` in `/etc/apt/sources.list.d/cosmic-applets.sources` or `enabled=0` in
+`/etc/yum.repos.d/cosmic-applets.repo`.
 
 ### Updates
 

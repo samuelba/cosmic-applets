@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Signs the apt and dnf repositories of every applet that a Repository workflow run built, with the
-# repository key, which stays on this machine, and has the Repository deploy workflow put them on
+# Signs the apt and dnf repository the applets share, which a Repository workflow run built, with
+# the repository key, which stays on this machine, and has the Repository deploy workflow put it on
 # GitHub Pages. scripts/sign-release.sh runs it after publishing a release. Run it by hand to
 # retry, or after starting the Repository workflow by hand:
 #
@@ -8,18 +8,18 @@
 #   scripts/publish-repo.sh 12345678901                # that run
 #   scripts/publish-repo.sh site/                      # a local build-repo.sh build: signs it, no deploy
 #
-# Nothing CI made is signed unchecked. The repositories hold only metadata; the packages stay on
+# Nothing CI made is signed unchecked. The repository holds only metadata; the packages stay on
 # the GitHub releases, listed as pool/<tag>/<file>. The script fetches the metadata and the
-# signed SHA256SUMS of every release in it, and refuses unless every package an applet's metadata
-# lists has the name and hash the release key signed for one of that applet's tags, and carries
-# only the fields the applet's packages have: its version and architecture from the signed file
-# name, and dependencies on system libraries and the packages listed for it below alone, so nothing
-# can conflict with, replace or obsolete another package. apt and dnf check each package they
+# signed SHA256SUMS of every release in it, and refuses unless every package the metadata lists is
+# an applet's, with the name and hash the release key signed for one of that applet's tags, and
+# carries only the fields the applet's packages have: its version and architecture from the signed
+# file name, and dependencies on system libraries and the packages listed for it below alone, so
+# nothing can conflict with, replace or obsolete another package. apt and dnf check each package they
 # download against the signed metadata, so they only ever install those. Each applet's install.sh
 # must be the one its newest release signed.
 #
 # Needs gh (logged in), gpg and gpgv, jq, sha256sum, and minisign or rsign. Signs with the key
-# $COSMIC_APPLETS_REPO_KEY names, or else the one in the applet's packaging/repo/<applet>.asc.
+# $COSMIC_APPLETS_REPO_KEY names, or else the one in packaging/repo/cosmic-applets.asc.
 set -euo pipefail
 
 repo="samuelba/cosmic-applets"
@@ -42,9 +42,22 @@ trap 'exit 130' INT TERM
 site="$work/site"
 sha256() { sha256sum <"$1" | cut -d' ' -f1; }
 
-# The package besides system libraries that an applet's Cargo.toml makes its deb and rpm depend on.
+# The package besides system libraries that an applet's Cargo.toml makes its deb and rpm depend on,
+# and the one they recommend. pairs reads them by name.
+# shellcheck disable=SC2034
 declare -A deb_depends=([cosmic-network-applet]=network-manager)
+# shellcheck disable=SC2034
 declare -A rpm_requires=([cosmic-network-applet]=NetworkManager)
+# shellcheck disable=SC2034
+declare -A recommends=([cosmic-syncthing-applet]=syncthing)
+# "<applet>=<package> ..." for awk.
+pairs() {
+    local -n map="$1"
+    local applet
+    for applet in "${!map[@]}"; do
+        printf '%s=%s ' "$applet" "${map[$applet]}"
+    done
+}
 
 # --- The run --------------------------------------------------------------------------------
 
@@ -83,7 +96,7 @@ fi
 allowed="$work/allowed"
 : >"$allowed"
 mapfile -t releases <"$site/releases.txt"
-[[ ${#releases[@]} -gt 0 ]] || die "the repositories hold no release"
+[[ ${#releases[@]} -gt 0 ]] || die "the repository holds no release"
 applets=()
 for release in "${releases[@]}"; do
     applet="${release%-v*}"
@@ -107,7 +120,7 @@ for release in "${releases[@]}"; do
     fi
 done
 if [[ -n "$tag" ]] && ! printf '%s\n' "${releases[@]}" | grep -qxF -- "$tag"; then
-    die "the repositories do not hold $tag"
+    die "the repository does not hold $tag"
 fi
 
 # Fails unless every "<sha256> <tag>/<name>" line on stdin is a signed package.
@@ -125,27 +138,28 @@ only_signed() {
 # --- Every file is one that is expected -----------------------------------------------------
 
 while read -r file; do
-    [[ "$file" == releases.txt ]] && continue
-    applet="${file%%/*}"
-    printf '%s\n' "${applets[@]}" | grep -qxF -- "$applet" || die "unexpected file $file"
-    expected="^(index\.html|$applet\.asc|install\.sh|deb/$applet\.sources|rpm/$applet\.repo"
-    expected+='|deb/dists/stable/Release|deb/dists/stable/main/binary-(amd64|arm64)/Packages(\.gz)?'
+    case "$file" in
+        releases.txt | index.html | cosmic-applets.asc | deb/cosmic-applets.sources | rpm/cosmic-applets.repo) continue ;;
+    esac
+    if [[ "$file" =~ ^([a-z0-9-]+)/install\.sh$ ]]; then
+        printf '%s\n' "${applets[@]}" | grep -qxF -- "${BASH_REMATCH[1]}" || die "unexpected file $file"
+        continue
+    fi
+    expected='^(deb/dists/stable/Release|deb/dists/stable/main/binary-(amd64|arm64)/Packages(\.gz)?'
     expected+='|rpm/repodata/repomd\.xml|rpm/repodata/[0-9a-f]{64}-(primary|filelists|other)\.xml\.gz)$'
-    [[ "${file#*/}" =~ $expected ]] || die "unexpected file $file"
+    [[ "$file" =~ $expected ]] || die "unexpected file $file"
 done < <(cd "$site" && find . \! -type d -printf '%P\n')
-for applet in "${applets[@]}"; do
-    for pair in "$applet.asc:$applet.asc" index.html:index.html \
-        "deb/$applet.sources:$applet.sources" "rpm/$applet.repo:$applet.repo"; do
-        cmp -s -- "$site/$applet/${pair%%:*}" "$root/$applet/packaging/repo/${pair#*:}" ||
-            die "$applet/${pair%%:*} is not $applet/packaging/repo/${pair#*:}"
-    done
+for pair in cosmic-applets.asc:cosmic-applets.asc index.html:index.html \
+    deb/cosmic-applets.sources:cosmic-applets.sources rpm/cosmic-applets.repo:cosmic-applets.repo; do
+    cmp -s -- "$site/${pair%%:*}" "$root/packaging/repo/${pair#*:}" ||
+        die "${pair%%:*} is not packaging/repo/${pair#*:}"
 done
 
 # --- apt ------------------------------------------------------------------------------------
 
 check_apt() {
-    local applet="$1" dists="$site/$1/deb/dists/stable" line hash path arch packages
-    echo "== checking the apt repository of $applet"
+    local dists="$site/deb/dists/stable" line hash path arch packages
+    echo "== checking the apt repository"
     # Release: plain fields, then the SHA256 of each index. apt trusts the strongest hash listed,
     # so no other hash may be there.
     while IFS= read -r line; do
@@ -154,23 +168,35 @@ check_apt() {
             " "*)
                 read -r hash _ path <<<"$line"
                 [[ "$path" =~ ^main/binary-(amd64|arm64)/Packages(\.gz)?$ ]] ||
-                    die "$applet's Release lists an unexpected file $path"
-                [[ "$(sha256 "$dists/$path")" == "$hash" ]] || die "$applet's Release has the wrong hash for $path"
+                    die "Release lists an unexpected file $path"
+                [[ "$(sha256 "$dists/$path")" == "$hash" ]] || die "Release has the wrong hash for $path"
                 ;;
             Origin:* | Label:* | Suite:* | Codename:* | Date:* | Architectures:* | Components:* | Description:*) ;;
-            *) die "$applet's Release has an unexpected line: $line" ;;
+            *) die "Release has an unexpected line: $line" ;;
         esac
     done <"$dists/Release"
     for arch in amd64 arm64; do
         packages="$dists/main/binary-$arch/Packages"
-        zcat -- "$packages.gz" | cmp -s - "$packages" || die "$applet's Packages.gz for $arch is not Packages"
+        zcat -- "$packages.gz" | cmp -s - "$packages" || die "Packages.gz for $arch is not Packages"
         [[ -s "$packages" ]] || continue
         # One "<sha256> <tag>/<name>" per stanza that has only the fields cargo-deb and
-        # apt-ftparchive write, for the applet at the version and architecture its signed file
-        # name says. Depends holds the system libraries cargo-deb found and the applet's deb_depends.
-        awk -v RS= -F '\n' -v want="$arch" -v applet="$applet" -v extra="${deb_depends[$applet]:-}" '
+        # apt-ftparchive write, for an applet at the version and architecture its signed file name
+        # says. Depends holds the system libraries cargo-deb found and the applet's deb_depends,
+        # Recommends only the applet's recommends.
+        awk -v RS= -F '\n' -v want="$arch" -v known="${applets[*]}" \
+            -v depends="$(pairs deb_depends)" -v recommends="$(pairs recommends)" '
+            function map(text, into,    count, list, i, kv) {
+                count = split(text, list, " ")
+                for (i = 1; i <= count; i++) { split(list[i], kv, "="); into[kv[1]] = kv[2] }
+            }
+            BEGIN {
+                count = split(known, list, " ")
+                for (i = 1; i <= count; i++) applet[list[i]] = 1
+                map(depends, extra); map(recommends, weak)
+            }
             {
                 ok = 1; field = ""; package = ""; version = ""; arch = ""; file = ""; hash = ""
+                needs = ""; wants = ""
                 delete seen
                 for (i = 1; i <= NF; i++) {
                     line = $i
@@ -184,27 +210,28 @@ check_apt() {
                     else if (field == "Architecture") arch = value
                     else if (field == "Filename") file = value
                     else if (field == "SHA256") hash = value
-                    else if (field == "Depends") {
-                        count = split(value, depends, ", ")
-                        for (j = 1; j <= count; j++)
-                            if ((extra == "" || depends[j] != extra) && depends[j] !~ /^lib[a-z0-9.+-]+( \(>= [0-9][0-9A-Za-z.+~-]*\))?$/) ok = 0
-                    }
+                    else if (field == "Depends") needs = value
+                    else if (field == "Recommends") wants = value
                     else if (field !~ /^(Priority|Section|Maintainer|Installed-Size|Size|Homepage|Description)$/) ok = 0
                 }
-                if (package != applet || arch != want || hash == "") ok = 0
-                if (file != "pool/" applet "-v" version "/" applet "_" version "_" arch ".deb") ok = 0
+                if (!(package in applet) || arch != want || hash == "") ok = 0
+                count = split(needs, list, ", ")
+                for (j = 1; j <= count; j++)
+                    if ((extra[package] == "" || list[j] != extra[package]) && list[j] !~ /^lib[a-z0-9.+-]+( \(>= [0-9][0-9A-Za-z.+~-]*\))?$/) ok = 0
+                if (wants != "" && wants != weak[package]) ok = 0
+                if (file != "pool/" package "-v" version "/" package "_" version "_" arch ".deb") ok = 0
                 if (ok) print hash, substr(file, 6)
                 else print "-", "an unexpected stanza (number " NR ")"
-            }' "$packages" | only_signed "the $arch Packages of $applet"
+            }' "$packages" | only_signed "the $arch Packages"
     done
 }
 
 # --- dnf ------------------------------------------------------------------------------------
 
 check_dnf() {
-    local applet="$1" repodata="$site/$1/rpm/repodata" primary="" type hash href
-    echo "== checking the dnf repository of $applet"
-    ! grep -q 'xml:base' "$repodata/repomd.xml" || die "$applet's repomd.xml points elsewhere (xml:base)"
+    local repodata="$site/rpm/repodata" primary="" type hash href
+    echo "== checking the dnf repository"
+    ! grep -q 'xml:base' "$repodata/repomd.xml" || die "repomd.xml points elsewhere (xml:base)"
     # "<type> <sha256> <file>" for each metadata file repomd.xml lists.
     awk '
         /<data type="/ {
@@ -215,22 +242,27 @@ check_dnf() {
         /<\/data>/ { print type, hash, href }
     ' "$repodata/repomd.xml" >"$work/repomd"
     [[ "$(grep -c '<data ' "$repodata/repomd.xml")" == "$(wc -l <"$work/repomd")" ]] ||
-        die "$applet's repomd.xml is not in the expected form"
+        die "repomd.xml is not in the expected form"
     while read -r type hash href; do
-        [[ "$type" =~ ^(primary|filelists|other)$ ]] || die "$applet's repomd.xml lists unexpected $type data"
-        [[ "$href" =~ ^repodata/[0-9a-f]{64}-$type\.xml\.gz$ ]] || die "$applet's repomd.xml lists $href"
-        [[ "$(sha256 "$site/$applet/rpm/$href")" == "$hash" ]] || die "$applet's repomd.xml has the wrong hash for $href"
-        [[ "$type" == primary ]] && primary="$site/$applet/rpm/$href"
+        [[ "$type" =~ ^(primary|filelists|other)$ ]] || die "repomd.xml lists unexpected $type data"
+        [[ "$href" =~ ^repodata/[0-9a-f]{64}-$type\.xml\.gz$ ]] || die "repomd.xml lists $href"
+        [[ "$(sha256 "$site/rpm/$href")" == "$hash" ]] || die "repomd.xml has the wrong hash for $href"
+        [[ "$type" == primary ]] && primary="$site/rpm/$href"
     done <"$work/repomd"
-    [[ -n "$primary" ]] || die "$applet's repomd.xml lists no primary data"
+    [[ -n "$primary" ]] || die "repomd.xml lists no primary data"
     zcat -- "$primary" >"$work/primary.xml"
-    ! grep -q 'xml:base' "$work/primary.xml" || die "$applet's primary data points elsewhere (xml:base)"
+    ! grep -q 'xml:base' "$work/primary.xml" || die "the primary data points elsewhere (xml:base)"
     # One "<sha256> <tag>/<name>" per package: dnf downloads pool/<tag>/<name> and checks <sha256>.
-    # Each package may hold only the elements createrepo_c writes for the applet: its own name and
-    # version from the signed file name, provides of the applet alone (config(<applet>) comes with
-    # its %config files under /etc, and the package requires it too), requires of system libraries
-    # and the applet's rpm_requires alone, and no conflicts, obsoletes or weak dependencies.
-    awk -v applet="$applet" -v extra="${rpm_requires[$applet]:-}" '
+    # Each package may hold only the elements createrepo_c writes for an applet: its own name and
+    # version from the signed file name, provides of the applet alone, requires of system
+    # libraries and the applet's rpm_requires alone, recommends of the applet's recommends alone,
+    # and no conflicts, obsoletes or other weak dependencies. The checks that need the name wait
+    # for the end of the package.
+    awk -v known="${applets[*]}" -v requires="$(pairs rpm_requires)" -v recommends="$(pairs recommends)" '
+        function map(text, into,    count, list, i, kv) {
+            count = split(text, list, " ")
+            for (i = 1; i <= count; i++) { split(list[i], kv, "="); into[kv[1]] = kv[2] }
+        }
         function attr(line, key) {
             if (match(line, " " key "=\"[^\"]*\"")) return substr(line, RSTART + length(key) + 3, RLENGTH - length(key) - 4)
             return ""
@@ -240,15 +272,25 @@ check_dnf() {
             return ""
         }
         BEGIN {
-            provides = "^(" applet "|" applet "\\([a-z0-9_-]+\\)|config\\(" applet "\\))$"
-            requires = "^(/bin/sh|config\\(" applet "\\)|rtld\\(GNU_HASH\\)|(ld-linux|lib)[A-Za-z0-9_.+-]*\\.so\\.[0-9.]+(\\([A-Za-z0-9_.]*\\))?(\\(64bit\\))?)$"
+            count = split(known, list, " ")
+            for (i = 1; i <= count; i++) applet[list[i]] = 1
+            map(requires, extra); map(recommends, weak)
+            system_requires = "^(/bin/sh|rtld\\(GNU_HASH\\)|(ld-linux|lib)[A-Za-z0-9_.+-]*\\.so\\.[0-9.]+(\\([A-Za-z0-9_.]*\\))?(\\(64bit\\))?)$"
         }
         /<package type="rpm">/ {
             inside = 1; ok = 1; section = ""; name = ""; arch = ""; epoch = ""; ver = ""; rel = ""
-            hash = "-"; file = "an unreadable package"; next
+            hash = "-"; file = "an unreadable package"; entries = 0; files = 0; next
         }
         inside && /<\/package>/ {
-            if (name != applet || epoch != "0" || file != "pool/" applet "-v" ver "/" applet "-" ver "-" rel "." arch ".rpm") ok = 0
+            if (!(name in applet) || epoch != "0" || file != "pool/" name "-v" ver "/" name "-" ver "-" rel "." arch ".rpm") ok = 0
+            provides = "^(" name "|" name "\\([a-z0-9_-]+\\))$"
+            for (i = 1; i <= entries; i++) {
+                if (kind[i] == "rpm:provides") { if (entry[i] !~ provides) ok = 0 }
+                else if (kind[i] == "rpm:requires") { if ((extra[name] == "" || entry[i] != extra[name]) && entry[i] !~ system_requires) ok = 0 }
+                else if (kind[i] == "rpm:recommends") { if (weak[name] == "" || entry[i] != weak[name]) ok = 0 }
+                else ok = 0
+            }
+            for (i = 1; i <= files; i++) if (index(tolower(path[i]), name) == 0) ok = 0
             if (ok) print hash, substr(file, 6)
             else print "-", "an unexpected entry for " file
             inside = 0; next
@@ -269,74 +311,56 @@ check_dnf() {
                 if (match($0, /<location href="pool\/[a-z0-9-]+-v[0-9.]+\/[^"\/]+\.rpm"\/>/)) file = substr($0, RSTART + 16, RLENGTH - 19)
                 else ok = 0
             }
-            else if (tag == "rpm:provides" || tag == "rpm:requires") section = closing ? "" : tag
-            else if (tag == "rpm:entry") {
-                entry = attr($0, "name")
-                if (section == "rpm:provides") { if (entry !~ provides) ok = 0 }
-                else if (section == "rpm:requires") { if ((extra == "" || entry != extra) && entry !~ requires) ok = 0 }
-                else ok = 0
-            }
-            else if (tag == "file") { if (index(tolower($0), applet) == 0) ok = 0 }
+            else if (tag ~ /^rpm:(provides|requires|recommends|conflicts|obsoletes|suggests|supplements|enhances)$/) section = closing ? "" : tag
+            else if (tag == "rpm:entry") { entries++; kind[entries] = section; entry[entries] = attr($0, "name") }
+            else if (tag == "file") { files++; path[files] = $0 }
             else if (tag !~ /^(summary|description|packager|url|time|size|format|rpm:license|rpm:vendor|rpm:group|rpm:buildhost|rpm:sourcerpm|rpm:header-range)$/) ok = 0
         }
     ' "$work/primary.xml" >"$work/primary"
     [[ "$(grep -c '<package ' "$work/primary.xml")" == "$(wc -l <"$work/primary")" ]] ||
-        die "$applet's primary data is not in the expected form"
-    only_signed "the primary data of $applet" <"$work/primary"
-    cut -d' ' -f2 "$work/primary" >>"$work/rpms"
+        die "the primary data is not in the expected form"
+    only_signed "the primary data" <"$work/primary"
+    cut -d' ' -f2 "$work/primary" >"$work/rpms"
 }
 
-: >"$work/rpms"
-for applet in "${applets[@]}"; do
-    check_apt "$applet"
-    check_dnf "$applet"
-done
+check_apt
+check_dnf
 
 # --- Signing --------------------------------------------------------------------------------
 
 echo
 echo "Releases: ${releases[*]}"
 echo "Packages:"
-cat "$site"/*/deb/dists/stable/main/binary-*/Packages | sed -n 's|^Filename: pool/|  |p'
+cat "$site"/deb/dists/stable/main/binary-*/Packages | sed -n 's|^Filename: pool/|  |p'
 sed 's/^/  /' "$work/rpms"
-keys=()
-for applet in "${applets[@]}"; do
-    public_key="$root/$applet/packaging/repo/$applet.asc"
-    fingerprint="$(gpg --show-keys --with-colons "$public_key" | awk -F: '$1 == "fpr" { print $10; exit }')"
-    keys+=("${COSMIC_APPLETS_REPO_KEY:-$fingerprint}")
-done
-printf 'Sign the repositories with %s and deploy them? [y/N] ' "$(printf '%s\n' "${keys[@]}" | sort -u | paste -sd ' ')"
+key_file=packaging/repo/cosmic-applets.asc
+fingerprint="$(gpg --show-keys --with-colons "$root/$key_file" | awk -F: '$1 == "fpr" { print $10; exit }')"
+key="${COSMIC_APPLETS_REPO_KEY:-$fingerprint}"
+printf 'Sign the repository with %s and deploy it? [y/N] ' "$key"
 read -r answer
 [[ "$answer" == y ]] || die "nothing was signed"
 
-signatures='{}'
-for i in "${!applets[@]}"; do
-    applet="${applets[$i]}"
-    dists="$site/$applet/deb/dists/stable"
-    repodata="$site/$applet/rpm/repodata"
-    key_file="$applet/packaging/repo/$applet.asc"
-    sign() { gpg --yes --quiet --local-user "${keys[$i]}" --digest-algo SHA512 "$@"; }
-    sign --clearsign --output "$dists/InRelease" "$dists/Release"
-    sign --armor --detach-sign --output "$dists/Release.gpg" "$dists/Release"
-    sign --armor --detach-sign --output "$repodata/repomd.xml.asc" "$repodata/repomd.xml"
-    # The signatures must be by the key the packages ship, not just any key gpg has.
-    gpg --dearmor <"$root/$key_file" >"$work/keyring.gpg"
-    check() { gpgv --quiet --keyring "$work/keyring.gpg" "$@" 2>/dev/null; }
-    check "$dists/InRelease" || die "$applet's InRelease is not signed by $key_file"
-    check "$dists/Release.gpg" "$dists/Release" || die "$applet's Release.gpg is not signed by $key_file"
-    check "$repodata/repomd.xml.asc" "$repodata/repomd.xml" ||
-        die "$applet's repomd.xml.asc is not signed by $key_file"
-    signatures="$(jq -c --arg applet "$applet" \
-        --rawfile in_release "$dists/InRelease" \
-        --rawfile release_signature "$dists/Release.gpg" \
-        --rawfile repomd_signature "$repodata/repomd.xml.asc" \
-        '.[$applet] = {in_release: $in_release, release_signature: $release_signature, repomd_signature: $repomd_signature}' \
-        <<<"$signatures")"
-    if [[ -n "$local_build" ]]; then
-        cp -- "$dists/InRelease" "$dists/Release.gpg" "$local_build/$applet/deb/dists/stable/"
-        cp -- "$repodata/repomd.xml.asc" "$local_build/$applet/rpm/repodata/"
-    fi
-done
+dists="$site/deb/dists/stable"
+repodata="$site/rpm/repodata"
+sign() { gpg --yes --quiet --local-user "$key" --digest-algo SHA512 "$@"; }
+sign --clearsign --output "$dists/InRelease" "$dists/Release"
+sign --armor --detach-sign --output "$dists/Release.gpg" "$dists/Release"
+sign --armor --detach-sign --output "$repodata/repomd.xml.asc" "$repodata/repomd.xml"
+# The signatures must be by the key the packages ship, not just any key gpg has.
+gpg --dearmor <"$root/$key_file" >"$work/keyring.gpg"
+check() { gpgv --quiet --keyring "$work/keyring.gpg" "$@" 2>/dev/null; }
+check "$dists/InRelease" || die "InRelease is not signed by $key_file"
+check "$dists/Release.gpg" "$dists/Release" || die "Release.gpg is not signed by $key_file"
+check "$repodata/repomd.xml.asc" "$repodata/repomd.xml" || die "repomd.xml.asc is not signed by $key_file"
+signatures="$(jq -nc \
+    --rawfile in_release "$dists/InRelease" \
+    --rawfile release_signature "$dists/Release.gpg" \
+    --rawfile repomd_signature "$repodata/repomd.xml.asc" \
+    '{in_release: $in_release, release_signature: $release_signature, repomd_signature: $repomd_signature}')"
+if [[ -n "$local_build" ]]; then
+    cp -- "$dists/InRelease" "$dists/Release.gpg" "$local_build/deb/dists/stable/"
+    cp -- "$repodata/repomd.xml.asc" "$local_build/rpm/repodata/"
+fi
 
 # --- Deploying ------------------------------------------------------------------------------
 
@@ -362,4 +386,4 @@ if [[ -z "$deploy" ]]; then
 fi
 echo "== waiting for the deploy, run $deploy"
 gh run watch "$deploy" --repo "$repo" --exit-status >/dev/null || die "the deploy (run $deploy) failed"
-echo "Deployed the repositories to https://samuelba.github.io/cosmic-applets/ (served at https://samuelba.dev/<applet>/deb and /rpm)."
+echo "Deployed the repository to https://samuelba.github.io/cosmic-applets/ (served at https://samuelba.dev/cosmic-applets/deb and /rpm)."
