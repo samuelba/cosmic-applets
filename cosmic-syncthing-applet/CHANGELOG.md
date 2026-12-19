@@ -9,7 +9,7 @@
 
 ### Features
 
-* **packaging:** serve all applets from one apt and dnf repository ([317fde6](https://github.com/samuelba/cosmic-applets/commit/317fde64545cf10e1ba9f7b421e6c5dc415fdae1))
+* **packaging:** serve all applets from one apt and dnf repository (@samuelba) ([317fde6](https://github.com/samuelba/cosmic-applets/commit/317fde64545cf10e1ba9f7b421e6c5dc415fdae1))
 
 ## 0.1.0 (2026-12-19)
 
