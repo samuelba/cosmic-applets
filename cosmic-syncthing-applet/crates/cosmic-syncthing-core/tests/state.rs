@@ -4,8 +4,8 @@ use std::collections::HashMap;
 
 use cosmic_syncthing_core::wire::{self, Event, Parts, RawEvent};
 use cosmic_syncthing_core::{
-    ChangeAction, Connections, Error, FolderKind, FolderState, Link, Pending, Route, ServerState,
-    Status, Update, format,
+    ChangeAction, Connections, Error, FileError, FolderKind, FolderState, Link, Pending, Route,
+    ServerState, Status, Summary, Update, format,
 };
 
 const LAPTOP: &str = "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB";
@@ -250,6 +250,35 @@ fn completions_and_errors_arrive_on_their_own() {
         });
     assert_eq!(state.device(PHONE).unwrap().completion, Some(50.0));
     assert!(state.folder("music-0001").unwrap().errors.is_empty());
+}
+
+#[test]
+fn a_clean_summary_clears_errors_syncthing_never_takes_back() {
+    let state = state();
+    let summary = state.folder("docs-abc12").unwrap().summary.clone();
+    let failed = state.apply(Update::Event(Event::FolderErrors {
+        folder: "docs-abc12".into(),
+        errors: vec![FileError {
+            path: "big.iso".into(),
+            error: "disk full".into(),
+        }],
+    }));
+    let still = failed.apply(Update::Event(Event::FolderSummary {
+        folder: "docs-abc12".into(),
+        summary: Summary {
+            pull_errors: 1,
+            ..summary.clone()
+        },
+    }));
+    assert!(still.folder("docs-abc12").unwrap().has_errors());
+
+    let clean = still.apply(Update::Event(Event::FolderSummary {
+        folder: "docs-abc12".into(),
+        summary,
+    }));
+    let docs = clean.folder("docs-abc12").unwrap();
+    assert!(docs.errors.is_empty());
+    assert!(!docs.has_errors());
 }
 
 #[test]

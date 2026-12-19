@@ -1,6 +1,7 @@
 //! Follows one server for as long as the stream lives: a snapshot, then its events, its disk
 //! events and its traffic, and a new snapshot whenever the line breaks or the config changes.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -65,9 +66,14 @@ async fn session(
     let since = server.last_event_id().await?;
     let snapshot = server.snapshot().await?;
     let changes_since = snapshot.recent.iter().map(|change| change.id).max();
+    let pull_errors = snapshot
+        .folders
+        .iter()
+        .map(|folder| (folder.id.clone(), folder.summary.pull_errors))
+        .collect();
     send(output, Update::Snapshot(Box::new(snapshot))).await;
     tokio::select! {
-        result = events(server, since, output) => result,
+        result = events(server, since, pull_errors, output) => result,
         result = changes(server, changes_since.unwrap_or(0), output) => result,
         result = traffic(server, looking, output) => result,
     }
@@ -78,11 +84,34 @@ async fn send(output: &Sender<Update>, update: Update) {
     let _ = output.clone().send(update).await;
 }
 
-async fn events(server: &Server, mut since: u64, output: &Sender<Update>) -> Result<(), Error> {
+/// `pull_errors` is the number of pull errors last told for each folder: when it changes to
+/// another number but zero, the folder's errors are read again, as Syncthing says nothing of
+/// errors that went away.
+async fn events(
+    server: &Server,
+    mut since: u64,
+    mut pull_errors: HashMap<String, u64>,
+    output: &Sender<Update>,
+) -> Result<(), Error> {
     loop {
         for (id, event) in server.events(since).await? {
             since = since.max(id);
             match event {
+                Event::FolderSummary { folder, summary } => {
+                    let count = summary.pull_errors;
+                    let before = pull_errors.insert(folder.clone(), count);
+                    send(
+                        output,
+                        Update::Event(Event::FolderSummary {
+                            folder: folder.clone(),
+                            summary,
+                        }),
+                    )
+                    .await;
+                    if count > 0 && before != Some(count) {
+                        reread_errors(server, folder, output).await?;
+                    }
+                }
                 Event::ConfigSaved => return Ok(()),
                 Event::Other => {}
                 Event::PendingChanged => {
@@ -103,6 +132,22 @@ async fn events(server: &Server, mut since: u64, output: &Sender<Update>) -> Res
                 event => send(output, Update::Event(event)).await,
             }
         }
+    }
+}
+
+/// A folder paused or removed meanwhile has no errors to read, which is no failure.
+async fn reread_errors(
+    server: &Server,
+    folder: String,
+    output: &Sender<Update>,
+) -> Result<(), Error> {
+    match server.folder_errors(&folder).await {
+        Ok(errors) => {
+            send(output, Update::FolderErrors { folder, errors }).await;
+            Ok(())
+        }
+        Err(Error::Status { status: 404, .. }) => Ok(()),
+        Err(error) => Err(error),
     }
 }
 
