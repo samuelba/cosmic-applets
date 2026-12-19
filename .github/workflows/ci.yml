@@ -64,6 +64,8 @@ jobs:
           --package cosmic-weather-core --package cosmic-weather-meteoswiss
           --package cosmic-weather-openmeteo --package cosmic-network-core
           --package cosmic-network-manager --package cosmic-applet-update
+          --package cosmic-syncthing-core --package cosmic-syncthing-client
+          --package cosmic-applet-secrets
 
   deny:
     runs-on: ubuntu-latest

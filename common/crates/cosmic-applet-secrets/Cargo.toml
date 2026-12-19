@@ -1,0 +1,24 @@
+[package]
+name = "cosmic-applet-secrets"
+description = "Keeps the applets' secrets in the desktop's keyring, over the Secret Service API"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+futures.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zbus = { version = "6.6", default-features = false, features = ["tokio", "proxy"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["process"] }
+
+[lints]
+workspace = true

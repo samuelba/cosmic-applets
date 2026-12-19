@@ -1,0 +1,15 @@
+{"version": 51,
+ "folders": [
+  {"id": "docs-abc12", "label": "Documents", "filesystemType": "basic", "path": "/home/user/Documents", "type": "sendreceive", "devices": [{"deviceID": "AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA", "introducedBy": "", "encryptionPassword": ""}, {"deviceID": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB", "introducedBy": "", "encryptionPassword": ""}], "rescanIntervalS": 3600, "fsWatcherEnabled": true, "paused": false},
+  {"id": "photos-xyz9", "label": "Photos", "filesystemType": "basic", "path": "/home/user/Pictures/Phone", "type": "receiveonly", "devices": [{"deviceID": "AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA"}, {"deviceID": "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC"}], "paused": false},
+  {"id": "music-0001", "label": "", "filesystemType": "basic", "path": "/home/user/Music", "type": "sendonly", "devices": [{"deviceID": "AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA"}, {"deviceID": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB"}, {"deviceID": "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC"}], "paused": false},
+  {"id": "old-stuff", "label": "Archive", "filesystemType": "basic", "path": "/home/user/Archive", "type": "sendreceive", "devices": [{"deviceID": "AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA"}], "paused": true}
+ ],
+ "devices": [
+  {"deviceID": "AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA-AAAAAAA", "name": "desktop", "addresses": ["dynamic"], "compression": "metadata", "paused": false},
+  {"deviceID": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB", "name": "laptop", "addresses": ["dynamic"], "paused": false},
+  {"deviceID": "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC", "name": "", "addresses": ["dynamic"], "paused": false}
+ ],
+ "gui": {"enabled": true, "address": "127.0.0.1:8384"},
+ "options": {"listenAddresses": ["default"]}
+}

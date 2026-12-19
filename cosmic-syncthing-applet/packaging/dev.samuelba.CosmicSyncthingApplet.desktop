@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Syncthing
+GenericName=Syncthing Applet
+Comment=Syncthing folders and devices in the panel
+Exec=cosmic-syncthing-applet
+Icon=dev.samuelba.CosmicSyncthingApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Syncthing;Sync;Folder;Device;Backup;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto

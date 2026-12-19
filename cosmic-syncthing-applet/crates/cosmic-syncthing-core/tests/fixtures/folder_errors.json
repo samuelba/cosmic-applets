@@ -1,0 +1,1 @@
+{"errors": [{"error": "pull: permission denied", "path": "song.flac"}, {"error": "pull: no connected device has the required version of this file", "path": "album/cover.jpg"}], "folder": "music-0001", "page": 1, "perpage": 65536}
