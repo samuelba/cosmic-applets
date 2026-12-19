@@ -51,9 +51,31 @@ async fn a_snapshot_reads_everything_with_the_key() {
             .filter(|s| s.path.starts_with(route))
             .count()
     };
-    assert_eq!(count("/rest/db/status?folder="), 4);
-    assert_eq!(count("/rest/folder/errors?folder="), 4);
+    // Paused folders have neither, as Syncthing refuses them.
+    assert_eq!(count("/rest/db/status?folder="), 3);
+    assert_eq!(count("/rest/folder/errors?folder="), 3);
     assert_eq!(count("/rest/db/completion?device="), 2);
+    let archive = snapshot
+        .folders
+        .iter()
+        .find(|f| f.id == "old-stuff")
+        .unwrap();
+    assert!(archive.paused && archive.errors.is_empty());
+}
+
+#[tokio::test]
+async fn a_folder_paused_while_the_snapshot_is_taken_does_not_spoil_it() {
+    let fake = support::start().await;
+    fake.pause_behind("music-0001");
+    let snapshot = server(&fake, KEY, None).snapshot().await.unwrap();
+    let music = snapshot
+        .folders
+        .iter()
+        .find(|f| f.id == "music-0001")
+        .unwrap();
+    assert!(music.errors.is_empty());
+    assert_eq!(music.summary, cosmic_syncthing_core::Summary::default());
+    assert_eq!(snapshot.folders.len(), 4);
 }
 
 #[tokio::test]

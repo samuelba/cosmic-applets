@@ -64,7 +64,13 @@ impl Server {
         let status: wire::SystemStatus = self.get("/rest/system/status").await?;
         let version = self.get("/rest/system/version").await?;
         let config: wire::Config = self.get("/rest/config").await?;
-        let folders: Vec<String> = config.folders.iter().map(|f| f.id.clone()).collect();
+        // Syncthing has neither a status nor errors for a paused folder.
+        let folders: Vec<String> = config
+            .folders
+            .iter()
+            .filter(|f| !f.paused)
+            .map(|f| f.id.clone())
+            .collect();
         let devices: Vec<String> = config
             .devices
             .iter()
@@ -103,21 +109,29 @@ impl Server {
         Ok(parts.into_snapshot())
     }
 
-    /// The same request for each ID, a few at once, by ID.
+    /// The same request for each ID, a few at once, by ID. An ID that Syncthing does not know
+    /// (any more), such as a folder paused since its config was read, is left out.
     async fn each<T: DeserializeOwned>(
         &self,
         ids: &[String],
         path: impl Fn(&str) -> String,
     ) -> Result<HashMap<String, T>, Error> {
         let requests: Vec<(String, String)> = ids.iter().map(|id| (id.clone(), path(id))).collect();
-        futures::stream::iter(requests)
+        let answers: Vec<Option<(String, T)>> = futures::stream::iter(requests)
             .map(|(id, path)| {
                 let server = self.clone();
-                async move { Ok::<_, Error>((id, server.get::<T>(&path).await?)) }
+                async move {
+                    match server.get::<T>(&path).await {
+                        Ok(answer) => Ok(Some((id, answer))),
+                        Err(Error::Status { status: 404, .. }) => Ok(None),
+                        Err(error) => Err(error),
+                    }
+                }
             })
             .buffer_unordered(AT_ONCE)
             .try_collect()
-            .await
+            .await?;
+        Ok(answers.into_iter().flatten().collect())
     }
 
     pub async fn connections(&self) -> Result<Connections, Error> {

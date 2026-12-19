@@ -37,6 +37,8 @@ pub struct State {
     pub disk: VecDeque<String>,
     /// Answers every request with this status instead.
     pub status: Option<u16>,
+    /// Folders paused since the config was read, which Syncthing answers 404 for.
+    pub paused: Vec<String>,
 }
 
 pub struct Fake {
@@ -61,6 +63,12 @@ impl Fake {
 
     pub fn answer_with(&self, status: u16) {
         self.state.lock().unwrap().status = Some(status);
+    }
+
+    /// Pauses a folder without saying so in the config, as if it was paused just after the
+    /// config was read.
+    pub fn pause_behind(&self, folder: &str) {
+        self.state.lock().unwrap().paused.push(folder.to_owned());
     }
 }
 
@@ -154,11 +162,13 @@ async fn answer(
         key: key.clone(),
         body: String::from_utf8_lossy(&body).into_owned(),
     };
-    let forced = {
+    let (forced, mut paused) = {
         let mut state = state.lock().unwrap();
         state.requests.push(seen);
-        state.status
+        (state.status, state.paused.clone())
     };
+    // Paused in the recorded config.
+    paused.push("old-stuff".to_owned());
     if let Some(status) = forced {
         return Ok(reply(status, "it broke"));
     }
@@ -169,6 +179,14 @@ async fn answer(
         return Ok(reply(200, ""));
     }
     let (route, query) = path.split_once('?').unwrap_or((&path, ""));
+    let folder_route = matches!(route, "/rest/db/status" | "/rest/folder/errors");
+    if folder_route
+        && paused
+            .iter()
+            .any(|folder| query == format!("folder={folder}"))
+    {
+        return Ok(reply(404, "folder is paused"));
+    }
     let body = match route {
         "/rest/system/status" => fixture("system_status"),
         "/rest/system/version" => fixture("system_version"),
