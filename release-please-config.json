@@ -58,6 +58,22 @@
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-network-core')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-network-manager')].version" }
       ]
+    },
+    "cosmic-syncthing-applet": {
+      "release-type": "simple",
+      "component": "cosmic-syncthing-applet",
+      "package-name": "cosmic-syncthing-applet",
+      "initial-version": "0.1.0",
+      "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
+      "extra-files": [
+        { "type": "toml", "path": "crates/cosmic-syncthing-applet/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-syncthing-core/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-syncthing-client/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-syncthing-applet')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-syncthing-core')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-syncthing-client')].version" }
+      ]
     }
   }
 }

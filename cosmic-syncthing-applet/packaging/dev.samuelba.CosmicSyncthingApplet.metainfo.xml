@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>dev.samuelba.CosmicSyncthingApplet</id>
+  <extends>com.system76.CosmicPanel</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Syncthing Applet</name>
+  <summary>See how Syncthing is doing from the COSMIC panel</summary>
+  <description>
+    <p>
+      A panel applet for the COSMIC desktop that shows the status of Syncthing folders and devices,
+      on this computer and on other servers, with quick actions to pause, resume and rescan.
+    </p>
+    <ul>
+      <li>One status icon in the panel for all servers, or one for each</li>
+      <li>Folders with their state, progress and errors, and which of them to list</li>
+      <li>Devices with how they are connected and how far they have synced</li>
+      <li>Recent changes, and devices or folders that ask to join</li>
+      <li>Pause, resume and rescan folders and devices, and start or stop the local service</li>
+      <li>API keys of other servers in the keyring, and their certificates pinned</li>
+      <li>Notifications for errors, requests and finished syncs</li>
+      <li>Checks for new versions and updates itself when installed with the script</li>
+    </ul>
+  </description>
+  <url type="homepage">https://samuelba.dev/cosmic-syncthing-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-syncthing-applet</url>
+  <developer id="dev.samuelba">
+    <name>Samuel Bachmann</name>
+  </developer>
+  <provides>
+    <binary>cosmic-syncthing-applet</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>
