@@ -1,5 +1,5 @@
 use cosmic::Application as _;
-use cosmic_syncthing_core::{Folder, FolderState, Link, Rates, ServerState, Summary};
+use cosmic_syncthing_core::{Folder, FolderState, Rates, ServerState, Summary};
 
 use super::*;
 
@@ -88,6 +88,37 @@ fn remote_servers_wait_for_the_keyring() {
     assert!(!format!("{:?}", Message::Keys(found.clone())).contains("hush"));
     let _ = app.update(Message::Keys(found));
     assert!(app.runtimes["nas"].client.is_some());
+}
+
+#[test]
+fn a_server_added_by_another_panel_wants_its_key() {
+    let mut app = app(vec![nas()]);
+    let _ = app.update(Message::Keys(keys::Keys(HashMap::from([(
+        "nas".into(),
+        "k".into(),
+    )]))));
+    assert!(app.keys_missing().is_empty());
+    let office = ServerConfig {
+        id: "office".into(),
+        ..nas()
+    };
+    let config = Config {
+        servers: vec![nas(), office, ServerConfig::local()],
+        ..app.config.clone()
+    };
+    let _ = app.update(Message::Config(config));
+    assert_eq!(app.keys_missing(), ["office".to_owned()]);
+    let _ = app.update(Message::SetEnabled("office".into(), false));
+    assert!(app.keys_missing().is_empty());
+}
+
+#[test]
+fn a_refused_key_is_looked_up_again_once() {
+    let down = Link::Down(Error::Unauthorized);
+    assert!(refused(&Link::Online, &down));
+    assert!(refused(&Link::Connecting, &down));
+    assert!(!refused(&down, &down));
+    assert!(!refused(&Link::Online, &Link::Down(Error::NoKey)));
 }
 
 #[test]
@@ -191,6 +222,50 @@ fn a_new_server_is_checked_and_its_certificate_trusted() {
     assert_eq!(server.name, "nas.lan");
     assert_eq!(server.cert_sha256.as_deref(), Some("AB:CD"));
     assert!(app.runtimes[&server.id].client.is_some());
+
+    let saved = server.clone();
+    let _ = app.update(Message::KeySaved(saved.clone(), Err("locked".into())));
+    assert_eq!(app.config.servers, std::slice::from_ref(&saved));
+    assert!(app.notices[&Target::Server(saved.id.clone())].contains("locked"));
+    app.config.servers.clear();
+    let _ = app.update(Message::KeySaved(saved, Ok(())));
+    assert!(app.config.servers.is_empty());
+}
+
+#[test]
+fn other_panels_read_a_new_server_from_the_config_once_its_key_is_kept() {
+    use cosmic::cosmic_config::CosmicConfigEntry as _;
+
+    let dir = tempfile::tempdir().unwrap();
+    let open = || {
+        cosmic::cosmic_config::Config::with_custom_path(
+            APP_ID,
+            config::VERSION,
+            dir.path().to_owned(),
+        )
+        .unwrap()
+    };
+    let on_disk = || Config::get_entry(&open()).unwrap_or_else(|(_, config)| config);
+    let mut app = app(Vec::new());
+    app.config_handler = Some(open());
+    let _ = app.update(Message::EditServer(None));
+    let _ = app.update(Message::FormInput(
+        Field::Url,
+        Typed("http://nas.lan:8384".into()),
+    ));
+    let _ = app.update(Message::FormInput(Field::Key, Typed("secret".into())));
+    let _ = app.update(Message::FormSubmit);
+    let _ = app.update(Message::FormChecked(Ok("v2.0.0".into())));
+    let server = app.config.servers[0].clone();
+    assert!(on_disk().servers.is_empty());
+
+    let _ = app.update(Message::KeySaved(server.clone(), Ok(())));
+    assert_eq!(on_disk().servers, [server]);
+    assert!(
+        !std::fs::read_to_string(open().user_path().unwrap().join("servers"))
+            .unwrap()
+            .contains("secret")
+    );
 }
 
 #[test]

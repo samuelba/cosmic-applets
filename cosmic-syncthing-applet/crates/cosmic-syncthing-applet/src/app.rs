@@ -16,7 +16,7 @@ use cosmic_applet_update::{Applet, InstallKind, Release, UpdateError};
 use cosmic_syncthing_client::Server;
 use cosmic_syncthing_client::discover::{self, Local};
 use cosmic_syncthing_client::service::{Command, Service, UnitState};
-use cosmic_syncthing_core::{Error, Status, Update as ServerUpdate, format, overall};
+use cosmic_syncthing_core::{Error, Link, Status, Update as ServerUpdate, format, overall};
 use semver::Version;
 
 use crate::config::{self, Config, PanelExtra, PanelMode, ServerConfig};
@@ -125,7 +125,8 @@ pub enum Message {
     Config(Config),
     Server(String, Box<ServerUpdate>),
     Keys(keys::Keys),
-    KeySaved(String, Result<(), String>),
+    /// The key of a server is in the keyring, or not, and the server can be saved.
+    KeySaved(ServerConfig, Result<(), String>),
     Tick,
     Toggle(Fold),
     Page(Page),
@@ -186,12 +187,15 @@ impl App {
         }
     }
 
+    /// Writes the servers even when they are already shown here, as a new one is before its key
+    /// is kept: the applets of other panels only learn of them from the config.
     fn save_servers(&mut self, servers: Vec<ServerConfig>) {
-        if self.config_handler.is_some() {
-            self.save(|config, handler| config.set_servers(handler, servers));
-        } else {
-            self.config.servers = servers;
+        if let Some(handler) = &self.config_handler
+            && let Err(error) = cosmic_config::ConfigSet::set(handler, "servers", &servers)
+        {
+            tracing::warn!(%error, "cannot save the servers");
         }
+        self.config.servers = servers;
         self.renew();
     }
 
@@ -212,14 +216,25 @@ impl App {
     }
 
     fn load_keys(&self) -> Task<Message> {
-        let remote: Vec<String> = self
+        let remote = self
             .config
             .servers
             .iter()
             .filter(|server| !server.local)
             .map(|server| server.id.clone())
             .collect();
-        cosmic::task::future(async move { Message::Keys(keys::load(remote).await) })
+        load_keys_of(remote)
+    }
+
+    /// The servers that need a key this applet does not have, such as one that the applet of
+    /// another panel added.
+    pub fn keys_missing(&self) -> Vec<String> {
+        self.config
+            .servers
+            .iter()
+            .filter(|server| server.enabled && !server.local && !self.keys.contains_key(&server.id))
+            .map(|server| server.id.clone())
+            .collect()
     }
 
     fn has_local(&self) -> bool {
@@ -307,17 +322,24 @@ impl App {
             .join("\n")
     }
 
-    fn server_update(&mut self, id: &str, update: ServerUpdate) {
+    fn server_update(&mut self, id: &str, update: ServerUpdate) -> Task<Message> {
         let Some(runtime) = self.runtimes.get(id) else {
-            return;
+            return Task::none();
         };
         let next = runtime.apply(update);
+        // The applet of another panel may have saved a new key for it.
+        let task = if refused(&runtime.state.link, &next.state.link) {
+            load_keys_of(vec![id.to_owned()])
+        } else {
+            Task::none()
+        };
         if let Some(server) = self.config.server(id) {
             for notice in notices(&runtime.state, &next.state, server, &self.config) {
                 notify(&notice.summary, &notice.body);
             }
         }
         self.runtimes.insert(id.to_owned(), next);
+        task
     }
 
     /// Runs an action on a server in the background.
@@ -451,21 +473,21 @@ impl App {
                 return Task::none();
             }
         };
-        let id = filled.server.id.clone();
-        let name = filled.server.name.clone();
-        let task = match filled.key {
-            Some(key) => {
-                self.keys.insert(id.clone(), key.clone());
-                let server = id.clone();
-                cosmic::task::future(async move {
-                    Message::KeySaved(server.clone(), keys::save(server, name, key).await)
-                })
-            }
-            None => Task::none(),
-        };
-        self.save_servers(self.config.with_server(filled.server));
         self.page = Page::Settings;
-        task
+        let Some(key) = filled.key else {
+            self.save_servers(self.config.with_server(filled.server));
+            return Task::none();
+        };
+        // The config follows the key, so that the applets of other panels find the key once they
+        // see the server.
+        let server = filled.server;
+        self.keys.insert(server.id.clone(), key.clone());
+        self.config.servers = self.config.with_server(server.clone());
+        self.renew();
+        let (id, name) = (server.id.clone(), server.name.clone());
+        cosmic::task::future(
+            async move { Message::KeySaved(server, keys::save(id, name, key).await) },
+        )
     }
 
     fn remove_server(&mut self) -> Task<Message> {
@@ -640,19 +662,27 @@ impl cosmic::Application for App {
             Message::Config(config) => {
                 self.config = config;
                 self.renew();
+                let missing = self.keys_missing();
+                if self.keys_loaded && !missing.is_empty() {
+                    return load_keys_of(missing);
+                }
             }
-            Message::Server(id, update) => self.server_update(&id, *update),
+            Message::Server(id, update) => return self.server_update(&id, *update),
             Message::Keys(keys::Keys(keys)) => {
                 self.keys.extend(keys);
                 self.keys_loaded = true;
                 self.renew();
             }
-            Message::KeySaved(id, result) => {
+            Message::KeySaved(server, result) => {
                 if let Err(error) = result {
                     self.notices.insert(
-                        Target::Server(id),
+                        Target::Server(server.id.clone()),
                         format!("The key is not kept for the next start: {error}"),
                     );
+                }
+                // Unless it was removed in the meantime.
+                if self.config.server(&server.id).is_some() {
+                    self.save_servers(self.config.with_server(server));
                 }
             }
             Message::Tick => {
@@ -885,6 +915,16 @@ impl cosmic::Application for App {
     fn style(&self) -> Option<cosmic::iced::theme::Style> {
         Some(cosmic::applet::style())
     }
+}
+
+fn load_keys_of(servers: Vec<String>) -> Task<Message> {
+    cosmic::task::future(async move { Message::Keys(keys::load(servers).await) })
+}
+
+/// Whether Syncthing has just refused the key it took before.
+fn refused(before: &Link, after: &Link) -> bool {
+    let unauthorized = |link: &Link| matches!(link, Link::Down(Error::Unauthorized));
+    unauthorized(after) && !unauthorized(before)
 }
 
 #[allow(clippy::cast_possible_truncation)]

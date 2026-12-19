@@ -26,6 +26,7 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
+tempfile.workspace = true
 png = "0.18"
 
 [package.metadata.deb]

@@ -1298,6 +1298,7 @@ dependencies = [
  "png 0.18.1",
  "semver",
  "serde",
+ "tempfile",
  "tokio",
  "tracing",
  "tracing-subscriber",
