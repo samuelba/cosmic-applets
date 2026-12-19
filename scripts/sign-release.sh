@@ -9,10 +9,10 @@
 # It signs the .rpm files with the repository key, then writes SHA256SUMS over every file, signs it
 # as SHA256SUMS.minisig (trusted comment "<applet> <version>"), uploads them and publishes the
 # release. The applet's updater accepts only releases signed this way. Then scripts/publish-repo.sh
-# signs the apt and dnf repositories CI builds for the release.
+# signs the apt and dnf repository CI builds for the release.
 #
 # Needs gh (logged in), git, sha256sum and minisign or rsign (rsign2), and for the rpm packages
-# and the repositories rpmsign (rpm-sign) and gpg with the repository key (see sign-rpms.sh and
+# and the repository rpmsign (rpm-sign) and gpg with the repository key (see sign-rpms.sh and
 # publish-repo.sh). The key is read from $COSMIC_APPLETS_SIGNING_KEY, or else
 # ~/.minisign/cosmic-vpn-applet.key, which signs every applet's releases. rsign asks for the key's
 # password; set COSMIC_APPLETS_SIGNING_PASSWORDLESS=1 for a key without one.
@@ -88,5 +88,5 @@ printf 'Published %s.\n' "$tag"
 
 # Publishing started the Repository workflow; sign what it builds and deploy it.
 "$root/scripts/publish-repo.sh" "$tag" ||
-    die "the release is published, but the apt and dnf repositories are not; retry with: scripts/publish-repo.sh $tag"
+    die "the release is published, but the apt and dnf repository is not; retry with: scripts/publish-repo.sh $tag"
 

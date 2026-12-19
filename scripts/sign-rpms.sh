@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Signs every .rpm of an applet in a directory with the repository key, so dnf checks each package
-# as well as the repository metadata (gpgcheck=1 in <applet>/packaging/repo/<applet>.repo), then
-# checks the signatures against <applet>/packaging/repo/<applet>.asc. scripts/sign-release.sh runs
+# as well as the repository metadata (gpgcheck=1 in packaging/repo/cosmic-applets.repo), then
+# checks the signatures against packaging/repo/cosmic-applets.asc. scripts/sign-release.sh runs
 # it on the draft's files before it writes SHA256SUMS, because signing changes the files.
 #
 #   scripts/sign-rpms.sh <applet> <directory>
 #
 # Needs rpmsign (rpm-sign, rpm 4.20 or later), rpmkeys and gpg with the repository key. Signs with
-# the key $COSMIC_APPLETS_REPO_KEY names, or else the one in the applet's .asc.
+# the key $COSMIC_APPLETS_REPO_KEY names, or else the one in packaging/repo/cosmic-applets.asc.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -19,7 +19,7 @@ die() {
 
 [[ $# -eq 2 && -d "$2" ]] || die "usage: sign-rpms.sh <applet> <directory>"
 applet="$1"
-key_file="$applet/packaging/repo/$applet.asc"
+key_file=packaging/repo/cosmic-applets.asc
 public_key="$root/$key_file"
 [[ "$applet" =~ ^[a-z0-9-]+$ && -f "$public_key" ]] || die "no repository key at $key_file"
 for tool in rpmsign rpmkeys gpg; do

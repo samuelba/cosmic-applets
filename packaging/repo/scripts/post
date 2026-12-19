@@ -1,0 +1,11 @@
+#!/bin/sh
+# The .rpm's %post, rendered for each applet by scripts/package.sh. Adds the dnf repository the
+# applets share, so dnf updates this applet and installs the others. A %config file shared by
+# packages conflicts as soon as two versions differ, so the package ships the repository under
+# /usr/share/@APPLET@/repo and copies it.
+templates=/usr/share/@APPLET@/repo
+install -D -m 0644 "$templates/cosmic-applets.asc" /etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-applets
+# Like %config(noreplace): a user's enabled=0 stays.
+if [ ! -e /etc/yum.repos.d/cosmic-applets.repo ]; then
+    install -D -m 0644 "$templates/cosmic-applets.repo" /etc/yum.repos.d/cosmic-applets.repo
+fi

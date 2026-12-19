@@ -1,16 +1,17 @@
 name: Repository deploy
 
-# Puts the applets' repository metadata a Repository run built on GitHub Pages, with the signatures
-# that scripts/publish-repo.sh made for it on the maintainer's machine. Only that script starts it.
+# Puts the metadata of the repository the applets share, which a Repository run built, on GitHub
+# Pages, with the signatures that scripts/publish-repo.sh made for it on the maintainer's machine.
+# Only that script starts it.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: The Repository run that built the repositories
+        description: The Repository run that built the repository
         required: true
       signatures:
         description: >-
-          JSON: for each applet, its deb/dists/stable/InRelease (in_release), Release.gpg
+          JSON: the repository's deb/dists/stable/InRelease (in_release), Release.gpg
           (release_signature) and rpm/repodata/repomd.xml.asc (repomd_signature)
         required: true
 
@@ -32,7 +33,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - name: Fetch the repositories
+      - name: Fetch the repository
         env:
           GH_TOKEN: ${{ github.token }}
           RUN: ${{ inputs.run }}
@@ -47,64 +48,56 @@ jobs:
       - name: Keep only what was checked
         run: |
           applets="$(jq -r 'keys[]' .release-please-manifest.json)"
+          expected='^(deb/dists/stable/Release|deb/dists/stable/main/binary-(amd64|arm64)/Packages(\.gz)?'
+          expected+='|rpm/repodata/(repomd\.xml|[0-9a-f]{64}-(primary|filelists|other)\.xml\.gz)'
+          expected+='|index\.html|cosmic-applets\.asc|deb/cosmic-applets\.sources|rpm/cosmic-applets\.repo)$'
           while read -r file; do
             [[ "$file" == releases.txt ]] && continue
-            applet="${file%%/*}"
-            grep -qxF -- "$applet" <<<"$applets" || { echo "::error::unexpected file $file"; exit 1; }
-            expected="^(install\.sh|deb/dists/stable/Release|deb/dists/stable/main/binary-(amd64|arm64)/Packages(\.gz)?"
-            expected+='|rpm/repodata/(repomd\.xml|[0-9a-f]{64}-(primary|filelists|other)\.xml\.gz)'
-            expected+="|index\.html|$applet\.asc|deb/$applet\.sources|rpm/$applet\.repo)$"
-            [[ "${file#*/}" =~ $expected ]] || { echo "::error::unexpected file $file"; exit 1; }
+            if [[ "$file" =~ ^([a-z0-9-]+)/install\.sh$ ]]; then
+              grep -qxF -- "${BASH_REMATCH[1]}" <<<"$applets" || { echo "::error::unexpected file $file"; exit 1; }
+              continue
+            fi
+            [[ "$file" =~ $expected ]] || { echo "::error::unexpected file $file"; exit 1; }
           done < <(cd site && find . \! -type d -printf '%P\n')
-          for dir in site/*/; do
-            applet="$(basename "$dir")"
-            cp "$applet/packaging/repo/index.html" "$applet/packaging/repo/$applet.asc" "$dir"
-            cp "$applet/packaging/repo/$applet.sources" "$dir/deb/"
-            cp "$applet/packaging/repo/$applet.repo" "$dir/rpm/"
-          done
+          cp packaging/repo/index.html packaging/repo/cosmic-applets.asc site/
+          cp packaging/repo/cosmic-applets.sources site/deb/
+          cp packaging/repo/cosmic-applets.repo site/rpm/
       # The installer is what `curl | sh` runs: it must be the one the applet's newest release in the
-      # repositories signed, by the release key in this checkout.
+      # repository signed, by the release key in this checkout.
       - name: Check the installers
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update && sudo apt-get install -y minisign
-          for dir in site/*/; do
-            applet="$(basename "$dir")"
+          for installer in site/*/install.sh; do
+            applet="$(basename "$(dirname "$installer")")"
             tag="$(grep -m 1 -E "^$applet-v[0-9]+\.[0-9]+\.[0-9]+\$" site/releases.txt)" ||
               { echo "::error::site/releases.txt lists no release of $applet"; exit 1; }
             gh release download "$tag" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/$tag" \
               --pattern SHA256SUMS --pattern SHA256SUMS.minisig
             ./scripts/verify-sums.sh "$RUNNER_TEMP/$tag" "$tag"
             signed="$(sed -nE 's#^([0-9a-f]{64}) [ *]install\.sh$#\1#p' "$RUNNER_TEMP/$tag/SHA256SUMS")"
-            [[ -n "$signed" && "$(sha256sum < "$dir/install.sh" | cut -d' ' -f1)" == "$signed" ]] ||
+            [[ -n "$signed" && "$(sha256sum < "$installer" | cut -d' ' -f1)" == "$signed" ]] ||
               { echo "::error::$applet/install.sh is not the one $tag signed"; exit 1; }
           done
       - name: Add the signatures
         env:
           SIGNATURES: ${{ inputs.signatures }}
         run: |
-          for dir in site/*/; do
-            applet="$(basename "$dir")"
-            signed() { jq -ej --arg applet "$applet" --arg file "$1" '.[$applet][$file]' <<<"$SIGNATURES"; }
-            signed in_release > "$dir/deb/dists/stable/InRelease"
-            signed release_signature > "$dir/deb/dists/stable/Release.gpg"
-            signed repomd_signature > "$dir/rpm/repodata/repomd.xml.asc"
-          done
+          signed() { jq -ej --arg file "$1" '.[$file]' <<<"$SIGNATURES"; }
+          signed in_release > site/deb/dists/stable/InRelease
+          signed release_signature > site/deb/dists/stable/Release.gpg
+          signed repomd_signature > site/rpm/repodata/repomd.xml.asc
       # apt and dnf check these anyway; this only stops a deploy they would refuse.
       - name: Check the signatures
         run: |
-          for dir in site/*/; do
-            applet="$(basename "$dir")"
-            gpg --dearmor < "$applet/packaging/repo/$applet.asc" > "$RUNNER_TEMP/$applet.gpg"
-            check() { gpgv --keyring "$RUNNER_TEMP/$applet.gpg" "$@"; }
-            check "$dir/deb/dists/stable/InRelease"
-            # apt reads only InRelease, so it has to sign this Release.
-            gpgv --keyring "$RUNNER_TEMP/$applet.gpg" --output - "$dir/deb/dists/stable/InRelease" 2>/dev/null |
-              cmp - "$dir/deb/dists/stable/Release"
-            check "$dir/deb/dists/stable/Release.gpg" "$dir/deb/dists/stable/Release"
-            check "$dir/rpm/repodata/repomd.xml.asc" "$dir/rpm/repodata/repomd.xml"
-          done
+          gpg --dearmor < packaging/repo/cosmic-applets.asc > "$RUNNER_TEMP/cosmic-applets.gpg"
+          check() { gpgv --keyring "$RUNNER_TEMP/cosmic-applets.gpg" "$@"; }
+          check site/deb/dists/stable/InRelease
+          # apt reads only InRelease, so it has to sign this Release.
+          check --output - site/deb/dists/stable/InRelease 2>/dev/null | cmp - site/deb/dists/stable/Release
+          check site/deb/dists/stable/Release.gpg site/deb/dists/stable/Release
+          check site/rpm/repodata/repomd.xml.asc site/rpm/repodata/repomd.xml
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site/

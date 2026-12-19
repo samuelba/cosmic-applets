@@ -92,16 +92,20 @@ jobs:
       - name: Every applet in the manifest has its folder
         run: |
           for applet in $(jq -r 'keys[]' .release-please-manifest.json); do
-            for file in "$applet/install.sh" "$applet/crates/$applet/Cargo.toml" \
-              "$applet/packaging/repo/$applet.asc" "$applet/packaging/repo/$applet.sources" \
-              "$applet/packaging/repo/$applet.repo" "$applet/packaging/repo/index.html"; do
+            for file in "$applet/install.sh" "$applet/crates/$applet/Cargo.toml"; do
               [ -f "$file" ] || { echo "::error::$applet has no $file"; exit 1; }
             done
           done
+      - name: The repository the applets share has its files
+        run: |
+          for file in cosmic-applets.asc cosmic-applets.sources cosmic-applets.repo index.html \
+            scripts/preinst scripts/postinst scripts/postrm scripts/post scripts/postun; do
+            [ -f "packaging/repo/$file" ] || { echo "::error::packaging/repo has no $file"; exit 1; }
+          done
       - name: Shell scripts parse
-        run: for file in scripts/*.sh */install.sh; do bash -n "$file"; done
-      - name: The installers are POSIX sh
-        run: shellcheck --shell=sh */install.sh
+        run: for file in scripts/*.sh */install.sh packaging/repo/scripts/*; do bash -n "$file"; done
+      - name: The installers and the maintainer scripts are POSIX sh
+        run: shellcheck --shell=sh */install.sh packaging/repo/scripts/*
       - name: An installer without the release key belongs to a tree without one
         run: |
           for installer in */install.sh; do

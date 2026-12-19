@@ -51,11 +51,12 @@ assets = [
     ["../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicSyncthingApplet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
     ["../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicSyncthingApplet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
     ["../../README.md", "usr/share/doc/cosmic-syncthing-applet/", "644"],
-    # The apt repository, so the package updates itself. Under /etc they are conffiles: an
-    # upgrade keeps the user's changes, and a purge removes them.
-    ["../../packaging/repo/cosmic-syncthing-applet.sources", "etc/apt/sources.list.d/", "644"],
-    ["../../packaging/repo/cosmic-syncthing-applet.asc", "etc/apt/keyrings/", "644"],
+    # The apt repository the applets share, which postinst copies to /etc when it is missing.
+    ["../../../packaging/repo/cosmic-applets.sources", "usr/share/cosmic-syncthing-applet/repo/", "644"],
+    ["../../../packaging/repo/cosmic-applets.asc", "usr/share/cosmic-syncthing-applet/repo/", "644"],
 ]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+maintainer-scripts = "../../../target/package/scripts/deb"
 
 [package.metadata.generate-rpm]
 license = "GPL-3.0-only"
@@ -66,10 +67,13 @@ assets = [
     { source = "../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicSyncthingApplet.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.samuelba.CosmicSyncthingApplet.svg", mode = "644" },
     { source = "../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicSyncthingApplet-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.samuelba.CosmicSyncthingApplet-symbolic.svg", mode = "644" },
     { source = "../../README.md", dest = "/usr/share/doc/cosmic-syncthing-applet/README.md", mode = "644", doc = true },
-    # The dnf repository, so the package updates itself. An upgrade keeps the user's changes.
-    { source = "../../packaging/repo/cosmic-syncthing-applet.repo", dest = "/etc/yum.repos.d/cosmic-syncthing-applet.repo", mode = "644", config = "noreplace" },
-    { source = "../../packaging/repo/cosmic-syncthing-applet.asc", dest = "/etc/pki/rpm-gpg/RPM-GPG-KEY-cosmic-syncthing-applet", mode = "644", config = "noreplace" },
+    # The dnf repository the applets share, which %post copies to /etc when it is missing.
+    { source = "../../../packaging/repo/cosmic-applets.repo", dest = "/usr/share/cosmic-syncthing-applet/repo/cosmic-applets.repo", mode = "644" },
+    { source = "../../../packaging/repo/cosmic-applets.asc", dest = "/usr/share/cosmic-syncthing-applet/repo/cosmic-applets.asc", mode = "644" },
 ]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+post_install_script = "../../../target/package/scripts/rpm/post"
+post_uninstall_script = "../../../target/package/scripts/rpm/postun"
 
 [package.metadata.generate-rpm.recommends]
 syncthing = "*"

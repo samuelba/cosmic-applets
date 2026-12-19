@@ -1,0 +1,15 @@
+#!/bin/sh
+# The .deb's postrm, rendered for each applet by scripts/package.sh. Purging the last applet
+# removes the repository its postinst added; the removed package's files are gone by now, so any
+# template left belongs to another applet.
+set -e
+
+dpkg-maintscript-helper rm_conffile /etc/apt/sources.list.d/@APPLET@.sources @VERSION@~ -- "$@"
+dpkg-maintscript-helper rm_conffile /etc/apt/keyrings/@APPLET@.asc @VERSION@~ -- "$@"
+
+if [ "$1" = purge ]; then
+    for template in /usr/share/cosmic-*-applet/repo/cosmic-applets.sources; do
+        [ -e "$template" ] && exit 0
+    done
+    rm -f /etc/apt/sources.list.d/cosmic-applets.sources /etc/apt/keyrings/cosmic-applets.asc
+fi

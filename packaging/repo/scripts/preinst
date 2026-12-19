@@ -1,0 +1,7 @@
+#!/bin/sh
+# The .deb's preinst, rendered for each applet by scripts/package.sh. Before the applets shared one
+# repository, each package installed its own; see postinst.
+set -e
+
+dpkg-maintscript-helper rm_conffile /etc/apt/sources.list.d/@APPLET@.sources @VERSION@~ -- "$@"
+dpkg-maintscript-helper rm_conffile /etc/apt/keyrings/@APPLET@.asc @VERSION@~ -- "$@"

@@ -24,11 +24,12 @@ folder and is released, packaged and updated on its own.
 ```
 <applet>/
   crates/        the applet's Rust crates, members of the workspace in Cargo.toml
-  packaging/     desktop entry, metainfo, icons, and the apt and dnf repository files
+  packaging/     desktop entry, metainfo and icons
   install.sh     the per-user installer
   CHANGELOG.md   written by release-please
 scripts/         packaging, signing and repository scripts, which take the applet's name or tag
-packaging/       minisign.pub, the release key every applet's releases are signed with
+packaging/       minisign.pub, the release key every applet's releases are signed with, and repo/,
+                 the apt and dnf repository the applets share and the packages' scripts that add it
 ```
 
 `cargo test --workspace` tests every applet. release-please releases each applet from the
