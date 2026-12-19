@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Containers
+GenericName=Containers Applet
+Comment=Distroboxes, compose stacks and containers in the panel
+Exec=cosmic-container-applet
+Icon=dev.samuelba.CosmicContainerApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Container;Distrobox;Toolbox;Docker;Podman;Compose;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto

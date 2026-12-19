@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>dev.samuelba.CosmicContainerApplet</id>
+  <extends>com.system76.CosmicPanel</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Containers Applet</name>
+  <summary>Distroboxes, compose stacks and containers in the COSMIC panel</summary>
+  <description>
+    <p>
+      A panel applet for the COSMIC desktop that lists the distroboxes, compose stacks and
+      containers of Docker and Podman, and starts, stops and opens them from the panel.
+    </p>
+    <ul>
+      <li>How many containers run, in the panel, in red when one crashed or is unhealthy</li>
+      <li>Distroboxes, toolboxes, compose stacks and other containers, with uptime, CPU and memory</li>
+      <li>Start, stop and restart a container, or a whole stack in the order its services need</li>
+      <li>A shell or the logs of a container in a terminal, and the apps a distrobox exported</li>
+      <li>Published ports as links, and container addresses to copy</li>
+      <li>Disk use, and a clean-up of dangling images and build cache that leaves containers and volumes alone</li>
+      <li>Notifications when a container stops unexpectedly or turns unhealthy</li>
+      <li>Checks for new versions and updates itself when installed with the script</li>
+    </ul>
+  </description>
+  <url type="homepage">https://samuelba.dev/cosmic-container-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-container-applet</url>
+  <developer id="dev.samuelba">
+    <name>Samuel Bachmann</name>
+  </developer>
+  <provides>
+    <binary>cosmic-container-applet</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>
