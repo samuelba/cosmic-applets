@@ -1,0 +1,14 @@
+{
+  "read": "2026-12-19T20:00:26.945562865Z",
+  "cpu_stats": {
+    "cpu_usage": { "total_usage": 2344543000, "usage_in_kernelmode": 459272000, "usage_in_usermode": 1885270000 },
+    "system_cpu_usage": 284092880000000, "online_cpus": 24
+  },
+  "precpu_stats": { "cpu_usage": { "total_usage": 0 }, "system_cpu_usage": 0 },
+  "memory_stats": {
+    "usage": 82071552,
+    "stats": { "active_file": 6582272, "inactive_file": 53116928, "anon": 20914176 },
+    "limit": 67004497920
+  },
+  "pids_stats": { "current": 16 }
+}

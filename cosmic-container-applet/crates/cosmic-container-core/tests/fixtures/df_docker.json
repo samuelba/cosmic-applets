@@ -1,0 +1,11 @@
+{
+  "LayersSize": 144950016170,
+  "Images": [ { "Containers": 0, "Size": 2284863186, "SharedSize": 115510815, "RepoTags": ["builder:latest"] } ],
+  "Containers": [ { "SizeRw": 1187438592, "State": "exited" } ],
+  "Volumes": [ { "Name": "v", "UsageData": { "RefCount": 1, "Size": 0 } } ],
+  "BuildCache": [ { "Size": 704512, "InUse": false, "Shared": false } ],
+  "ImageUsage": { "ActiveCount": 20, "Reclaimable": 79454464887, "TotalCount": 64, "TotalSize": 144950016170 },
+  "ContainerUsage": { "ActiveCount": 6, "Reclaimable": 4518350848, "TotalCount": 20, "TotalSize": 4540227584 },
+  "VolumeUsage": { "ActiveCount": 36, "Reclaimable": 3551358268, "TotalCount": 51, "TotalSize": 7255729974 },
+  "BuildCacheUsage": { "Reclaimable": 57566236982, "TotalCount": 836, "TotalSize": 157336192141 }
+}

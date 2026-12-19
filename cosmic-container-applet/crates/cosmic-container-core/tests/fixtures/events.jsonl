@@ -1,0 +1,9 @@
+{"Type":"network","Action":"connect","Actor":{"ID":"ef3c","Attributes":{"container":"a1b2","name":"shop_default","type":"bridge"}},"scope":"local","time":1797698402,"timeNano":1797698402386577459}
+{"Type":"container","Action":"start","Actor":{"ID":"a1b2","Attributes":{"image":"nginx:1.29-alpine","name":"shop-web-1"}},"scope":"local","time":1797698402}
+{"Type":"container","Action":"exec_start: sh","Actor":{"ID":"a1b2","Attributes":{"name":"shop-web-1"}},"time":1797698403}
+{"Type":"container","Action":"health_status: unhealthy","Actor":{"ID":"a1b2","Attributes":{"name":"shop-web-1"}},"time":1797698404}
+{"Type":"container","Action":"kill","Actor":{"ID":"a1b2","Attributes":{"name":"shop-web-1","signal":"15"}},"time":1797698405}
+{"Type":"container","Action":"die","Actor":{"ID":"a1b2","Attributes":{"exitCode":"143","name":"shop-web-1"}},"time":1797698406}
+{"Type":"container","Action":"destroy","Actor":{"ID":"a1b2","Attributes":{"name":"shop-web-1"}},"time":1797698407}
+{"status":"died","id":"0123","Type":"container","Action":"died","Actor":{"ID":"0123","Attributes":{"containerExitCode":"3","name":"toolbox-fedora"}},"time":1797698408}
+{"Type":"container","Action":"health_status","Actor":{"ID":"0123","Attributes":{"health_status":"healthy","name":"toolbox-fedora"}},"time":1797698409}

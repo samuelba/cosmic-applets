@@ -1,0 +1,17 @@
+{
+  "LayersSize": 5450917317,
+  "Images": [
+    { "Containers": 0, "Size": 981876646, "SharedSize": 0, "RepoTags": ["base-devel"] },
+    { "Containers": 1, "Size": 16222615, "SharedSize": 0, "RepoTags": ["stable"] }
+  ],
+  "Containers": [
+    { "SizeRw": 1000, "State": "running" },
+    { "SizeRw": 500, "State": "exited" }
+  ],
+  "Volumes": [
+    { "Name": "a", "UsageData": { "RefCount": 0, "Size": 300 } },
+    { "Name": "b", "UsageData": { "RefCount": 2, "Size": 700 } },
+    { "Name": "c", "UsageData": { "RefCount": 0, "Size": -1 } }
+  ],
+  "BuildCache": null
+}

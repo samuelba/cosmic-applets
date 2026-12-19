@@ -1,0 +1,39 @@
+{
+  "Id": "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+  "Created": "2026-11-08T19:40:19.287667821Z",
+  "Path": "/docker-entrypoint.sh",
+  "State": {
+    "Status": "running", "Running": true, "Paused": false, "Restarting": false,
+    "OOMKilled": false, "Dead": false, "Pid": 6999, "ExitCode": 0, "Error": "",
+    "StartedAt": "2026-12-19T16:40:02.2606625Z", "FinishedAt": "2026-12-18T21:04:18.871321591Z",
+    "Health": { "Status": "unhealthy", "FailingStreak": 3, "Log": [] }
+  },
+  "Name": "/shop-web-1",
+  "RestartCount": 0,
+  "Config": {
+    "Image": "nginx:1.29-alpine",
+    "ExposedPorts": { "80/tcp": {}, "443/tcp": {}, "9000/udp": {} },
+    "Labels": {
+      "com.docker.compose.project": "shop",
+      "com.docker.compose.service": "web",
+      "com.docker.compose.container-number": "1",
+      "com.docker.compose.depends_on": "db:service_healthy:false,cache:service_started:true"
+    }
+  },
+  "HostConfig": { "NetworkMode": "shop_default" },
+  "NetworkSettings": {
+    "Ports": {
+      "80/tcp": [
+        { "HostIp": "0.0.0.0", "HostPort": "8080" },
+        { "HostIp": "::", "HostPort": "8080" }
+      ],
+      "443/tcp": [ { "HostIp": "127.0.0.1", "HostPort": "8443" } ],
+      "9000/udp": null
+    },
+    "Networks": {
+      "shop_default": {
+        "IPAddress": "172.21.0.2", "Gateway": "172.21.0.1", "GlobalIPv6Address": "fd00::2"
+      }
+    }
+  }
+}
