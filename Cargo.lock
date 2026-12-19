@@ -1381,7 +1381,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-vpn-applet"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "cosmic-applet-update",
  "cosmic-vpn-core",
@@ -1402,7 +1402,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-vpn-core"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "futures",
  "thiserror 2.0.21",
@@ -1410,7 +1410,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-vpn-netbird"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "cosmic-vpn-core",
  "cosmic-vpn-netbird",
@@ -1431,7 +1431,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-vpn-tailscale"
-version = "0.3.1"
+version = "0.4.0"
 dependencies = [
  "bytes",
  "cosmic-vpn-core",
