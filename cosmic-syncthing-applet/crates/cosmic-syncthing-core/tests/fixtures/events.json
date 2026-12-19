@@ -1,0 +1,15 @@
+[
+ {"id": 101, "globalID": 1201, "time": "2026-12-19T10:00:01+01:00", "type": "StateChanged", "data": {"duration": 0.5, "folder": "docs-abc12", "from": "idle", "to": "scanning"}},
+ {"id": 102, "globalID": 1202, "time": "2026-12-19T10:00:02+01:00", "type": "FolderSummary", "data": {"folder": "photos-xyz9", "summary": {"globalBytes": 4294967296, "needBytes": 0, "needFiles": 0, "needDeletes": 0, "pullErrors": 0, "state": "idle"}}},
+ {"id": 103, "globalID": 1203, "time": "2026-12-19T10:00:03+01:00", "type": "FolderErrors", "data": {"folder": "docs-abc12", "errors": [{"error": "disk full", "path": "big.iso"}]}},
+ {"id": 104, "globalID": 1204, "time": "2026-12-19T10:00:04+01:00", "type": "FolderPaused", "data": {"id": "music-0001", "label": ""}},
+ {"id": 105, "globalID": 1205, "time": "2026-12-19T10:00:05+01:00", "type": "DeviceConnected", "data": {"addr": "198.51.100.3:22000", "clientName": "syncthing", "clientVersion": "v2.0.10", "deviceName": "", "id": "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC", "type": "quic-client"}},
+ {"id": 106, "globalID": 1206, "time": "2026-12-19T10:00:06+01:00", "type": "DeviceDisconnected", "data": {"error": "reading length: EOF", "id": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB"}},
+ {"id": 107, "globalID": 1207, "time": "2026-12-19T10:00:07+01:00", "type": "DevicePaused", "data": {"device": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB"}},
+ {"id": 108, "globalID": 1208, "time": "2026-12-19T10:00:08+01:00", "type": "FolderCompletion", "data": {"completion": 100, "device": "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC", "folder": "photos-xyz9", "globalBytes": 4294967296, "needBytes": 0, "needDeletes": 0, "needItems": 0, "remoteState": "valid", "sequence": 999}},
+ {"id": 109, "globalID": 1209, "time": "2026-12-19T10:00:09+01:00", "type": "PendingDevicesChanged", "data": {"added": [{"address": "192.168.1.44:22000", "deviceID": "DDDDDDD", "name": "tablet"}]}},
+ {"id": 110, "globalID": 1210, "time": "2026-12-19T10:00:10+01:00", "type": "ConfigSaved", "data": {"version": 51}},
+ {"id": 111, "globalID": 1211, "time": "2026-12-19T10:00:11+01:00", "type": "FolderScanProgress", "data": {"current": 1, "folder": "docs-abc12", "rate": 0, "total": 3}},
+ {"id": 112, "globalID": 1212, "time": "2026-12-19T10:00:12+01:00", "type": "FolderResumed", "data": {"id": "music-0001", "label": ""}},
+ {"id": 113, "globalID": 1213, "time": "2026-12-19T10:00:13+01:00", "type": "DeviceResumed", "data": {"device": "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB"}}
+]

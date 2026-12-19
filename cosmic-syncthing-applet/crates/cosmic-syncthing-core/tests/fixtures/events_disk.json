@@ -1,0 +1,5 @@
+[
+ {"id": 7, "globalID": 1190, "time": "2026-12-19T09:58:00.25+01:00", "type": "RemoteChangeDetected", "data": {"action": "added", "folder": "photos-xyz9", "folderID": "photos-xyz9", "label": "Photos", "modifiedBy": "CCCCCCC", "path": "2026/IMG_0001.jpg", "type": "file"}},
+ {"id": 8, "globalID": 1191, "time": "2026-12-19T09:59:00+01:00", "type": "LocalChangeDetected", "data": {"action": "deleted", "folder": "docs-abc12", "folderID": "docs-abc12", "label": "Documents", "modifiedBy": "AAAAAAA", "path": "drafts", "type": "dir"}},
+ {"id": 9, "globalID": 1192, "time": "2026-12-19T09:59:30+01:00", "type": "LocalChangeDetected", "data": {"action": "modified", "folder": "docs-abc12", "folderID": "docs-abc12", "label": "Documents", "modifiedBy": "AAAAAAA", "path": "notes.md", "type": "file"}}
+]

@@ -1,0 +1,5 @@
+{"connections": {
+  "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB": {"address": "192.168.1.20:22000", "clientVersion": "v2.0.11", "connected": true, "isLocal": true, "type": "tcp-client"},
+  "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC": {"address": "203.0.113.7:443", "clientVersion": "v2.0.10", "connected": true, "isLocal": false, "type": "relay-client"}
+ },
+ "total": {"at": "2026-12-19T10:00:02+01:00", "inBytesTotal": 12582912, "outBytesTotal": 2097152}}

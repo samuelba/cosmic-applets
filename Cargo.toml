@@ -19,6 +19,8 @@ cosmic-weather-meteoswiss = { path = "cosmic-weather-applet/crates/cosmic-weathe
 cosmic-weather-openmeteo = { path = "cosmic-weather-applet/crates/cosmic-weather-openmeteo" }
 cosmic-network-core = { path = "cosmic-network-applet/crates/cosmic-network-core" }
 cosmic-network-manager = { path = "cosmic-network-applet/crates/cosmic-network-manager" }
+cosmic-syncthing-core = { path = "cosmic-syncthing-applet/crates/cosmic-syncthing-core" }
+cosmic-syncthing-client = { path = "cosmic-syncthing-applet/crates/cosmic-syncthing-client" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"

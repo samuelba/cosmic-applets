@@ -1,0 +1,5 @@
+{"connections": {
+  "BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB-BBBBBBB": {"address": "192.168.1.20:22000", "at": "2026-12-19T10:00:00+01:00", "clientVersion": "v2.0.11", "connected": true, "crypto": "TLS1.3-TLS_AES_128_GCM_SHA256", "inBytesTotal": 1000, "isLocal": true, "outBytesTotal": 2000, "paused": false, "startedAt": "2026-12-19T09:00:05+01:00", "type": "tcp-client"},
+  "CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC-CCCCCCC": {"address": "", "at": "0001-01-01T00:00:00Z", "clientVersion": "", "connected": false, "inBytesTotal": 0, "isLocal": false, "outBytesTotal": 0, "paused": false, "startedAt": "0001-01-01T00:00:00Z", "type": ""}
+ },
+ "total": {"at": "2026-12-19T10:00:00+01:00", "inBytesTotal": 10485760, "outBytesTotal": 2097152}}
