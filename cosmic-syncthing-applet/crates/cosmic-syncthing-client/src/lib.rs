@@ -4,6 +4,7 @@ mod api;
 pub mod discover;
 mod follow;
 mod http;
+pub mod service;
 mod tls;
 
 pub use api::Server;

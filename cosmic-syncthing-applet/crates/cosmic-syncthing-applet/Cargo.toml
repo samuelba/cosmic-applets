@@ -1,0 +1,32 @@
+[package]
+name = "cosmic-syncthing-applet"
+description = "A COSMIC panel applet for Syncthing: folders, devices and recent changes of several servers"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-applet-secrets.workspace = true
+cosmic-applet-update.workspace = true
+cosmic = { package = "libcosmic", git = "https://github.com/pop-os/libcosmic.git", rev = "3df407f4374df36ef661674879ac75868f9a980f", default-features = false, features = ["applet", "applet-token", "wayland", "tokio", "xdg-portal"] }
+cosmic-syncthing-client.workspace = true
+cosmic-syncthing-core.workspace = true
+futures.workspace = true
+jiff.workspace = true
+notify-rust = { version = "4", default-features = false, features = ["z"] }
+open = "5"
+semver = "1"
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+png = "0.18"
+
+[lints]
+workspace = true

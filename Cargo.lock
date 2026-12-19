@@ -1066,6 +1066,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-applet-secrets"
+version = "0.0.0"
+dependencies = [
+ "futures",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "tracing",
+ "zbus 6.6.0",
+]
+
+[[package]]
 name = "cosmic-applet-update"
 version = "0.1.0"
 dependencies = [
@@ -1271,6 +1283,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-syncthing-applet"
+version = "0.0.0"
+dependencies = [
+ "cosmic-applet-secrets",
+ "cosmic-applet-update",
+ "cosmic-syncthing-client",
+ "cosmic-syncthing-core",
+ "futures",
+ "jiff 1.1.1",
+ "libcosmic",
+ "notify-rust",
+ "open",
+ "png 0.18.1",
+ "semver",
+ "serde",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "cosmic-syncthing-client"
 version = "0.0.0"
 dependencies = [
@@ -1290,6 +1323,7 @@ dependencies = [
  "tokio-rustls",
  "tracing",
  "webpki-roots",
+ "zbus 6.6.0",
 ]
 
 [[package]]
