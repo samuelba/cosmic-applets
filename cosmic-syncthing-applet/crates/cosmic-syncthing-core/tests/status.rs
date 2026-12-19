@@ -124,7 +124,7 @@ fn the_panel_shows_the_worst() {
 
 #[test]
 fn folders_that_need_attention_come_first() {
-    let mut paused = folder("Paused", FolderState::Idle);
+    let mut paused = folder("archive", FolderState::Idle);
     paused.paused = true;
     let mut waiting = folder("waiting", FolderState::Idle);
     waiting.summary.need_items = 2;
@@ -144,7 +144,7 @@ fn folders_that_need_attention_come_first() {
     };
     assert_eq!(
         names(state.listed_folders(&[], false)),
-        ["broken", "syncing", "waiting", "Alpha", "beta", "Paused"]
+        ["broken", "syncing", "waiting", "Alpha", "archive", "beta"]
     );
     assert_eq!(
         names(state.listed_folders(&["broken".to_owned()], true)),

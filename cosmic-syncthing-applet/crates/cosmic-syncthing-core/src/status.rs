@@ -163,15 +163,13 @@ impl ServerState {
 }
 
 fn rank(folder: &Folder) -> u8 {
-    if folder.paused {
-        4
+    if !folder.needs_attention() {
+        3
     } else if folder.has_errors() {
         0
     } else if folder.summary.state.is_syncing() {
         1
-    } else if folder.needs_attention() {
-        2
     } else {
-        3
+        2
     }
 }
