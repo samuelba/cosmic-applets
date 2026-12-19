@@ -1162,6 +1162,27 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-container-applet"
+version = "0.1.0"
+dependencies = [
+ "cosmic-applet-update",
+ "cosmic-container-core",
+ "cosmic-container-engine",
+ "futures",
+ "jiff 1.1.1",
+ "libcosmic",
+ "notify-rust",
+ "open",
+ "png 0.18.1",
+ "semver",
+ "serde",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
 name = "cosmic-container-core"
 version = "0.1.0"
 dependencies = [

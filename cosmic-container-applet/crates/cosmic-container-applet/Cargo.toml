@@ -1,0 +1,32 @@
+[package]
+name = "cosmic-container-applet"
+description = "A COSMIC panel applet for distroboxes, compose stacks and containers of Docker and Podman"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-applet-update.workspace = true
+cosmic = { package = "libcosmic", git = "https://github.com/pop-os/libcosmic.git", rev = "3df407f4374df36ef661674879ac75868f9a980f", default-features = false, features = ["applet", "applet-token", "wayland", "tokio", "xdg-portal"] }
+cosmic-container-core.workspace = true
+cosmic-container-engine.workspace = true
+futures.workspace = true
+jiff.workspace = true
+notify-rust = { version = "4", default-features = false, features = ["z"] }
+open = "5"
+semver = "1"
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+png = "0.18"
+
+[lints]
+workspace = true
