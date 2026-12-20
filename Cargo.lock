@@ -1511,7 +1511,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-weather-applet"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cosmic-applet-update",
  "cosmic-weather-core",
@@ -1534,7 +1534,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-weather-core"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "jiff 1.1.1",
  "serde",
@@ -1545,7 +1545,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-weather-meteoswiss"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cosmic-weather-core",
  "serde",
@@ -1556,7 +1556,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-weather-openmeteo"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "cosmic-weather-core",
  "serde",
