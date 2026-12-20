@@ -5,7 +5,7 @@ use cosmic::applet::{menu_button, padded_control};
 use cosmic::iced::Length;
 use cosmic::widget::{self, icon, space, text};
 use cosmic_container_core::{
-    Connection, Container, Engine, Error, Health, Stack, State, exit, format, group,
+    Connection, Container, Disk, Engine, Error, Health, Stack, State, exit, format, group,
 };
 
 use super::{
@@ -406,12 +406,19 @@ fn footer(app: &App) -> Vec<El<'_>> {
                         format::bytes(disk.volumes.total),
                     ),
                 ),
-                widget::button::standard("Clean up")
-                    .on_press_maybe(free.then_some(Message::Ask(Ask::Prune(*engine))))
-                    .into(),
+                widget::tooltip(
+                    widget::button::standard("Clean up")
+                        .on_press_maybe(free.then_some(Message::Ask(Ask::Prune(*engine)))),
+                    text::caption(clean_up_tooltip(*engine)),
+                    widget::tooltip::Position::Top,
+                )
+                .into(),
             ]))
             .into(),
         );
+        if !free {
+            items.push(cleaning_line());
+        }
         items.extend(note(app, &target));
     }
     let running = app.running();
@@ -443,14 +450,13 @@ fn ask_rows(app: &App) -> Vec<El<'_>> {
         return Vec::new();
     };
     let (question, confirm) = match ask {
-        Ask::Prune(engine) => (
-            format!(
-                "Remove {}'s dangling images and build cache? Containers and volumes \
-                 stay as they are.",
-                engine.name()
-            ),
-            "Clean up",
-        ),
+        Ask::Prune(engine) => {
+            let disk = app
+                .runtimes
+                .get(&engine)
+                .and_then(|runtime| runtime.state.disk.as_ref());
+            (clean_up_question(engine, disk), "Clean up")
+        }
         Ask::StopAll => (
             format!("Stop the {} containers that run?", app.running()),
             "Stop all",
@@ -469,4 +475,87 @@ fn ask_rows(app: &App) -> Vec<El<'_>> {
         ]))
         .into(),
     ]
+}
+
+fn cleaning_line() -> El<'static> {
+    padded_control(row(vec![
+        widget::indeterminate_circular().size(16.0).into(),
+        text::caption("Cleaning up… This can take a few minutes.")
+            .width(Length::Fill)
+            .into(),
+    ]))
+    .into()
+}
+
+fn clean_up_tooltip(engine: Engine) -> &'static str {
+    match engine {
+        Engine::Docker => "Removes untagged images and unused build cache",
+        Engine::Podman => "Removes untagged images",
+    }
+}
+
+/// Podman prunes no build cache of its own, so only Docker's question names one.
+fn clean_up_question(engine: Engine, disk: Option<&Disk>) -> String {
+    let what = match engine {
+        Engine::Docker => match disk.map(|disk| disk.build_cache.reclaimable) {
+            Some(bytes) if bytes > 0 => format!(
+                "untagged images and about {} of unused build cache",
+                format::bytes(bytes)
+            ),
+            _ => "untagged images and unused build cache".to_owned(),
+        },
+        Engine::Podman => "untagged images".to_owned(),
+    };
+    format!(
+        "Remove {}'s {what}? Containers, volumes and tagged images are kept.",
+        engine.name()
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use cosmic_container_core::{Disk, Engine, Size};
+
+    use super::{clean_up_question, clean_up_tooltip};
+
+    fn disk(build_cache_reclaimable: u64) -> Disk {
+        Disk {
+            build_cache: Size {
+                count: 3,
+                total: 2_000_000_000,
+                reclaimable: build_cache_reclaimable,
+            },
+            ..Disk::default()
+        }
+    }
+
+    #[test]
+    fn the_tooltip_names_what_goes_on_each_engine() {
+        assert_eq!(
+            clean_up_tooltip(Engine::Docker),
+            "Removes untagged images and unused build cache"
+        );
+        assert_eq!(clean_up_tooltip(Engine::Podman), "Removes untagged images");
+    }
+
+    #[test]
+    fn the_question_tells_what_goes_and_what_stays() {
+        assert_eq!(
+            clean_up_question(Engine::Docker, Some(&disk(1_200_000_000))),
+            "Remove Docker's untagged images and about 1.2 GB of unused build cache? \
+             Containers, volumes and tagged images are kept."
+        );
+        assert_eq!(
+            clean_up_question(Engine::Podman, Some(&disk(1_200_000_000))),
+            "Remove Podman's untagged images? Containers, volumes and tagged images are kept."
+        );
+    }
+
+    #[test]
+    fn the_question_leaves_out_a_build_cache_size_it_does_not_know() {
+        let expected = "Remove Docker's untagged images and unused build cache? \
+                        Containers, volumes and tagged images are kept.";
+        assert_eq!(clean_up_question(Engine::Docker, Some(&disk(0))), expected);
+        assert_eq!(clean_up_question(Engine::Docker, None), expected);
+    }
 }

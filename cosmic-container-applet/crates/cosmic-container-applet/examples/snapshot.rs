@@ -207,6 +207,12 @@ fn asking() -> App {
     app
 }
 
+fn cleaning() -> App {
+    let mut app = main_page();
+    app.busy.insert(Target::Engine(Engine::Docker), 1);
+    app
+}
+
 fn settings() -> App {
     let mut app = app(vec![docker(), podman()], &[]);
     app.page = Page::Settings;
@@ -338,6 +344,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ("opened", opened()),
         ("stack", stack()),
         ("asking", asking()),
+        ("cleaning", cleaning()),
         ("settings", settings()),
         ("listed", listed()),
         ("empty", empty()),

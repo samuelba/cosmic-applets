@@ -109,6 +109,14 @@ fn a_cleanup_tells_what_it_freed() {
 }
 
 #[test]
+fn a_notification_names_the_engine_a_cleanup_ran_on() {
+    let cleanup = Target::Engine(Engine::Podman);
+    assert_eq!(heading(&cleanup, true), "Podman cleaned up");
+    assert_eq!(heading(&cleanup, false), "Podman could not clean up");
+    assert_eq!(heading(&Target::All, false), NAME);
+}
+
+#[test]
 fn asking_can_be_called_off() {
     let mut app = app(vec![container("web", Kind::Plain, State::Running)]);
     let _ = app.update(Message::Ask(Ask::StopAll));
