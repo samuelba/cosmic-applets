@@ -1066,6 +1066,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-applet-notice"
+version = "0.0.0"
+dependencies = [
+ "directories",
+ "tempfile",
+ "tracing",
+]
+
+[[package]]
 name = "cosmic-applet-secrets"
 version = "0.0.0"
 dependencies = [
@@ -1159,6 +1168,57 @@ source = "git+https://github.com/pop-os/libcosmic#3df407f4374df36ef661674879ac75
 dependencies = [
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "cosmic-container-applet"
+version = "0.1.0"
+dependencies = [
+ "cosmic-applet-notice",
+ "cosmic-applet-update",
+ "cosmic-container-core",
+ "cosmic-container-engine",
+ "futures",
+ "jiff 1.1.1",
+ "libcosmic",
+ "notify-rust",
+ "open",
+ "png 0.18.1",
+ "semver",
+ "serde",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "tracing-subscriber",
+]
+
+[[package]]
+name = "cosmic-container-core"
+version = "0.1.0"
+dependencies = [
+ "jiff 1.1.1",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "cosmic-container-engine"
+version = "0.1.0"
+dependencies = [
+ "bytes",
+ "cosmic-container-core",
+ "futures",
+ "http-body-util",
+ "hyper",
+ "hyper-util",
+ "jiff 1.1.1",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "tracing",
+ "zbus 6.6.0",
 ]
 
 [[package]]
@@ -1286,6 +1346,7 @@ dependencies = [
 name = "cosmic-syncthing-applet"
 version = "0.2.0"
 dependencies = [
+ "cosmic-applet-notice",
  "cosmic-applet-secrets",
  "cosmic-applet-update",
  "cosmic-syncthing-client",
@@ -1383,6 +1444,7 @@ dependencies = [
 name = "cosmic-vpn-applet"
 version = "0.4.0"
 dependencies = [
+ "cosmic-applet-notice",
  "cosmic-applet-update",
  "cosmic-vpn-core",
  "cosmic-vpn-netbird",

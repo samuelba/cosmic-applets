@@ -401,7 +401,9 @@ impl cosmic::Application for App {
                 Event::Changed => return self.load(kind),
                 Event::OpenUrl(url) => open_url(&url),
                 Event::FilesWaiting => {
-                    notify("Files arrived", "Open the VPN applet to save them.");
+                    if cosmic_applet_notice::leads(APPLET.name) {
+                        notify("Files arrived", "Open the VPN applet to save them.");
+                    }
                     if self.page == Page::Taildrop {
                         return Self::taildrop_load();
                     }

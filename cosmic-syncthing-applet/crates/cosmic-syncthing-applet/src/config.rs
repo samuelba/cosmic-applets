@@ -92,7 +92,7 @@ pub enum PanelExtra {
 #[serde(default)]
 #[allow(clippy::struct_excessive_bools)]
 pub struct Config {
-    /// Look for a new release once a day.
+    /// Look for a new release every six hours.
     pub check_updates: bool,
     /// When the last look for a release was, in seconds since 1970.
     pub last_update_check: u64,

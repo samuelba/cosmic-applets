@@ -74,7 +74,7 @@ pub struct Config {
     /// Whether the popup's sky moves.
     pub animations: bool,
     pub refresh_minutes: u32,
-    /// Look for a new release once a day.
+    /// Look for a new release every six hours.
     pub check_updates: bool,
     /// When the last look for a release was, in seconds since 1970.
     pub last_update_check: u64,

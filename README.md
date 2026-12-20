@@ -18,6 +18,7 @@ folder and is released, packaged and updated on its own.
 | [COSMIC weather applet](cosmic-weather-applet) | The weather in the panel and its forecast under a moving sky: MeteoSwiss for Switzerland, Open-Meteo for the rest of the world | `curl -fsSL https://samuelba.dev/cosmic-weather-applet/install.sh \| sh` |
 | [COSMIC network applet](cosmic-network-applet) | Ethernet, Wi-Fi and VPN side by side: switch an interface's connection profile from the panel, with VPN passwords from the keyring | `curl -fsSL https://samuelba.dev/cosmic-network-applet/install.sh \| sh` |
 | [COSMIC Syncthing applet](cosmic-syncthing-applet) | Syncthing's folders and devices on this computer and other servers: pause, resume and rescan from the panel, with API keys in the keyring | `curl -fsSL https://samuelba.dev/cosmic-syncthing-applet/install.sh \| sh` |
+| [COSMIC containers applet](cosmic-container-applet) | Distroboxes, compose stacks and containers of Docker and Podman: start, stop, open a shell or the logs, see ports, CPU and memory, and hear when one crashes | `curl -fsSL https://samuelba.dev/cosmic-container-applet/install.sh \| sh` |
 
 ## Layout
 

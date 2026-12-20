@@ -31,7 +31,7 @@ pub const APP_ID: &str = "dev.samuelba.CosmicSyncthingApplet";
 pub const APPLET: Applet = Applet::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
 pub const PROJECT_URL: &str =
     "https://github.com/samuelba/cosmic-applets/tree/main/cosmic-syncthing-applet";
-/// How often to see whether the daily look for an update is due.
+/// How often to see whether the six-hourly look for an update is due.
 const UPDATE_TICK: Duration = Duration::from_secs(60 * 60);
 /// How often the local service's state is read while the popup is open.
 const UNIT_TICK: Duration = Duration::from_secs(5);
@@ -335,8 +335,11 @@ impl App {
             Task::none()
         };
         if let Some(server) = self.config.server(id) {
-            for notice in notices(&runtime.state, &next.state, server, &self.config) {
-                notify(&notice.summary, &notice.body);
+            let told = notices(&runtime.state, &next.state, server, &self.config);
+            if !told.is_empty() && cosmic_applet_notice::leads(APPLET.name) {
+                for notice in told {
+                    notify(&notice.summary, &notice.body);
+                }
             }
         }
         self.runtimes.insert(id.to_owned(), next);

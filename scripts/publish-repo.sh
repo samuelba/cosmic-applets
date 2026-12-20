@@ -49,7 +49,7 @@ declare -A deb_depends=([cosmic-network-applet]=network-manager)
 # shellcheck disable=SC2034
 declare -A rpm_requires=([cosmic-network-applet]=NetworkManager)
 # shellcheck disable=SC2034
-declare -A recommends=([cosmic-syncthing-applet]=syncthing)
+declare -A recommends=([cosmic-syncthing-applet]=syncthing [cosmic-container-applet]=distrobox)
 # "<applet>=<package> ..." for awk.
 pairs() {
     local -n map="$1"

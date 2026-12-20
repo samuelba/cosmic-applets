@@ -1,0 +1,18 @@
+{
+  "Id": "f00dbabef00dbabef00dbabef00dbabef00dbabef00dbabef00dbabef00dbabe",
+  "Created": "2026-12-04T19:01:47.25645111Z",
+  "State": {
+    "Status": "exited", "Running": false, "Paused": false, "Restarting": false,
+    "OOMKilled": false, "Dead": false, "Pid": 0, "ExitCode": 143, "Error": "",
+    "StartedAt": "2026-12-05T07:42:37.104025486Z", "FinishedAt": "2026-12-06T07:39:48.501768895Z"
+  },
+  "Name": "/dev-box",
+  "Config": {
+    "Image": "docker.io/library/ubuntu:24.04",
+    "Labels": { "distrobox.unshare_groups": "0", "manager": "distrobox" }
+  },
+  "NetworkSettings": {
+    "Ports": {},
+    "Networks": { "host": { "IPAddress": "", "GlobalIPv6Address": "" } }
+  }
+}

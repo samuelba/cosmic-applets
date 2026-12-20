@@ -158,6 +158,10 @@ impl ServerState {
             }
             Event::FolderSummary { folder, summary } => {
                 if let Some(folder) = self.folder_mut(&folder) {
+                    // Syncthing tells of new pull errors, but not that they are gone.
+                    if summary.pull_errors == 0 {
+                        folder.errors.clear();
+                    }
                     folder.summary = summary;
                 }
             }

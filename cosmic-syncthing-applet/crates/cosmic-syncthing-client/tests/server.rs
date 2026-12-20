@@ -217,6 +217,39 @@ async fn following_turns_events_into_updates() {
 }
 
 #[tokio::test]
+async fn a_new_count_of_pull_errors_reads_the_errors_again() {
+    let fake = support::start().await;
+    let summary = |id: u64, pull_errors: u64| {
+        format!(
+            r#"{{"id": {id}, "type": "FolderSummary", "data": {{"folder": "music-0001",
+                "summary": {{"pullErrors": {pull_errors}, "state": "idle"}}}}}}"#
+        )
+    };
+    fake.push_events(&format!("[{}, {}]", summary(101, 2), summary(102, 1)));
+    let looking = Arc::new(AtomicBool::new(false));
+    let mut updates = Box::pin(follow(server(&fake, KEY, None), looking));
+    assert!(matches!(next(&mut updates).await, Update::Snapshot(_)));
+
+    let pull_errors = |update: Update| match update {
+        Update::Event(Event::FolderSummary { summary, .. }) => summary.pull_errors,
+        update => panic!("a summary, not {update:?}"),
+    };
+    assert_eq!(pull_errors(next(&mut updates).await), 2);
+    assert_eq!(pull_errors(next(&mut updates).await), 1);
+    let Update::FolderErrors { folder, errors } = next(&mut updates).await else {
+        panic!("the errors are read again");
+    };
+    assert_eq!(folder, "music-0001");
+    assert_eq!(errors.len(), 2);
+    let reads = fake
+        .requests()
+        .iter()
+        .filter(|seen| seen.path == "/rest/folder/errors?folder=music-0001")
+        .count();
+    assert_eq!(reads, 2);
+}
+
+#[tokio::test]
 async fn new_disk_events_arrive_as_changes() {
     let fake = support::start().await;
     fake.push_disk(
