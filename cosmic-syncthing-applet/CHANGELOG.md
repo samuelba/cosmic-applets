@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.2.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-syncthing-applet-v0.2.0...cosmic-syncthing-applet-v0.2.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* notify once about what all panels see, not once per panel (@samuelba) ([4ea8765](https://github.com/samuelba/cosmic-applets/commit/4ea876546b334bfb1677730c95ac5bfe89c85334))
+* **syncthing:** clear folder errors once Syncthing reports none (@samuelba) ([5355475](https://github.com/samuelba/cosmic-applets/commit/53554751c6610f29221716cf1b7c7829be9d918b))
+* **update:** look for a new release every six hours (@samuelba) ([b812ad0](https://github.com/samuelba/cosmic-applets/commit/b812ad045b38c8dc793fe9d0e5e808062925cc06))
+
 ## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-syncthing-applet-v0.1.0...cosmic-syncthing-applet-v0.2.0) (2026-12-19)
 
 

@@ -1344,7 +1344,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-syncthing-applet"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cosmic-applet-notice",
  "cosmic-applet-secrets",
@@ -1367,7 +1367,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-syncthing-client"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bytes",
  "cosmic-syncthing-core",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-syncthing-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "jiff 1.1.1",
  "serde",
