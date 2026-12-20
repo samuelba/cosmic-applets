@@ -1,4 +1,4 @@
-//! The applet's own icons: a shipping container in the panel, and a dot for each container.
+//! The applet's own icons: a container ship in the panel, and a dot for each container.
 
 use cosmic::widget::icon;
 use cosmic_container_core::{Container, Health, State};
