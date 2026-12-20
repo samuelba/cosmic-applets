@@ -335,8 +335,11 @@ impl App {
             Task::none()
         };
         if let Some(server) = self.config.server(id) {
-            for notice in notices(&runtime.state, &next.state, server, &self.config) {
-                notify(&notice.summary, &notice.body);
+            let told = notices(&runtime.state, &next.state, server, &self.config);
+            if !told.is_empty() && cosmic_applet_notice::leads(APPLET.name) {
+                for notice in told {
+                    notify(&notice.summary, &notice.body);
+                }
             }
         }
         self.runtimes.insert(id.to_owned(), next);

@@ -359,7 +359,7 @@ impl App {
             Notice::Crashed { .. } => self.config.notify_crash,
             Notice::Unhealthy { .. } => self.config.notify_unhealthy,
         };
-        if listed && wanted {
+        if listed && wanted && cosmic_applet_notice::leads(APPLET.name) {
             notify(&notice.summary(), &notice.body());
         }
     }

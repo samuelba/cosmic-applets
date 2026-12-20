@@ -1,0 +1,20 @@
+[package]
+name = "cosmic-applet-notice"
+description = "Picks the one instance of an applet that sends the notifications all its instances would send"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+directories.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
