@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-container-applet-v0.1.0...cosmic-container-applet-v0.1.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **container:** show row button tooltips next to their buttons (@samuelba) ([1c74866](https://github.com/samuelba/cosmic-applets/commit/1c748669bf3af2b2cc51d31d3510de965b1e9869))
+
 ## 0.1.0 (2026-12-20)
 
 
