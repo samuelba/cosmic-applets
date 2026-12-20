@@ -1,6 +1,7 @@
 //! What the popup shows, and the pieces its parts are made of.
 
 mod list;
+mod menu_row;
 pub mod panel;
 mod settings;
 
@@ -15,6 +16,7 @@ use crate::app::{App, Message, Page, Target};
 use crate::icons::{self, Tint};
 
 pub use list::detail;
+use menu_row::menu_row;
 
 /// How far list entries sit in from their heading.
 const INDENT: f32 = 24.0;

@@ -10,7 +10,7 @@ use cosmic_container_core::{
 
 use super::{
     El, arrow, caption_line, column, dismissable, dot, fold_heading, heading_row, icon_button,
-    indented, line, named_icon, note, row, section_heading, settings, two_lines,
+    indented, line, menu_row, named_icon, note, row, section_heading, settings, two_lines,
 };
 use crate::app::{App, Ask, Fold, Message, Page, Section, Target, Verb, problem};
 use crate::desktop::is_openable;
@@ -206,11 +206,7 @@ fn container_rows<'a>(app: &'a App, container: &'a Container) -> Vec<El<'a>> {
         )
     });
     parts.push(arrow(open));
-    let mut rows = vec![
-        menu_button(row(parts))
-            .on_press(Message::Toggle(fold))
-            .into(),
-    ];
+    let mut rows = vec![menu_row(row(parts), Message::Toggle(fold))];
     if crashed {
         rows.push(indented(dismissable(
             "dialog-warning-symbolic",
@@ -355,11 +351,7 @@ fn stack_rows<'a>(app: &'a App, stack: &Stack<'a>) -> Vec<El<'a>> {
         ));
     }
     parts.push(arrow(open));
-    let mut rows = vec![
-        menu_button(row(parts))
-            .on_press(Message::Toggle(fold))
-            .into(),
-    ];
+    let mut rows = vec![menu_row(row(parts), Message::Toggle(fold))];
     rows.extend(note(app, &target).map(indented));
     if open {
         let mut buttons: Vec<El<'a>> = Vec::new();
