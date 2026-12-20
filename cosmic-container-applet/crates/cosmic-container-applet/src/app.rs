@@ -200,6 +200,15 @@ fn lists(config: &Config, container: &Container) -> bool {
 }
 
 /// What is wrong with an engine, naming it.
+/// The title of the notification that tells how an action on `target` went.
+fn heading(target: &Target, worked: bool) -> String {
+    match (target, worked) {
+        (Target::Engine(engine), true) => format!("{} cleaned up", engine.name()),
+        (Target::Engine(engine), false) => format!("{} could not clean up", engine.name()),
+        _ => NAME.to_owned(),
+    }
+}
+
 pub fn problem(engine: Engine, error: &Error) -> String {
     let text = error.to_string();
     if text.contains(engine.name()) {
@@ -493,6 +502,9 @@ impl App {
         match result {
             Ok(None) => {}
             Ok(Some(text)) => {
+                if self.popup.is_none() {
+                    notify(&heading(target, true), &text);
+                }
                 let note = Note {
                     text,
                     problem: false,
@@ -500,7 +512,7 @@ impl App {
                 self.notes.insert(target.clone(), note);
             }
             Err(error) if self.popup.is_some() => self.note_problem(target.clone(), &error),
-            Err(error) => notify(NAME, &error.to_string()),
+            Err(error) => notify(&heading(target, false), &error.to_string()),
         }
     }
 
