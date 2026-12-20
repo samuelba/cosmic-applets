@@ -5,9 +5,8 @@
 
 ### Bug Fixes
 
-* notify once about what all panels see, not once per panel ([4ea8765](https://github.com/samuelba/cosmic-applets/commit/4ea876546b334bfb1677730c95ac5bfe89c85334))
-* **update:** look for a new release every six hours ([7641572](https://github.com/samuelba/cosmic-applets/commit/764157272e1761d453ed9613ce9d3ca3c7f162ab))
-* **update:** look for a new release every six hours ([b812ad0](https://github.com/samuelba/cosmic-applets/commit/b812ad045b38c8dc793fe9d0e5e808062925cc06))
+* notify once about what all panels see, not once per panel (@samuelba) ([4ea8765](https://github.com/samuelba/cosmic-applets/commit/4ea876546b334bfb1677730c95ac5bfe89c85334))
+* **update:** look for a new release every six hours (@samuelba) ([b812ad0](https://github.com/samuelba/cosmic-applets/commit/b812ad045b38c8dc793fe9d0e5e808062925cc06))
 
 ## [0.4.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-vpn-applet-v0.3.1...cosmic-vpn-applet-v0.4.0) (2026-12-19)
 
