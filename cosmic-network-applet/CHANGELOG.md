@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-network-applet-v0.3.0...cosmic-network-applet-v0.3.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **update:** look for a new release every six hours (@samuelba) ([b812ad0](https://github.com/samuelba/cosmic-applets/commit/b812ad045b38c8dc793fe9d0e5e808062925cc06))
+
 ## [0.3.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-network-applet-v0.2.1...cosmic-network-applet-v0.3.0) (2026-12-19)
 
 

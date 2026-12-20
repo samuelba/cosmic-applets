@@ -1257,7 +1257,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-network-applet"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cosmic-applet-update",
  "cosmic-network-core",
@@ -1276,14 +1276,14 @@ dependencies = [
 
 [[package]]
 name = "cosmic-network-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "thiserror 2.0.21",
 ]
 
 [[package]]
 name = "cosmic-network-manager"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "cosmic-network-core",
  "futures",
