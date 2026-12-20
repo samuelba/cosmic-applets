@@ -14,7 +14,7 @@ pub const VERSION: u64 = 1;
 pub struct Config {
     pub show_tailscale: bool,
     pub show_netbird: bool,
-    /// Look for a new release once a day.
+    /// Look for a new release every six hours.
     pub check_updates: bool,
     /// Where Taildrop saves files; empty means the Downloads folder.
     pub taildrop_dir: String,

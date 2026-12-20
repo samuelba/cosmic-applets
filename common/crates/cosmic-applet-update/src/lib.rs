@@ -19,7 +19,7 @@ const REPOSITORY: &str = env!("CARGO_PKG_REPOSITORY");
 const GITHUB: &str = "https://github.com/";
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(30);
 /// How often the running applet looks for a newer release.
-pub const CHECK_EVERY: Duration = Duration::from_secs(24 * 60 * 60);
+pub const CHECK_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 
 /// How often a running applet looks whether [`Applet::replaced`] it.
 pub const REPLACED_EVERY: Duration = Duration::from_secs(5);
@@ -38,7 +38,7 @@ pub fn restart() -> ! {
 }
 
 /// Whether a look for a newer release is due, by the wall clock: a timer alone runs late after
-/// the machine slept, and a day of it can take a week.
+/// the machine slept, and six hours of it can take days.
 pub fn due(last: Option<SystemTime>, now: SystemTime) -> bool {
     last.is_none_or(|last| {
         now.duration_since(last)
@@ -525,7 +525,7 @@ mod tests {
     }
 
     #[test]
-    fn a_check_is_due_a_day_after_the_last_by_the_clock() {
+    fn a_check_is_due_six_hours_after_the_last_by_the_clock() {
         let now = SystemTime::now();
         assert!(due(None, now));
         assert!(!due(Some(now), now));

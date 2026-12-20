@@ -69,7 +69,7 @@ it, set `Enabled: no` in `/etc/apt/sources.list.d/cosmic-applets.sources` or `en
 
 ### Updates
 
-The applet looks for a newer release once a day and sends one notification per new version. When
+The applet looks for a newer release every six hours and sends one notification per new version. When
 it was installed with the script, the popup offers **Update**. That installs the new version in
 place after checking that the release is signed by the release key, and the panel starts it
 again. Installed from the `.deb` or `.rpm`, the applet leaves updates to apt or dnf and shows the

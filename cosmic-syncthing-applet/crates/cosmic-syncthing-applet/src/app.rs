@@ -31,7 +31,7 @@ pub const APP_ID: &str = "dev.samuelba.CosmicSyncthingApplet";
 pub const APPLET: Applet = Applet::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
 pub const PROJECT_URL: &str =
     "https://github.com/samuelba/cosmic-applets/tree/main/cosmic-syncthing-applet";
-/// How often to see whether the daily look for an update is due.
+/// How often to see whether the six-hourly look for an update is due.
 const UPDATE_TICK: Duration = Duration::from_secs(60 * 60);
 /// How often the local service's state is read while the popup is open.
 const UNIT_TICK: Duration = Duration::from_secs(5);

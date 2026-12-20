@@ -12,7 +12,7 @@ pub const VERSION: u64 = 1;
 #[version = 1]
 #[serde(default)]
 pub struct Config {
-    /// Look for a new release once a day.
+    /// Look for a new release every six hours.
     pub check_updates: bool,
     /// When the last look for a release was, in seconds since 1970.
     pub last_update_check: u64,

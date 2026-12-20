@@ -30,7 +30,7 @@ pub const APP_ID: &str = "dev.samuelba.CosmicNetworkApplet";
 pub const APPLET: Applet = Applet::new(env!("CARGO_PKG_NAME"), env!("CARGO_PKG_VERSION"));
 pub const PROJECT_URL: &str =
     "https://github.com/samuelba/cosmic-applets/tree/main/cosmic-network-applet";
-/// How often to see whether the daily look for an update is due.
+/// How often to see whether the six-hourly look for an update is due.
 const UPDATE_TICK: Duration = Duration::from_secs(60 * 60);
 /// How often to look for Wi-Fi networks while the popup is open.
 const SCAN: Duration = Duration::from_secs(15);
