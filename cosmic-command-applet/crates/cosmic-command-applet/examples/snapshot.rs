@@ -105,7 +105,7 @@ fn menu() -> Menu {
             deploy,
             Item::separator("Network"),
             vpn,
-            toggle("Do not disturb", "notifications-disabled-symbolic"),
+            toggle("Do not disturb", "notification-disabled-symbolic"),
             Item::separator(""),
             Item::submenu(
                 "System",
@@ -114,7 +114,7 @@ fn menu() -> Menu {
                         c.terminal = true;
                         c.hold = true;
                     }),
-                    command("Free space", "drive-harddisk-symbolic", "df", |_| {}),
+                    command("Free space", "drive-harddisk-system-symbolic", "df", |_| {}),
                     Item::separator("Session"),
                     {
                         let mut reboot = command("Reboot", "system-reboot-symbolic", "x", |c| {

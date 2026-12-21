@@ -367,7 +367,7 @@ impl Menu {
                 Item::submenu(
                     "System",
                     vec![
-                        space.with_icon("drive-harddisk-symbolic"),
+                        space.with_icon("drive-harddisk-system-symbolic"),
                         update.with_icon("software-update-available-symbolic"),
                         Item::separator("Session"),
                         lock.with_icon("system-lock-screen-symbolic"),

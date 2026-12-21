@@ -299,7 +299,7 @@ fn tree_row(path: Path, item: &Item, selected: bool) -> El<'static> {
         label.width(Length::Fill).into(),
     ];
     if item.hidden {
-        parts.push(icons::tinted_icon("view-conceal-symbolic", None, 16));
+        parts.push(icons::tinted_icon("user-invisible-symbolic", None, 16));
     }
     button::custom(
         widget::row::with_children(parts)

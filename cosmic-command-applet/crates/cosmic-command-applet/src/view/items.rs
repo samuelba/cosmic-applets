@@ -237,11 +237,7 @@ fn footer() -> Vec<El<'static>> {
                 "Run history",
                 Some(Message::Page(Page::History)),
             ),
-            icon_button(
-                "document-edit-symbolic",
-                "Edit the menu",
-                Some(Message::EditMenu),
-            ),
+            icon_button("edit-symbolic", "Edit the menu", Some(Message::EditMenu)),
             icon_button(
                 "text-x-generic-symbolic",
                 "Open the menu's file",
