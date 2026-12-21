@@ -351,6 +351,13 @@ impl Editor {
         }
     }
 
+    /// Closing saves what is not saved yet, as long as there is a file to save it in.
+    fn save_before_closing(&mut self) {
+        if self.draft.dirty() && self.path.is_some() {
+            self.save();
+        }
+    }
+
     fn key(&mut self, key: &Key, modifiers: Modifiers, free: bool) -> Task<Message> {
         let ctrl = modifiers.control();
         match key {
@@ -362,6 +369,10 @@ impl Editor {
                 "z" => self.draft.undo(),
                 "y" => self.draft.redo(),
                 "d" => self.draft.duplicate(),
+                "q" => {
+                    self.save_before_closing();
+                    return cosmic::iced::exit();
+                }
                 _ => {}
             },
             Key::Named(Named::ArrowUp) if modifiers.alt() => self.draft.shift(false),
@@ -647,9 +658,7 @@ impl Application for Editor {
             }
             Message::Key(key, modifiers, free) => self.key(&key, modifiers, free),
             Message::Closing => {
-                if self.draft.dirty() && self.path.is_some() {
-                    self.save();
-                }
+                self.save_before_closing();
                 Task::none()
             }
             Message::DismissStatus => {

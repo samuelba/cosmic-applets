@@ -272,6 +272,16 @@ fn closing_saves_what_is_unsaved() {
 }
 
 #[test]
+fn ctrl_q_saves_and_closes() {
+    let (_dir, mut editor) = editor();
+    rename(&mut editor, "Quit");
+    key(&mut editor, ch("q"), Modifiers::CTRL, false);
+    let saved = file::load(editor.path().unwrap()).unwrap().menu;
+    assert_eq!(saved.items[0].label, "Quit");
+    assert!(!editor.draft.dirty());
+}
+
+#[test]
 fn importing_can_be_undone() {
     let (_dir, mut editor) = editor();
     send(&mut editor, Message::Imported(Ok(Menu::default())));
