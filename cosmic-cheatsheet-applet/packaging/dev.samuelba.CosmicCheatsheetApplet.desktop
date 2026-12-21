@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Cheat sheet
+GenericName=Cheat Sheet Applet
+Comment=COSMIC's keyboard shortcuts in the panel, to look up and change
+Exec=cosmic-cheatsheet-applet
+Icon=dev.samuelba.CosmicCheatsheetApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Keyboard;Shortcuts;Keys;Cheat sheet;Hotkeys;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto
