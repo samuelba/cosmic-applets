@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2](https://github.com/samuelba/cosmic-applets/compare/cosmic-command-applet-v0.1.1...cosmic-command-applet-v0.1.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **command:** keep the editor's focus when a banner comes or goes (@samuelba) ([ba35b2c](https://github.com/samuelba/cosmic-applets/commit/ba35b2c892357383b0626d3a1428894db8c6f630))
+
+
+### Performance Improvements
+
+* **command:** find the icon picker's files once instead of on every draw (@samuelba) ([94846f9](https://github.com/samuelba/cosmic-applets/commit/94846f909ec955cef0605dfce9a3213a0abb2275))
+
 ## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-command-applet-v0.1.0...cosmic-command-applet-v0.1.1) (2026-12-21)
 
 
