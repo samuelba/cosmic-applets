@@ -131,6 +131,8 @@ pub enum Text {
     Tooltip,
     Run,
     Cwd,
+    /// The shell a command runs with, when not the one in the settings.
+    Shell,
     Timeout,
     /// The address, path, application or text an item opens.
     Target,
@@ -544,6 +546,7 @@ impl Draft {
             }
             (Text::Run, Kind::Command(command)) => command.run = text,
             (Text::Cwd, Kind::Command(command)) => command.cwd = optional(text),
+            (Text::Shell, Kind::Command(command)) => command.shell = optional(text),
             (Text::Timeout, Kind::Command(command)) => {
                 if let Ok(timeout) = seconds(&text) {
                     command.timeout = timeout;

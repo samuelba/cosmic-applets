@@ -94,7 +94,7 @@ applet is in more than one panel, one of them answers. When it is in none, a not
 
 | | |
 |---|---|
-| **Commands** | Run through `/bin/sh -c` (or the shell in the settings) in the background, or in a terminal, which can stay open afterwards with the exit code. A command can ask first, run in a folder, get variables of its own, and stop after a timeout. While it runs, a spinner and a stop button show on its row; stopping it stops what it started too. |
+| **Commands** | Run through `/bin/sh -c` (or the shell in the settings or the item) in the background, or in a terminal, which can stay open afterwards with the exit code. A command can ask first, run in a folder, get variables of its own, and stop after a timeout. While it runs, a spinner and a stop button show on its row; stopping it stops what it started too. |
 | **How it went** | After a run, its row tells you how it went: *Failed with 2 · 4.3 s*, *Timed out*, *Stopped*. **Output** shows the end of what it printed, with **Copy**, **Run again** and **Run in a terminal**. The history keeps the last 100 runs of every item. |
 | **Notifications** | When a command that ran while the menu was closed fails, unless the item says never. When it works too, if the item or the settings ask for it. While the menu is open, the menu shows the result instead. |
 | **Open** | A web page (`http`, `https`, `mailto`), a folder or file in its default application, an installed application by its desktop ID, or text to copy to the clipboard. |
@@ -105,7 +105,10 @@ applet is in more than one panel, one of them answers. When it is in none, a not
 | **Panel** | The applet's icon, or one from the icon theme. A dot while a command runs. It turns red when one failed while the menu was closed, until you open the menu. Beside the icon, some text or the first line of a command's output, such as the time. The tooltip says what runs and what failed last. |
 | **Editor** | **Edit the menu** opens a window with the menu as a tree and a form for the item you pick. Add, remove, duplicate, move and indent items, choose icons from the icon theme or applications from a list, and try a command, check or live label before saving. Undo and redo, import and export of a `.toml` file. Ctrl+S saves; closing the window saves too. |
 
-The commands run as you, with your `PATH` and `~/.local/bin`. Terminals open in
+The commands run as you, with your `PATH` and `~/.local/bin`, in a session of their own without a
+terminal. `/bin/sh -c` does not read `~/.bashrc`: for its functions and aliases, choose the shell
+`bash -ic`, in the settings for every command or in the editor for one. Loading `~/.bashrc` can
+take a moment, so toggle checks and live labels are quicker with the default. Terminals open in
 `xdg-terminal-exec` when it is installed, else in the first of COSMIC Terminal, Ptyxis, GNOME
 Terminal, Konsole, kitty, Alacritty and foot that is there. The settings choose another.
 
@@ -136,6 +139,7 @@ icon = "send-to-symbolic"
 tooltip = "make deploy in ~/projects/shop"
 run = "make deploy"
 cwd = "~/projects/shop"
+shell = "bash -ic"     # has ~/.bashrc's functions and aliases; the settings' shell when left out
 env = { STAGE = "staging" }
 timeout = 600          # seconds
 notify = "always"      # error (the default), always or never
@@ -185,6 +189,7 @@ items = [
 | `id` | every item | Names the item for its history and a remembered toggle state. Made from the label when left out |
 | `run` | commands | The command line, run by the shell |
 | `cwd`, `env`, `timeout` | commands | Its folder, its variables, and the seconds after which it is stopped |
+| `shell` | commands | The shell it runs with instead of the one in the settings, such as `bash -ic` |
 | `terminal`, `hold` | commands | Run it in a terminal, and keep the terminal open afterwards |
 | `confirm` | commands | Ask before running it |
 | `notify` | commands | `error`, `always` or `never` |

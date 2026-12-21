@@ -29,6 +29,8 @@ pub struct Job {
     pub run: String,
     /// The folder it runs in; `~` is the home folder.
     pub cwd: Option<String>,
+    /// The shell it runs with, as the setting has it; None for the runner's.
+    pub shell: Option<String>,
     pub env: Vec<(String, String)>,
     pub timeout: Option<Duration>,
 }
@@ -151,12 +153,34 @@ impl Runner {
         }
     }
 
+    /// The shell `chosen` names, else the runner's.
+    pub fn shell_for(&self, chosen: Option<&str>) -> Vec<String> {
+        match chosen.map(str::trim) {
+            Some(chosen) if !chosen.is_empty() => shell(chosen),
+            _ => self.shell.clone(),
+        }
+    }
+
     fn command(&self, job: &Job) -> Result<tokio::process::Command, String> {
-        let (program, args) = self
-            .shell
+        let shell = self.shell_for(job.shell.as_deref());
+        let (program, args) = shell
             .split_first()
             .ok_or_else(|| "There is no shell to run it with.".to_owned())?;
-        let mut command = tokio::process::Command::new(program);
+        if self.programs.find(program).is_none() {
+            return Err(format!("{program} does not start: it is not there."));
+        }
+        // In a session of its own, away from the terminal the desktop's session may have: an
+        // interactive shell (bash -ic) there would stop until it is in the foreground, which it
+        // never is. The shell leads the session, so its process ID names its group too.
+        let mut command = if let Some(setsid) = self.programs.find("setsid") {
+            let mut command = tokio::process::Command::new(setsid);
+            command.arg(program);
+            command
+        } else {
+            let mut command = tokio::process::Command::new(program);
+            command.process_group(0);
+            command
+        };
         command
             .args(args)
             .arg(&job.run)
@@ -164,7 +188,6 @@ impl Runner {
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
-            .process_group(0)
             .kill_on_drop(true);
         if let Some(path) = self.programs.path() {
             command.env("PATH", path);
@@ -199,7 +222,8 @@ impl Runner {
         let mut child = match command.spawn() {
             Ok(child) => child,
             Err(error) => {
-                let shell = self.shell.first().map_or("The shell", String::as_str);
+                let shell = self.shell_for(job.shell.as_deref());
+                let shell = shell.first().map_or("The shell", String::as_str);
                 return finish(
                     Outcome::NotStarted(format!("{shell} does not start: {error}")),
                     &[],
@@ -428,6 +452,41 @@ bash: no job control in this shell\n";
         // The system's bashrc may say something first, such as Ubuntu's word on sudo.
         assert!(run.stdout.ends_with("hi there\n"), "{}", run.stdout);
         assert!(!run.stderr.contains("job control"), "{}", run.stderr);
+    }
+
+    /// A shell that leads a session of its own has no terminal to wait for, so `bash -ic`
+    /// does not stop when the applet was started from one.
+    #[tokio::test]
+    async fn a_command_leads_a_session_without_a_terminal() {
+        if Programs::current().find("setsid").is_none() {
+            return;
+        }
+        let runner = Runner::default();
+        let run = runner
+            .run(
+                Job::new("id", "L", "set -- $(cat /proc/$$/stat); echo \"$1 $6 $7\""),
+                None,
+            )
+            .await;
+        let fields: Vec<&str> = run.stdout.split_whitespace().collect();
+        let [pid, session, terminal] = fields[..] else {
+            panic!("{}", run.stdout);
+        };
+        assert_eq!(pid, session, "the session is the shell's");
+        assert_eq!(terminal, "0", "no terminal");
+    }
+
+    #[tokio::test]
+    async fn an_item_can_choose_its_shell() {
+        let runner = Runner::new("/nonexistent/shell -c", Programs::current());
+        assert_eq!(runner.shell_for(Some(" ")), ["/nonexistent/shell", "-c"]);
+        let job = Job {
+            shell: Some("sh -c".into()),
+            ..Job::new("id", "L", "echo $0")
+        };
+        let run = runner.run(job, None).await;
+        assert_eq!(run.outcome, Outcome::Exited(0), "{:?}", run.outcome);
+        assert_eq!(run.stdout, "sh\n");
     }
 
     #[tokio::test]

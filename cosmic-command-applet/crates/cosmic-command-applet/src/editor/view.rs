@@ -560,6 +560,12 @@ fn command_section(command: &Command) -> El<'_> {
             command.cwd.as_deref().unwrap_or_default(),
             Text::Cwd,
         ))
+        .add(field(
+            "Shell",
+            "The one in the settings; bash -ic for ~/.bashrc's functions",
+            command.shell.as_deref().unwrap_or_default(),
+            Text::Shell,
+        ))
         .add(toggler(
             "Run it in a terminal",
             command.terminal,

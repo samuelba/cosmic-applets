@@ -191,14 +191,17 @@ fn command_fields() {
     draft.change(Change::Confirm(true));
     draft.change(Change::Notify(Notify::Always));
     draft.change(Change::Text(Text::Cwd, "~/src".into()));
+    draft.change(Change::Text(Text::Shell, "bash -ic".into()));
     draft.change(Change::Text(Text::Timeout, "1a5".into()));
     let made = command(&draft).clone();
     assert!(made.terminal && made.hold && made.confirm);
     assert_eq!(made.notify, Notify::Always);
     assert_eq!(made.cwd.as_deref(), Some("~/src"));
+    assert_eq!(made.shell.as_deref(), Some("bash -ic"));
     assert_eq!(made.timeout, Some(15));
     draft.change(Change::Terminal(false));
     draft.change(Change::Text(Text::Cwd, " ".into()));
+    draft.change(Change::Text(Text::Shell, String::new()));
     draft.change(Change::Text(Text::Timeout, String::new()));
     draft.change(Change::Text(
         Text::Timeout,
@@ -207,6 +210,7 @@ fn command_fields() {
     let made = command(&draft);
     assert!(!made.hold, "hold goes with the terminal");
     assert_eq!(made.cwd, None);
+    assert_eq!(made.shell, None);
     assert_eq!(made.timeout, None);
 }
 

@@ -83,6 +83,8 @@ struct RawItem {
     run: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     cwd: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    shell: Option<String>,
     #[serde(default, skip_serializing_if = "is_false")]
     terminal: bool,
     #[serde(default, skip_serializing_if = "is_false")]
@@ -271,6 +273,7 @@ impl Checker<'_> {
         if !is_command {
             let only_commands = [
                 ("cwd", raw.cwd.is_some()),
+                ("shell", raw.shell.is_some()),
                 ("env", !raw.env.is_empty()),
                 ("terminal", raw.terminal),
                 ("hold", raw.hold),
@@ -301,6 +304,10 @@ impl Checker<'_> {
             Kind::Command(Command {
                 run,
                 cwd: raw.cwd.filter(|cwd| !cwd.trim().is_empty()),
+                shell: raw
+                    .shell
+                    .map(|shell| shell.trim().to_owned())
+                    .filter(|shell| !shell.is_empty()),
                 env: raw.env,
                 terminal: raw.terminal,
                 hold: raw.hold,
@@ -457,6 +464,7 @@ fn raw_item(item: &Item) -> RawItem {
         Kind::Command(command) => {
             raw.run = Some(command.run.clone());
             raw.cwd.clone_from(&command.cwd);
+            raw.shell.clone_from(&command.shell);
             raw.env.clone_from(&command.env);
             raw.terminal = command.terminal;
             raw.hold = command.hold;
@@ -785,6 +793,30 @@ live = { command = "nmcli -t -f NAME c show --active | head -1" }
             )
             .contains("every")
         );
+    }
+
+    #[test]
+    fn a_command_can_have_a_shell_of_its_own() {
+        let loaded = parse(
+            "[[item]]\nlabel = \"A\"\nrun = \"f\"\nshell = \" bash -ic \"\n\
+             [[item]]\nlabel = \"B\"\nrun = \"g\"\nshell = \"  \"\n\
+             [[item]]\nlabel = \"C\"\nopen = { copy = \"t\" }\nshell = \"bash -ic\"\n",
+        )
+        .unwrap();
+        let shells: Vec<Option<&str>> = loaded
+            .menu
+            .items
+            .iter()
+            .map(|item| match &item.kind {
+                Kind::Command(command) => command.shell.as_deref(),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(shells, [Some("bash -ic"), None, None]);
+        assert_eq!(loaded.warnings, ["C: “shell” is only for commands"]);
+        let text = to_text(&loaded.menu);
+        assert_eq!(text.matches("shell = \"bash -ic\"").count(), 1, "{text}");
+        assert_eq!(parse(&text).unwrap().menu, loaded.menu);
     }
 
     #[test]

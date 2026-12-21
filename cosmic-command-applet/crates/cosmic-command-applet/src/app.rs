@@ -559,7 +559,7 @@ impl App {
         let started = terminal::command(
             &self.programs,
             &self.config.terminal,
-            &self.runner().shell,
+            &self.runner().shell_for(command.shell.as_deref()),
             &command.run,
             command.hold,
             command.cwd.as_deref(),
@@ -610,6 +610,7 @@ impl App {
             label: item.label.clone(),
             run: command.run.clone(),
             cwd: command.cwd.clone(),
+            shell: command.shell.clone(),
             env: command
                 .env
                 .iter()

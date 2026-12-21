@@ -51,6 +51,9 @@ pub struct Command {
     pub run: String,
     /// The folder it runs in; `~` is the home folder.
     pub cwd: Option<String>,
+    /// The shell it runs with, and the arguments before the command, such as `bash -ic` for the
+    /// functions and aliases of `~/.bashrc`. None for the one in the settings.
+    pub shell: Option<String>,
     pub env: BTreeMap<String, String>,
     /// Runs in a terminal, where the user sees it and can answer it.
     pub terminal: bool,

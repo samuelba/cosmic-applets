@@ -302,7 +302,7 @@ impl Editor {
                 let started = terminal::command(
                     &self.programs,
                     &self.config.terminal,
-                    &runner.shell,
+                    &runner.shell_for(command.shell.as_deref()),
                     &command.run,
                     command.hold,
                     command.cwd.as_deref(),
@@ -325,6 +325,7 @@ impl Editor {
                     label: item.label.clone(),
                     run: command.run.clone(),
                     cwd: command.cwd.clone(),
+                    shell: command.shell.clone(),
                     env: command.env.clone().into_iter().collect(),
                     timeout: Some(command.timeout.map_or(TRY_TIMEOUT, Duration::from_secs)),
                 };
