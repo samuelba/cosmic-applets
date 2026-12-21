@@ -1,0 +1,18 @@
+[package]
+name = "cosmic-applet-terminal"
+description = "Finds programs and terminals for the applets, and starts commands without holding up the applet"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

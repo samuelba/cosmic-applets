@@ -1,112 +1,15 @@
 //! The commands that open a shell or the logs of a container in a terminal. Each is a list of
 //! arguments, run without a shell, so that no name can smuggle in a command.
 
-use std::ffi::OsString;
-use std::path::PathBuf;
-
+pub use cosmic_applet_terminal::{Command, Programs};
 use cosmic_container_core::{Container, Engine, Kind};
 
-/// The terminals tried, in order, when the user named none: how each runs a command.
-const TERMINALS: [&[&str]; 8] = [
-    &["xdg-terminal-exec"],
-    &["cosmic-term", "-e"],
-    &["ptyxis", "--"],
-    &["gnome-terminal", "--"],
-    &["konsole", "-e"],
-    &["kitty"],
-    &["alacritty", "-e"],
-    &["foot"],
-];
 /// Opens bash where there is one, else sh.
 const SHELL: &str = "command -v bash >/dev/null 2>&1 && exec bash || exec sh";
 const LOG_LINES: &str = "200";
 /// Runs its arguments, then waits for Enter, so the terminal stays open once the logs of a
 /// stopped container end.
 const HOLD: &str = "\"$@\"; printf '\\nPress Enter to close.'; read -r _";
-
-/// A program to start, with its arguments and what it needs in its environment.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Command {
-    pub argv: Vec<String>,
-    pub env: Vec<(String, String)>,
-}
-
-impl Command {
-    pub fn spawn(&self) -> Result<(), String> {
-        let (program, args) = self
-            .argv
-            .split_first()
-            .ok_or_else(|| "There is nothing to run.".to_owned())?;
-        std::process::Command::new(program)
-            .args(args)
-            .envs(self.env.iter().map(|(key, value)| (key, value)))
-            .stdin(std::process::Stdio::null())
-            .stdout(std::process::Stdio::null())
-            .stderr(std::process::Stdio::null())
-            .spawn()
-            .map(|mut child| {
-                std::thread::spawn(move || child.wait());
-            })
-            .map_err(|error| format!("{program} does not start: {error}"))
-    }
-}
-
-/// Where programs are looked for: `PATH`, the usual places, and `~/.local/bin`, where distrobox
-/// installs itself for one user but which the panel's `PATH` may lack.
-#[derive(Debug, Clone, Default)]
-pub struct Programs {
-    dirs: Vec<PathBuf>,
-}
-
-impl Programs {
-    pub fn current() -> Self {
-        let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
-            .map(|path| std::env::split_paths(&path).collect())
-            .unwrap_or_default();
-        dirs.extend(["/usr/bin".into(), "/usr/local/bin".into()]);
-        if let Some(home) = std::env::var_os("HOME") {
-            dirs.push(PathBuf::from(home).join(".local/bin"));
-        }
-        Self { dirs }
-    }
-
-    pub fn with_path(path: &OsString) -> Self {
-        Self {
-            dirs: std::env::split_paths(path).collect(),
-        }
-    }
-
-    pub fn find(&self, name: &str) -> Option<String> {
-        self.dirs
-            .iter()
-            .map(|dir| dir.join(name))
-            .find(|file| file.is_file())
-            .map(|file| file.to_string_lossy().into_owned())
-    }
-
-    /// The terminals this computer has, as the setting names them.
-    pub fn terminals(&self) -> Vec<String> {
-        TERMINALS
-            .iter()
-            .filter(|terminal| self.find(terminal[0]).is_some())
-            .map(|terminal| terminal.join(" "))
-            .collect()
-    }
-
-    /// The terminal the user named, else the first one this computer has.
-    pub fn terminal(&self, chosen: &str) -> Option<Vec<String>> {
-        let chosen: Vec<String> = chosen.split_whitespace().map(str::to_owned).collect();
-        if !chosen.is_empty() {
-            return Some(chosen);
-        }
-        TERMINALS.iter().find_map(|terminal| {
-            let program = self.find(terminal[0])?;
-            let mut argv = vec![program];
-            argv.extend(terminal[1..].iter().map(|arg| (*arg).to_owned()));
-            Some(argv)
-        })
-    }
-}
 
 /// Whether `name` is one Docker and Podman accept, so it is safe as an argument.
 pub fn is_container_name(name: &str) -> bool {
@@ -168,15 +71,12 @@ pub fn logs(programs: &Programs, container: &Container) -> Result<Vec<String>, S
 /// `command` in `terminal`. A distrobox is told which engine holds it, as distrobox otherwise
 /// asks the one its own config names.
 pub fn in_terminal(terminal: &[String], command: Vec<String>, engine: Engine) -> Command {
-    let mut argv = terminal.to_vec();
-    argv.extend(command);
-    Command {
-        argv,
-        env: vec![(
-            "DBX_CONTAINER_MANAGER".to_owned(),
-            engine.program().to_owned(),
-        )],
-    }
+    let mut command = cosmic_applet_terminal::in_terminal(terminal, command);
+    command.env.push((
+        "DBX_CONTAINER_MANAGER".to_owned(),
+        engine.program().to_owned(),
+    ));
+    command
 }
 
 #[cfg(test)]
@@ -285,14 +185,5 @@ mod tests {
             command.env[0],
             ("DBX_CONTAINER_MANAGER".into(), "podman".into())
         );
-    }
-
-    #[test]
-    fn an_empty_command_does_not_start() {
-        let command = Command {
-            argv: Vec::new(),
-            env: Vec::new(),
-        };
-        assert!(command.spawn().is_err());
     }
 }

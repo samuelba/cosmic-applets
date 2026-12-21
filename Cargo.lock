@@ -1087,6 +1087,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "cosmic-applet-terminal"
+version = "0.0.0"
+dependencies = [
+ "tempfile",
+]
+
+[[package]]
 name = "cosmic-applet-update"
 version = "0.1.0"
 dependencies = [
@@ -1175,6 +1182,7 @@ name = "cosmic-container-applet"
 version = "0.1.1"
 dependencies = [
  "cosmic-applet-notice",
+ "cosmic-applet-terminal",
  "cosmic-applet-update",
  "cosmic-container-core",
  "cosmic-container-engine",
