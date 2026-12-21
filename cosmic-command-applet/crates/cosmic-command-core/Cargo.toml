@@ -1,0 +1,25 @@
+[package]
+name = "cosmic-command-core"
+description = "The menu of the COSMIC command applet: its items, its file, edits to it, and what came of each run"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+directories.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml = "0.9"
+toml_edit = "0.23"
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -17,7 +17,7 @@ die() {
     exit 1
 }
 
-[[ $# -ge 1 ]] || die "usage: install-local.sh <applet>..., e.g. network, vpn, weather, syncthing or container"
+[[ $# -ge 1 ]] || die "usage: install-local.sh <applet>..., e.g. network, vpn, weather, syncthing, container or command"
 
 applets=()
 for name in "$@"; do

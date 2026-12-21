@@ -90,6 +90,22 @@
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-container-core')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-container-engine')].version" }
       ]
+    },
+    "cosmic-command-applet": {
+      "release-type": "simple",
+      "component": "cosmic-command-applet",
+      "package-name": "cosmic-command-applet",
+      "initial-version": "0.1.0",
+      "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
+      "extra-files": [
+        { "type": "toml", "path": "crates/cosmic-command-applet/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-command-core/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-command-runner/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-command-applet')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-command-core')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-command-runner')].version" }
+      ]
     }
   }
 }

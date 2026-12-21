@@ -1,0 +1,25 @@
+[package]
+name = "cosmic-command-runner"
+description = "Runs the commands of the COSMIC command applet: captures their output, stops them on time, and opens what they open"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-applet-terminal.workspace = true
+cosmic-command-core.workspace = true
+freedesktop-desktop-entry = { version = "0.8", default-features = false }
+open = "5"
+rustix = { version = "1", features = ["process"] }
+tokio = { workspace = true, features = ["process"] }
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
