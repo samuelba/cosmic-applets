@@ -486,6 +486,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &folder.join(format!("panel-{shade}.png")),
             &draw(bars(), &theme, Size::new(POPUP_WIDTH, MAX_HEIGHT)),
         )?;
+        save(
+            &folder.join(format!("overlay-{shade}.png")),
+            &draw(
+                view::overlay(&pictures[0].1),
+                &theme,
+                Size::new(900.0, 640.0),
+            ),
+        )?;
         for (name, editor) in &editors {
             save(
                 &folder.join(format!("editor-{name}-{shade}.png")),

@@ -11,7 +11,7 @@ use cosmic::cosmic_config;
 use cosmic::iced::keyboard::{self, Key, key::Named};
 use cosmic::iced::window::Id;
 use cosmic::iced::{Rectangle, Subscription};
-use cosmic::surface::action::{app_popup, destroy_popup};
+use cosmic::surface::action::{app_layer_shell, app_popup, destroy_layer_shell, destroy_popup};
 use cosmic::{Element, widget};
 use cosmic_applet_update::{Applet, InstallKind, Release, UpdateError};
 use cosmic_command_core::filter::{self, Hit};
@@ -26,7 +26,7 @@ use tokio::sync::{Semaphore, oneshot};
 use crate::config::{self, Config};
 use crate::desktop::{notify, open_url};
 use crate::icons::Look;
-use crate::{menu_watch, view};
+use crate::{ipc, menu_watch, view};
 
 pub const APP_ID: &str = "dev.samuelba.CosmicCommandApplet";
 /// Which applet the shared updater works for.
@@ -87,6 +87,8 @@ pub struct Upgrade {
 pub struct App {
     core: Core,
     popup: Option<Id>,
+    /// The open menu is the shortcut's overlay rather than a popup.
+    overlay: bool,
     pub page: Page,
     config_handler: Option<cosmic_config::Config>,
     pub config: Config,
@@ -144,8 +146,13 @@ pub enum Message {
     Surface(cosmic::surface::Action<Message>),
     /// Opens the popup under the panel's button, or where the panel puts popups.
     OpenPopup(Option<Rectangle<i32>>),
-    /// Opens the popup, or closes it when it is open, as the global shortcut asks.
+    /// Opens the popup, or closes it when it is open.
     TogglePopup,
+    /// Opens the menu in front of everything with the keyboard on it, or closes it, as the
+    /// global shortcut asks: a popup only gets the keyboard from a click on the panel.
+    Shortcut,
+    /// A click on the menu itself, which the overlay around it must not take for one outside.
+    Ignore,
     Config(Config),
     MenuChanged,
     /// The user picked the item with this ID.
@@ -272,6 +279,7 @@ impl App {
 
     /// Shows `menu`, and forgets what was known of items it no longer has.
     pub fn set_menu(&mut self, menu: Menu, warnings: Vec<String>) {
+        let same = menu == self.menu;
         self.menu = menu;
         self.menu_error = None;
         if warnings != self.warnings {
@@ -299,7 +307,9 @@ impl App {
             }
         }
         self.trim_stack();
-        self.highlight = None;
+        if !same {
+            self.highlight = None;
+        }
     }
 
     /// Whether the item is a toggle without a check, whose state is the one last switched to.
@@ -397,6 +407,11 @@ impl App {
         self.highlight
             .and_then(|index| self.rows().into_iter().nth(index))
             .is_some_and(|row| row.id == id)
+    }
+
+    /// The edge of the screen the panel is on.
+    pub fn panel_anchor(&self) -> cosmic::applet::cosmic_panel_config::PanelAnchor {
+        self.core.applet.anchor
     }
 
     pub fn is_open(&self) -> bool {
@@ -838,6 +853,11 @@ impl App {
 
     fn close_popup(&mut self) -> Task<Message> {
         match self.popup {
+            Some(id) if self.overlay => {
+                // The overlay is gone once destroyed; nothing says so afterwards.
+                self.popup_closed();
+                cosmic::task::message(Message::Surface(destroy_layer_shell(id)))
+            }
             Some(id) => cosmic::task::message(Message::Surface(destroy_popup(id))),
             None => Task::none(),
         }
@@ -845,6 +865,7 @@ impl App {
 
     fn popup_closed(&mut self) {
         self.popup = None;
+        self.overlay = false;
         self.page = Page::Main;
         self.stack.clear();
         self.ask = None;
@@ -881,11 +902,13 @@ impl App {
         modifiers: keyboard::Modifiers,
         text: Option<&str>,
     ) -> Task<Message> {
-        if modifiers.control() || modifiers.alt() || modifiers.logo() {
-            return Task::none();
-        }
+        // Before the modifiers: right after the shortcut, the keys it was made of can still
+        // count as held.
         if let Key::Named(Named::Escape) = key {
             return self.escape();
+        }
+        if modifiers.control() || modifiers.alt() || modifiers.logo() {
+            return Task::none();
         }
         if self.page != Page::Main {
             if matches!(key, Key::Named(Named::Backspace | Named::ArrowLeft)) {
@@ -1077,6 +1100,7 @@ impl App {
         Self {
             core,
             popup: None,
+            overlay: false,
             page: Page::Main,
             config_handler: None,
             config,
@@ -1166,6 +1190,42 @@ impl App {
     }
 }
 
+impl App {
+    /// The shortcut's menu: a see-through layer over the active screen that takes the keyboard,
+    /// with the menu by the panel. A click beside the menu closes it.
+    fn open_overlay() -> Message {
+        use cosmic::cctk::sctk::shell::wlr_layer::{Anchor, KeyboardInteractivity, Layer};
+        use cosmic::iced::platform_specific::runtime::wayland::layer_surface::{
+            IcedOutput, SctkLayerSurfaceSettings,
+        };
+        Message::Surface(app_layer_shell::<App>(
+            |_| cosmic::surface::action::LiveSettings::default(),
+            |state: &mut App| {
+                let id = Id::unique();
+                state.popup = Some(id);
+                state.overlay = true;
+                state.popup_opened();
+                SctkLayerSurfaceSettings {
+                    id,
+                    layer: Layer::Overlay,
+                    keyboard_interactivity: KeyboardInteractivity::Exclusive,
+                    anchor: Anchor::TOP | Anchor::BOTTOM | Anchor::LEFT | Anchor::RIGHT,
+                    output: IcedOutput::Active,
+                    namespace: "cosmic-command-applet".to_owned(),
+                    size: Some((None, None)),
+                    // Clear of the panel, so the menu sits beside it.
+                    exclusive_zone: 0,
+                    size_limits: cosmic::iced::Limits::NONE.min_width(1.0).min_height(1.0),
+                    ..SctkLayerSurfaceSettings::default()
+                }
+            },
+            Some(Box::new(|state: &App| {
+                view::overlay(state).map(cosmic::Action::App)
+            })),
+        ))
+    }
+}
+
 impl cosmic::Application for App {
     type Executor = cosmic::executor::Default;
     type Flags = ();
@@ -1214,11 +1274,21 @@ impl cosmic::Application for App {
                 return cosmic::task::message(cosmic::Action::Surface(action));
             }
             Message::TogglePopup => {
-                if let Some(id) = self.popup {
-                    return cosmic::task::message(Message::Surface(destroy_popup(id)));
+                if self.popup.is_some() {
+                    return self.close_popup();
                 }
                 return cosmic::task::message(Message::OpenPopup(None));
             }
+            Message::Shortcut => {
+                if self.popup.is_some() {
+                    return self.close_popup();
+                }
+                return Task::batch([
+                    cosmic::task::message(Self::open_overlay()),
+                    self.probe(None),
+                ]);
+            }
+            Message::Ignore => {}
             Message::OpenPopup(anchor) => {
                 if self.popup.is_some() {
                     return Task::none();
@@ -1404,6 +1474,8 @@ impl cosmic::Application for App {
             self.core
                 .watch_config::<Config>(APP_ID)
                 .map(|update| Message::Config(update.config)),
+            // `cosmic-command-applet --open`, from a keyboard shortcut.
+            ipc::subscription().map(|()| Message::Shortcut),
         ];
         if let Some(path) = &self.menu_path {
             subscriptions
@@ -1459,8 +1531,8 @@ impl cosmic::Application for App {
             &self.core.applet,
         )
         .on_press_with_rectangle(move |offset, bounds| {
-            if let Some(id) = open {
-                return Message::Surface(destroy_popup(id));
+            if open.is_some() {
+                return Message::TogglePopup;
             }
             Message::OpenPopup(Some(rect(offset, bounds)))
         });

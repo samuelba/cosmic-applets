@@ -8,7 +8,7 @@ mod settings;
 
 use cosmic::Element;
 use cosmic::applet::padded_control;
-use cosmic::iced::{Alignment, Length};
+use cosmic::iced::{Alignment, Background, Border, Color, Length};
 use cosmic::widget::{self, divider, icon, space, text, toggler};
 use cosmic_command_core::Tint;
 
@@ -19,6 +19,9 @@ use menu_row::menu_row;
 
 /// How far the items of an unfolded submenu sit in.
 const INDENT: f32 = 24.0;
+/// The shortcut's menu is as wide as the popup, and no taller than it may be.
+const OVERLAY_WIDTH: f32 = 360.0;
+const OVERLAY_HEIGHT: f32 = 1000.0;
 /// The size of the items' icons.
 const ICON: u16 = 16;
 
@@ -35,6 +38,48 @@ pub fn popup(app: &App) -> El<'_> {
     };
     widget::container(widget::scrollable(page))
         .padding([8, 0])
+        .into()
+}
+
+/// The shortcut's menu: the popup's card by the panel, over a faint shade that closes it when
+/// clicked.
+pub fn overlay(app: &App) -> El<'_> {
+    use cosmic::applet::cosmic_panel_config::PanelAnchor;
+    let card = widget::container(popup(app))
+        .width(Length::Fixed(OVERLAY_WIDTH))
+        .max_height(OVERLAY_HEIGHT)
+        .style(|theme: &cosmic::Theme| {
+            let cosmic = theme.cosmic();
+            widget::container::Style {
+                text_color: Some(cosmic.on_bg_color().into()),
+                icon_color: Some(cosmic.on_bg_color().into()),
+                background: Some(Background::Color(cosmic.bg_color().into())),
+                border: Border {
+                    radius: cosmic.corner_radii.radius_m.into(),
+                    width: 1.0,
+                    color: cosmic.bg_divider().into(),
+                },
+                ..widget::container::Style::default()
+            }
+        });
+    let (x, y) = match app.panel_anchor() {
+        PanelAnchor::Top => (Alignment::Center, Alignment::Start),
+        PanelAnchor::Bottom => (Alignment::Center, Alignment::End),
+        PanelAnchor::Left => (Alignment::Start, Alignment::Center),
+        PanelAnchor::Right => (Alignment::End, Alignment::Center),
+    };
+    let placed = widget::container(widget::mouse_area(card).on_press(Message::Ignore))
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .padding(8)
+        .align_x(x)
+        .align_y(y)
+        .style(|_| widget::container::Style {
+            background: Some(Background::Color(Color::from_rgba(0.0, 0.0, 0.0, 0.15))),
+            ..widget::container::Style::default()
+        });
+    widget::mouse_area(placed)
+        .on_press(Message::TogglePopup)
         .into()
 }
 

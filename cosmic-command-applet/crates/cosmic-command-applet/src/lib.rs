@@ -6,5 +6,6 @@ pub mod config;
 mod desktop;
 pub mod editor;
 pub mod icons;
+pub mod ipc;
 mod menu_watch;
 pub mod view;

@@ -126,6 +126,21 @@ fn rows_skip_what_is_hidden_and_separators() {
 }
 
 #[test]
+fn the_same_menu_again_keeps_the_highlight() {
+    let mut app = app();
+    open(&mut app);
+    named(&mut app, Named::ArrowDown);
+    named(&mut app, Named::ArrowDown);
+    assert!(app.is_highlighted("system"));
+    app.set_menu(app.menu.clone(), Vec::new());
+    assert!(app.is_highlighted("system"));
+    let mut changed = app.menu.clone();
+    changed.items.remove(0);
+    app.set_menu(changed, Vec::new());
+    assert!(app.highlight.is_none());
+}
+
+#[test]
 fn the_keyboard_moves_round_and_into_submenus() {
     let mut app = app();
     open(&mut app);
@@ -352,4 +367,33 @@ fn pages_go_back_where_they_came_from() {
     let _ = app.update(Message::Page(Page::Settings));
     let _ = app.update(Message::Back);
     assert_eq!(app.page, Page::Main);
+}
+
+#[test]
+fn the_shortcut_closes_the_overlay_it_opened() {
+    let mut app = app();
+    app.popup = Some(Id::unique());
+    app.overlay = true;
+    app.page = Page::Settings;
+    let _ = app.update(Message::Shortcut);
+    assert!(app.popup.is_none());
+    assert!(!app.overlay);
+    assert!(matches!(app.page, Page::Main));
+    // Opening happens once the surface is made, outside of `update`.
+    let _ = app.update(Message::Shortcut);
+    assert!(app.popup.is_none());
+    let _ = app.update(Message::Ignore);
+}
+
+#[test]
+fn escape_closes_while_the_shortcut_keys_still_count_as_held() {
+    let mut app = app();
+    open(&mut app);
+    app.overlay = true;
+    let _ = app.update(Message::Key(
+        Key::Named(Named::Escape),
+        keyboard::Modifiers::LOGO,
+        None,
+    ));
+    assert!(!app.is_open());
 }
