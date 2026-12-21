@@ -1110,7 +1110,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-cheatsheet-applet"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cosmic-applet-update",
  "cosmic-cheatsheet-core",
@@ -1132,7 +1132,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-cheatsheet-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "cosmic-settings-config 1.12.0 (git+https://github.com/pop-os/cosmic-settings-daemon?rev=ce59aedbff6b427094cfee094d9baaf76263967a)",
  "nucleo-matcher",
