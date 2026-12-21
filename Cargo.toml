@@ -26,6 +26,8 @@ cosmic-syncthing-core = { path = "cosmic-syncthing-applet/crates/cosmic-syncthin
 cosmic-syncthing-client = { path = "cosmic-syncthing-applet/crates/cosmic-syncthing-client" }
 cosmic-container-core = { path = "cosmic-container-applet/crates/cosmic-container-core" }
 cosmic-container-engine = { path = "cosmic-container-applet/crates/cosmic-container-engine" }
+cosmic-command-core = { path = "cosmic-command-applet/crates/cosmic-command-core" }
+cosmic-command-runner = { path = "cosmic-command-applet/crates/cosmic-command-runner" }
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"
