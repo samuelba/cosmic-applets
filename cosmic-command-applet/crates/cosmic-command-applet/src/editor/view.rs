@@ -41,7 +41,7 @@ const APPS_SHOWN: usize = 200;
 
 pub fn header_end(editor: &Editor) -> Vec<El<'_>> {
     let draft = &editor.draft;
-    vec![
+    let mut ends = vec![
         icon_button(
             "edit-undo-symbolic",
             "Undo (Ctrl+Z)",
@@ -62,10 +62,30 @@ pub fn header_end(editor: &Editor) -> Vec<El<'_>> {
             "Export the menu…",
             Some(Message::Export),
         ),
+    ];
+    if draft.dirty()
+        && let Some(problem) = editor.problem()
+    {
+        ends.push(
+            widget::tooltip(
+                widget::container(icons::tinted_icon(
+                    "dialog-warning-symbolic",
+                    Some(Tint::Warning),
+                    16,
+                ))
+                .padding(8),
+                text::caption(format!("Not saved yet: {problem}")),
+                widget::tooltip::Position::Bottom,
+            )
+            .into(),
+        );
+    }
+    ends.push(
         button::suggested("Save")
             .on_press_maybe(editor.can_save().then_some(Message::Save))
             .into(),
-    ]
+    );
+    ends
 }
 
 pub fn view(editor: &Editor) -> El<'_> {
@@ -91,19 +111,19 @@ pub fn view(editor: &Editor) -> El<'_> {
     let gap = if banners.is_empty() { 0 } else { 8 };
     // The banners keep a column of their own so that one coming or going does not move the
     // body in the widget tree, which would drop the focus of the field being typed in.
-    widget::column::with_children(vec![
+    let content = widget::column::with_children(vec![
         widget::column::with_children(banners)
             .spacing(8)
             .padding([0, 0, gap, 0])
             .into(),
         body.into(),
     ])
-    .padding([0, 8, 8, 8])
-    .into()
+    .padding([0, 8, 8, 8]);
+    widget::toaster(&editor.toasts, content)
 }
 
-/// What needs saying above it all: a change to the file elsewhere, what just happened, and
-/// what stops saving.
+/// What needs deciding or knowing before going on: a file that did not load, and a change to it
+/// elsewhere.
 fn banners(editor: &Editor) -> Vec<El<'_>> {
     let mut banners = Vec::new();
     if editor.outside {
@@ -119,31 +139,16 @@ fn banners(editor: &Editor) -> Vec<El<'_>> {
             ],
         ));
     }
-    if let Some(status) = &editor.status {
-        let (symbol, tint) = if status.problem {
-            ("dialog-error-symbolic", Tint::Destructive)
-        } else {
-            ("emblem-ok-symbolic", Tint::Success)
-        };
+    if let Some(problem) = &editor.load_problem {
         banners.push(banner(
-            symbol,
-            Some(tint),
-            status.text.clone(),
+            "dialog-error-symbolic",
+            Some(Tint::Destructive),
+            problem.clone(),
             vec![icon_button(
                 "window-close-symbolic",
                 "Dismiss",
-                Some(Message::DismissStatus),
+                Some(Message::DismissLoadProblem),
             )],
-        ));
-    }
-    if editor.draft.dirty()
-        && let Some(problem) = editor.problem()
-    {
-        banners.push(banner(
-            "dialog-warning-symbolic",
-            Some(Tint::Warning),
-            format!("Not saved yet: {problem}"),
-            Vec::new(),
         ));
     }
     banners

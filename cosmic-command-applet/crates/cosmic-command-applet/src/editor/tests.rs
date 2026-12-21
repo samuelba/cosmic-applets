@@ -54,7 +54,7 @@ fn saving_writes_the_file_and_is_not_taken_for_a_change_elsewhere() {
     assert!(editor.can_save());
     send(&mut editor, Message::Save);
     assert!(!editor.draft.dirty());
-    assert!(!editor.status.as_ref().unwrap().problem);
+    assert!(!editor.said.as_ref().unwrap().problem);
     let saved = file::load(editor.path().unwrap()).unwrap().menu;
     assert_eq!(saved.items[0].label, "Make");
     send(&mut editor, Message::FileChanged);
@@ -72,10 +72,10 @@ fn a_menu_the_file_would_refuse_is_not_saved() {
     assert!(editor.problem().is_some());
     assert!(!editor.can_save());
     key(&mut editor, ch("s"), Modifiers::CTRL, false);
-    let status = editor.status.clone().unwrap();
+    let said = editor.said.clone().unwrap();
     assert!(
-        status.problem && status.text.starts_with("Not saved"),
-        "{status:?}"
+        said.problem && said.text.starts_with("Not saved"),
+        "{said:?}"
     );
     assert!(editor.draft.dirty());
 }
@@ -104,7 +104,7 @@ fn a_change_elsewhere_loads_unless_there_are_changes_here() {
 
     std::fs::write(&path, "[[item]\n").unwrap();
     send(&mut editor, Message::FileChanged);
-    assert!(editor.status.as_ref().unwrap().problem);
+    assert!(editor.said.as_ref().unwrap().problem);
     assert_eq!(editor.draft.menu.items.len(), 3);
 }
 
@@ -285,21 +285,20 @@ fn ctrl_q_saves_and_closes() {
 }
 
 #[test]
-fn importing_can_be_undone() {
+fn importing_can_be_undone_from_its_toast() {
     let (_dir, mut editor) = editor();
     send(&mut editor, Message::Imported(Ok(Menu::default())));
     assert!(editor.draft.menu.items.is_empty());
-    assert!(!editor.status.as_ref().unwrap().problem);
-    send(&mut editor, Message::Undo);
+    assert!(!editor.said.as_ref().unwrap().problem);
+    send(&mut editor, Message::UndoImport(ToastId::default()));
     assert_eq!(editor.draft.menu.items.len(), 3);
     send(&mut editor, Message::Exported(Err("no".into())));
-    assert!(editor.status.as_ref().unwrap().problem);
-    send(&mut editor, Message::DismissStatus);
-    assert!(editor.status.is_none());
+    assert!(editor.said.as_ref().unwrap().problem);
+    send(&mut editor, Message::CloseToast(ToastId::default()));
     send(&mut editor, Message::Exported(Ok("/tmp/menu.toml".into())));
     assert!(
         editor
-            .status
+            .said
             .as_ref()
             .unwrap()
             .text
@@ -314,7 +313,7 @@ fn without_a_file_nothing_saves() {
     rename(&mut editor, "Lost");
     assert!(!editor.can_save());
     send(&mut editor, Message::Save);
-    assert!(editor.status.as_ref().unwrap().problem);
+    assert!(editor.said.as_ref().unwrap().problem);
     send(&mut editor, Message::FileChanged);
     send(&mut editor, Message::LoadOutside);
 }

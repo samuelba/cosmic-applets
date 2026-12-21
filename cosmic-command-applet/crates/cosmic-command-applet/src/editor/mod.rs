@@ -12,6 +12,7 @@ use std::time::Duration;
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::keyboard::{self, Key, Modifiers, key::Named};
 use cosmic::iced::{Limits, Size, Subscription, window};
+use cosmic::widget::toaster::{self, Toast, ToastId, Toasts};
 use cosmic::{Application, ApplicationExt, Element};
 use cosmic_command_core::menu::CHECK_TIMEOUT;
 use cosmic_command_core::tree::Path;
@@ -45,7 +46,7 @@ pub enum Trial {
     Live,
 }
 
-/// The line under the header: what went wrong, or what happened.
+/// What a toast last said: what went wrong, or what happened.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Status {
     pub text: String,
@@ -84,7 +85,9 @@ pub enum Message {
     Tried(Path, Trial, String),
     Key(Key, Modifiers, bool),
     Closing,
-    DismissStatus,
+    CloseToast(ToastId),
+    UndoImport(ToastId),
+    DismissLoadProblem,
     Nothing,
 }
 
@@ -97,7 +100,10 @@ pub struct Editor {
     written: Option<String>,
     /// The file changed elsewhere while this window had changes of its own.
     pub outside: bool,
-    pub status: Option<Status>,
+    /// Why the file did not load, so the menu shown is not the one in it.
+    pub load_problem: Option<String>,
+    pub toasts: Toasts<Message>,
+    pub said: Option<Status>,
     pub adding: bool,
     pub picking: Option<Picking>,
     pub query: String,
@@ -128,7 +134,9 @@ impl Editor {
             draft: Draft::new(menu),
             written: None,
             outside: false,
-            status: None,
+            load_problem: None,
+            toasts: Toasts::new(Message::CloseToast),
+            said: None,
             adding: false,
             picking: None,
             query: String::new(),
@@ -152,11 +160,26 @@ impl Editor {
         self.path.is_some() && self.draft.dirty() && self.problem().is_none()
     }
 
-    fn say(&mut self, text: impl Into<String>, problem: bool) {
-        self.status = Some(Status {
-            text: text.into(),
-            problem,
-        });
+    fn say(&mut self, text: impl Into<String>, problem: bool) -> Task<Message> {
+        self.toast(text.into(), problem, |toast| toast)
+    }
+
+    /// Shows `text` in a toast that goes by itself: later when it is a problem, so there is time
+    /// to read it.
+    fn toast(
+        &mut self,
+        text: String,
+        problem: bool,
+        dress: impl FnOnce(Toast<Message>) -> Toast<Message>,
+    ) -> Task<Message> {
+        let duration = if problem {
+            toaster::Duration::Long
+        } else {
+            toaster::Duration::Short
+        };
+        let toast = dress(Toast::new(text.clone()).duration(duration));
+        self.said = Some(Status { text, problem });
+        self.toasts.push(toast).map(cosmic::Action::App)
     }
 
     fn runner(&self) -> Runner {
@@ -164,14 +187,12 @@ impl Editor {
     }
 
     /// Writes the menu to its file. Says why when it cannot.
-    fn save(&mut self) -> bool {
+    fn save(&mut self) -> Task<Message> {
         let Some(path) = self.path.clone() else {
-            self.say("There is no file to save to.", true);
-            return false;
+            return self.say("There is no file to save to.", true);
         };
         if let Some(problem) = self.problem() {
-            self.say(format!("Not saved: {problem}"), true);
-            return false;
+            return self.say(format!("Not saved: {problem}"), true);
         }
         let text = file::to_text(&self.draft.to_save());
         match file::write(&path, &text) {
@@ -179,50 +200,49 @@ impl Editor {
                 self.written = Some(text);
                 self.draft.mark_saved();
                 self.outside = false;
-                self.say("Saved. The menu shows the changes now.", false);
-                true
+                self.load_problem = None;
+                self.say("Saved. The menu shows the changes now.", false)
             }
-            Err(error) => {
-                self.say(error.to_string(), true);
-                false
-            }
+            Err(error) => self.say(error.to_string(), true),
         }
     }
 
     /// Reads the file again after it changed: quietly while there is nothing unsaved here, else
     /// it asks.
-    fn file_changed(&mut self) {
+    fn file_changed(&mut self) -> Task<Message> {
         let Some(path) = self.path.clone() else {
-            return;
+            return Task::none();
         };
         let Ok(text) = std::fs::read_to_string(&path) else {
-            return;
+            return Task::none();
         };
         if self.written.as_deref() == Some(text.as_str()) {
-            return;
+            return Task::none();
         }
         if self.draft.dirty() {
             self.outside = true;
-            return;
+            return Task::none();
         }
         match file::parse(&text) {
             Ok(loaded) => {
                 self.draft.reload(loaded.menu);
                 self.written = Some(text);
+                Task::none()
             }
             Err(error) => self.say(format!("The file changed and has a mistake: {error}"), true),
         }
     }
 
-    fn load_outside(&mut self) {
+    fn load_outside(&mut self) -> Task<Message> {
         let Some(path) = self.path.clone() else {
-            return;
+            return Task::none();
         };
         match file::load(&path) {
             Ok(loaded) => {
                 self.draft.reload(loaded.menu);
                 self.outside = false;
-                self.status = None;
+                self.load_problem = None;
+                Task::none()
             }
             Err(error) => self.say(error.to_string(), true),
         }
@@ -351,9 +371,11 @@ impl Editor {
     }
 
     /// Closing saves what is not saved yet, as long as there is a file to save it in.
-    fn save_before_closing(&mut self) {
+    fn save_before_closing(&mut self) -> Task<Message> {
         if self.draft.dirty() && self.path.is_some() {
-            self.save();
+            self.save()
+        } else {
+            Task::none()
         }
     }
 
@@ -361,15 +383,13 @@ impl Editor {
         let ctrl = modifiers.control();
         match key {
             Key::Character(c) if ctrl => match c.as_str() {
-                "s" => {
-                    self.save();
-                }
+                "s" => return self.save(),
                 "z" if modifiers.shift() => self.draft.redo(),
                 "z" => self.draft.undo(),
                 "y" => self.draft.redo(),
                 "d" => self.draft.duplicate(),
                 "q" => {
-                    self.save_before_closing();
+                    let _ = self.save_before_closing();
                     return cosmic::iced::exit();
                 }
                 _ => {}
@@ -422,28 +442,22 @@ impl Application for Editor {
     fn init(core: Core, path: Self::Flags) -> (Self, Task<Message>) {
         let (_, config) = config::load(APP_ID);
         let path = path.or_else(|| config.menu_path());
-        let (menu, status) = match path.as_deref().map(file::load_or_create) {
+        let (menu, load_problem) = match path.as_deref().map(file::load_or_create) {
             Some(Ok(loaded)) => (loaded.menu, None),
             Some(Err(error)) => (
                 Menu::default(),
-                Some(Status {
-                    text: format!(
-                        "{error}. Fix it in a text editor, or start anew here: saving keeps the old file as a .bak."
-                    ),
-                    problem: true,
-                }),
+                Some(format!(
+                    "{error}. Fix it in a text editor, or start anew here: saving keeps the old file as a .bak."
+                )),
             ),
             None => (
                 Menu::default(),
-                Some(Status {
-                    text: "There is no config folder to keep the menu in.".to_owned(),
-                    problem: true,
-                }),
+                Some("There is no config folder to keep the menu in.".to_owned()),
             ),
         };
         let mut editor = Self::with_menu(core, menu, path);
         editor.config = config;
-        editor.status = status;
+        editor.load_problem = load_problem;
         editor.written = editor
             .path
             .as_deref()
@@ -537,10 +551,7 @@ impl Application for Editor {
                 self.draft.redo();
                 Task::none()
             }
-            Message::Save => {
-                self.save();
-                Task::none()
-            }
+            Message::Save => self.save(),
             Message::Import => cosmic::task::future(async {
                 use cosmic::dialog::file_chooser::{self, FileFilter, open};
                 let dialog = open::Dialog::new()
@@ -561,12 +572,12 @@ impl Application for Editor {
             }),
             Message::Imported(Ok(menu)) => {
                 self.draft.replace(menu);
-                self.say("Imported. Save to use it, or undo.", false);
-                Task::none()
+                self.toast("Imported. Save to use it.".to_owned(), false, |toast| {
+                    toast.action("Undo".to_owned(), Message::UndoImport)
+                })
             }
             Message::Imported(Err(problem)) | Message::Exported(Err(problem)) => {
-                self.say(problem, true);
-                Task::none()
+                self.say(problem, true)
             }
             Message::Export => {
                 let text = file::to_text(&self.draft.to_save());
@@ -593,18 +604,9 @@ impl Application for Editor {
                     }
                 })
             }
-            Message::Exported(Ok(path)) => {
-                self.say(format!("Exported to {path}."), false);
-                Task::none()
-            }
-            Message::FileChanged => {
-                self.file_changed();
-                Task::none()
-            }
-            Message::LoadOutside => {
-                self.load_outside();
-                Task::none()
-            }
+            Message::Exported(Ok(path)) => self.say(format!("Exported to {path}."), false),
+            Message::FileChanged => self.file_changed(),
+            Message::LoadOutside => self.load_outside(),
             Message::KeepMine => {
                 self.outside = false;
                 Task::none()
@@ -656,12 +658,18 @@ impl Application for Editor {
                 Task::none()
             }
             Message::Key(key, modifiers, free) => self.key(&key, modifiers, free),
-            Message::Closing => {
-                self.save_before_closing();
+            Message::Closing => self.save_before_closing(),
+            Message::CloseToast(id) => {
+                self.toasts.remove(id);
                 Task::none()
             }
-            Message::DismissStatus => {
-                self.status = None;
+            Message::UndoImport(id) => {
+                self.toasts.remove(id);
+                self.draft.undo();
+                Task::none()
+            }
+            Message::DismissLoadProblem => {
+                self.load_problem = None;
                 Task::none()
             }
             Message::Nothing => Task::none(),
