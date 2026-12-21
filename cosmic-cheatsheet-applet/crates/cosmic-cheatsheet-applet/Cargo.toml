@@ -1,0 +1,34 @@
+[package]
+name = "cosmic-cheatsheet-applet"
+description = "A COSMIC panel applet with a cheat sheet of the keyboard shortcuts, to find and change them"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-applet-update.workspace = true
+cosmic = { package = "libcosmic", git = "https://github.com/pop-os/libcosmic.git", rev = "3df407f4374df36ef661674879ac75868f9a980f", default-features = false, features = ["applet", "applet-token", "wayland", "tokio", "xdg-portal"] }
+cosmic-cheatsheet-core.workspace = true
+cosmic-settings-config.workspace = true
+futures.workspace = true
+notify-rust = { version = "4", default-features = false, features = ["z"] }
+open = "5"
+semver = "1"
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+zbus = { version = "6.6", default-features = false, features = ["tokio", "service"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+png = "0.18"
+ron = "0.12"
+tokio = { workspace = true, features = ["process"] }
+
+[lints]
+workspace = true
