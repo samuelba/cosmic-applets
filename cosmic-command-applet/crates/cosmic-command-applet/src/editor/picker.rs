@@ -1,7 +1,7 @@
 //! What the editor offers to choose from: the icons of the installed themes, and the
 //! applications.
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use cosmic_command_core::filter;
@@ -10,8 +10,17 @@ use cosmic_command_runner::apps::App;
 
 /// How many icons the picker shows at once.
 pub const SHOWN: usize = 120;
-/// How deep a theme's folders go: size, then context, then the files, or the other way round.
-const DEPTH: usize = 4;
+/// How big the picker shows an icon.
+pub const PREVIEW: u16 = 32;
+/// The themes every lookup ends in, after the theme's own parents.
+const FALLBACK_THEMES: [&str; 4] = ["Cosmic", "hicolor", "gnome", "Yaru"];
+
+/// An icon the picker offers: its name, and the file the theme shows for it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IconFile {
+    pub name: String,
+    pub path: PathBuf,
+}
 
 /// What the picker is choosing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,51 +50,151 @@ pub fn icon_folders() -> Vec<PathBuf> {
     folders
 }
 
-/// The names of every icon in `folders`' themes, sorted, each once.
-pub fn icon_names(folders: &[PathBuf]) -> Vec<String> {
-    let mut names = BTreeSet::new();
-    for folder in folders {
-        let Ok(themes) = std::fs::read_dir(folder) else {
-            continue;
-        };
-        for theme in themes.flatten() {
-            collect(&theme.path(), DEPTH, &mut names);
+/// The themes a named icon is looked for in, in the order libcosmic tries them: the icon theme,
+/// then COSMIC's, each with its own parents and the fallback themes.
+pub fn theme_chain(folders: &[PathBuf], theme: &str) -> Vec<String> {
+    let mut chain: Vec<String> = Vec::new();
+    for first in [theme, cosmic::icon_theme::COSMIC] {
+        let parents = read_index(folders, first).map(|index| index.inherits);
+        let themes = std::iter::once(first.to_owned())
+            .chain(parents.into_iter().flatten())
+            .chain(FALLBACK_THEMES.map(str::to_owned));
+        for theme in themes {
+            if !chain.contains(&theme) && index_file(folders, &theme).is_some() {
+                chain.push(theme);
+            }
         }
     }
-    names.into_iter().collect()
+    chain
 }
 
-fn collect(dir: &Path, depth: usize, names: &mut BTreeSet<String>) {
+/// The icons the configured theme shows, as [`icons`] finds them.
+pub fn theme_icons() -> Vec<IconFile> {
+    let folders = icon_folders();
+    let chain = theme_chain(&folders, &cosmic::icon_theme::default());
+    icons(&folders, &chain)
+}
+
+/// The icons the themes of `chain` show, sorted by name: each once, with the file of the first
+/// theme that has it.
+pub fn icons(folders: &[PathBuf], chain: &[String]) -> Vec<IconFile> {
+    let mut found: BTreeMap<String, PathBuf> = BTreeMap::new();
+    for theme in chain {
+        let Some(shared) = read_index(folders, theme) else {
+            continue;
+        };
+        let mut best = BTreeMap::new();
+        for folder in folders {
+            let root = folder.join(theme);
+            let own = std::fs::read_to_string(root.join("index.theme"))
+                .ok()
+                .map(|index| ThemeIndex::parse(&index));
+            for (dir, size) in &own.as_ref().unwrap_or(&shared).dirs {
+                collect(&root.join(dir), *size, &mut best);
+            }
+        }
+        for (name, (_, path)) in best {
+            found.entry(name).or_insert(path);
+        }
+    }
+    found
+        .into_iter()
+        .map(|(name, path)| IconFile { name, path })
+        .collect()
+}
+
+/// What a theme's `index.theme` says: its parents, and its folders with their icons' size.
+#[derive(Debug, Default, PartialEq, Eq)]
+struct ThemeIndex {
+    inherits: Vec<String>,
+    dirs: Vec<(String, u32)>,
+}
+
+impl ThemeIndex {
+    fn parse(index: &str) -> Self {
+        let mut parsed = Self::default();
+        let mut section = "";
+        for line in index.lines().map(str::trim) {
+            if let Some(name) = line
+                .strip_prefix('[')
+                .and_then(|line| line.strip_suffix(']'))
+            {
+                section = name;
+                continue;
+            }
+            let Some((key, value)) = line.split_once('=') else {
+                continue;
+            };
+            match (section, key.trim()) {
+                ("Icon Theme", "Inherits") => {
+                    parsed.inherits = value
+                        .split(',')
+                        .map(str::trim)
+                        .filter(|parent| !parent.is_empty() && *parent != "hicolor")
+                        .map(str::to_owned)
+                        .collect();
+                }
+                ("Icon Theme", _) => {}
+                (dir, "Size") => {
+                    if let Ok(size) = value.trim().parse() {
+                        parsed.dirs.push((dir.to_owned(), size));
+                    }
+                }
+                _ => {}
+            }
+        }
+        parsed
+    }
+}
+
+fn index_file(folders: &[PathBuf], theme: &str) -> Option<PathBuf> {
+    folders
+        .iter()
+        .map(|folder| folder.join(theme).join("index.theme"))
+        .find(|index| index.is_file())
+}
+
+fn read_index(folders: &[PathBuf], theme: &str) -> Option<ThemeIndex> {
+    let index = std::fs::read_to_string(index_file(folders, theme)?).ok()?;
+    Some(ThemeIndex::parse(&index))
+}
+
+fn collect(dir: &Path, size: u32, best: &mut BTreeMap<String, (u32, PathBuf)>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            if depth > 0 {
-                collect(&path, depth - 1, names);
-            }
+    for path in entries.flatten().map(|entry| entry.path()) {
+        let (Some(rank), Some(stem)) = (
+            rank(&path, size),
+            path.file_stem().and_then(|stem| stem.to_str()),
+        ) else {
             continue;
+        };
+        // Some themes name a symbolic png `name-symbolic.symbolic.png`.
+        let name = stem.trim_end_matches(".symbolic");
+        if best.get(name).is_none_or(|(kept, _)| rank < *kept) {
+            best.insert(name.to_owned(), (rank, path));
         }
-        let is_image = path
-            .extension()
-            .and_then(|ext| ext.to_str())
-            .is_some_and(|ext| ext == "svg" || ext == "png");
-        if let (true, Some(stem)) = (is_image, path.file_stem().and_then(|stem| stem.to_str())) {
-            // Some themes name a symbolic png `name-symbolic.symbolic.png`.
-            names.insert(stem.trim_end_matches(".symbolic").to_owned());
-        }
+    }
+}
+
+/// How well a file shows in the picker, lower is better: an svg, then the png nearest its size.
+fn rank(path: &Path, size: u32) -> Option<u32> {
+    match path.extension()?.to_str()? {
+        "svg" => Some(0),
+        "png" => Some(1 + size.abs_diff(u32::from(PREVIEW))),
+        _ => None,
     }
 }
 
 /// The icons whose names hold `query`: whole matches, then those that start with it, then the
 /// rest; symbolic ones first in each, as the menu shows those best.
-pub fn find_icons<'a>(names: &'a [String], query: &str) -> Vec<&'a str> {
+pub fn find_icons<'a>(icons: &'a [IconFile], query: &str) -> Vec<&'a IconFile> {
     let query = query.trim().to_lowercase();
-    let mut found: Vec<(u8, bool, &str)> = names
+    let mut found: Vec<(u8, bool, &IconFile)> = icons
         .iter()
-        .filter_map(|name| {
-            let lower = name.to_lowercase();
+        .filter_map(|icon| {
+            let lower = icon.name.to_lowercase();
             let plain = lower.trim_end_matches("-symbolic");
             let rank = if query.is_empty() {
                 2
@@ -98,14 +207,14 @@ pub fn find_icons<'a>(names: &'a [String], query: &str) -> Vec<&'a str> {
             } else {
                 return None;
             };
-            Some((rank, !lower.ends_with("-symbolic"), name.as_str()))
+            Some((rank, !lower.ends_with("-symbolic"), icon))
         })
         .collect();
-    found.sort_unstable();
+    found.sort_unstable_by(|a, b| (a.0, a.1, &a.2.name).cmp(&(b.0, b.1, &b.2.name)));
     found
         .into_iter()
         .take(SHOWN)
-        .map(|(_, _, name)| name)
+        .map(|(_, _, icon)| icon)
         .collect()
 }
 
@@ -131,17 +240,94 @@ mod tests {
         std::fs::write(path, "").unwrap();
     }
 
+    fn theme(icons: &Path, name: &str, index: &str) {
+        std::fs::create_dir_all(icons.join(name)).unwrap();
+        std::fs::write(icons.join(name).join("index.theme"), index).unwrap();
+    }
+
     #[test]
-    fn names_come_from_every_theme_once() {
+    fn the_chain_follows_the_lookup() {
         let dir = tempfile::tempdir().unwrap();
         let icons = dir.path().join("icons");
+        theme(
+            &icons,
+            "Mine",
+            "[Icon Theme]\nName=Mine\nInherits=Parent, hicolor\n",
+        );
+        theme(&icons, "Parent", "[Icon Theme]\nInherits=Grandparent\n");
+        theme(&icons, "Grandparent", "[Icon Theme]\n");
+        theme(&icons, "Cosmic", "[Icon Theme]\nInherits=Pop,hicolor\n");
+        theme(&icons, "Pop", "[Icon Theme]\n");
+        theme(&icons, "hicolor", "[Icon Theme]\n");
+        let folders = [dir.path().join("missing"), icons];
+        assert_eq!(
+            theme_chain(&folders, "Mine"),
+            ["Mine", "Parent", "Cosmic", "hicolor", "Pop"]
+        );
+        assert_eq!(
+            theme_chain(&folders, "Cosmic"),
+            ["Cosmic", "Pop", "hicolor"]
+        );
+        assert_eq!(theme_chain(&folders, "Gone"), ["Cosmic", "hicolor", "Pop"]);
+    }
+
+    #[test]
+    fn an_index_names_parents_and_sized_folders() {
+        let index = "[Icon Theme]\nInherits = B , hicolor,C,\nDirectories=16x16/apps\n\n\
+                     [16x16/apps]\nSize=16\nInherits=Nope\n\n[scalable/apps]\nSize = 64\n\
+                     Type=Scalable\n\n[broken]\nType=Fixed\n";
+        assert_eq!(
+            ThemeIndex::parse(index),
+            ThemeIndex {
+                inherits: vec!["B".into(), "C".into()],
+                dirs: vec![("16x16/apps".into(), 16), ("scalable/apps".into(), 64)],
+            }
+        );
+    }
+
+    #[test]
+    fn icons_come_from_the_first_theme_of_the_chain() {
+        let dir = tempfile::tempdir().unwrap();
+        let icons = dir.path().join("icons");
+        let local = dir.path().join("local");
+        theme(&icons, "Cosmic", "[scalable/places]\nSize=16\n");
+        theme(
+            &icons,
+            "hicolor",
+            "[16x16/apps]\nSize=16\n[16x16/places]\nSize=16\n[32x32/apps]\nSize=32\n\
+             [256x256/apps]\nSize=256\n",
+        );
         touch(&icons.join("Cosmic/scalable/places/folder-symbolic.svg"));
-        touch(&icons.join("Adwaita/16x16/places/folder-symbolic.symbolic.png"));
-        touch(&icons.join("hicolor/48x48/apps/firefox.png"));
-        touch(&icons.join("hicolor/48x48/apps/readme.txt"));
-        touch(&icons.join("hicolor/index.theme"));
-        let names = icon_names(&[icons, dir.path().join("missing")]);
-        assert_eq!(names, ["firefox", "folder-symbolic"]);
+        touch(&icons.join("hicolor/16x16/places/folder-symbolic.symbolic.png"));
+        touch(&icons.join("hicolor/16x16/apps/firefox.png"));
+        touch(&icons.join("hicolor/256x256/apps/firefox.png"));
+        touch(&icons.join("hicolor/16x16/apps/readme.txt"));
+        touch(&icons.join("hicolor/apps/undeclared.svg"));
+        touch(&icons.join("breeze/actions/22/edit-cut.svg"));
+        touch(&local.join("hicolor/32x32/apps/firefox.png"));
+        touch(&local.join("hicolor/32x32/apps/mine.svg"));
+        let chain = ["Cosmic".to_owned(), "hicolor".to_owned()];
+        let found = super::icons(&[local.clone(), icons.clone()], &chain);
+        let found: Vec<(&str, PathBuf)> = found
+            .iter()
+            .map(|icon| {
+                (
+                    icon.name.as_str(),
+                    icon.path.strip_prefix(dir.path()).unwrap().into(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            found,
+            [
+                ("firefox", "local/hicolor/32x32/apps/firefox.png".into()),
+                (
+                    "folder-symbolic",
+                    "icons/Cosmic/scalable/places/folder-symbolic.svg".into()
+                ),
+                ("mine", "local/hicolor/32x32/apps/mine.svg".into()),
+            ]
+        );
     }
 
     #[test]
@@ -157,17 +343,26 @@ mod tests {
 
     #[test]
     fn icons_are_found_best_first() {
-        let names: Vec<String> = [
+        let icons: Vec<IconFile> = [
             "folder",
             "folder-symbolic",
             "folder-open-symbolic",
             "user-home-folder",
             "network",
         ]
-        .map(str::to_owned)
+        .map(|name| IconFile {
+            name: name.to_owned(),
+            path: PathBuf::from(format!("{name}.svg")),
+        })
         .into();
+        let names = |query| {
+            find_icons(&icons, query)
+                .into_iter()
+                .map(|icon| icon.name.as_str())
+                .collect::<Vec<_>>()
+        };
         assert_eq!(
-            find_icons(&names, "Folder"),
+            names("Folder"),
             [
                 "folder-symbolic",
                 "folder",
@@ -175,12 +370,9 @@ mod tests {
                 "user-home-folder"
             ]
         );
-        assert_eq!(find_icons(&names, "").len(), 5);
-        assert_eq!(
-            find_icons(&names, "").first(),
-            Some(&"folder-open-symbolic")
-        );
-        assert!(find_icons(&names, "zzz").is_empty());
+        assert_eq!(names("").len(), 5);
+        assert_eq!(names("").first(), Some(&"folder-open-symbolic"));
+        assert!(names("zzz").is_empty());
     }
 
     #[test]

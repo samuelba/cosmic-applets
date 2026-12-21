@@ -23,7 +23,7 @@ use crate::app::APP_ID;
 use crate::config::{self, Config};
 use crate::menu_watch;
 use draft::{Change, Choice, Draft};
-use picker::Picking;
+use picker::{IconFile, Picking};
 
 /// How long trying a command may take before it is stopped.
 const TRY_TIMEOUT: Duration = Duration::from_secs(30);
@@ -75,7 +75,7 @@ pub enum Message {
     KeepMine,
     Pick(Option<Picking>),
     Query(String),
-    IconNames(Arc<Vec<String>>),
+    Icons(Arc<Vec<IconFile>>),
     Apps(Arc<Vec<App>>),
     PickIcon(String),
     PickApp(String),
@@ -101,7 +101,7 @@ pub struct Editor {
     pub adding: bool,
     pub picking: Option<Picking>,
     pub query: String,
-    pub icon_names: Option<Arc<Vec<String>>>,
+    pub icons: Option<Arc<Vec<IconFile>>>,
     pub apps: Option<Arc<Vec<App>>>,
     /// What trying showed, for the item at the path.
     pub tried: Option<(Path, Trial, String)>,
@@ -132,7 +132,7 @@ impl Editor {
             adding: false,
             picking: None,
             query: String::new(),
-            icon_names: None,
+            icons: None,
             apps: None,
             tried: None,
             programs: Programs::current(),
@@ -232,12 +232,11 @@ impl Editor {
         self.picking = picking;
         self.query.clear();
         match picking {
-            Some(Picking::Icon) if self.icon_names.is_none() => cosmic::task::future(async {
-                let names =
-                    tokio::task::spawn_blocking(|| picker::icon_names(&picker::icon_folders()))
-                        .await
-                        .unwrap_or_default();
-                Message::IconNames(Arc::new(names))
+            Some(Picking::Icon) if self.icons.is_none() => cosmic::task::future(async {
+                let found = tokio::task::spawn_blocking(picker::theme_icons)
+                    .await
+                    .unwrap_or_default();
+                Message::Icons(Arc::new(found))
             }),
             Some(Picking::App) if self.apps.is_none() => cosmic::task::future(async {
                 let found = tokio::task::spawn_blocking(apps::all)
@@ -615,8 +614,8 @@ impl Application for Editor {
                 self.query = query;
                 Task::none()
             }
-            Message::IconNames(names) => {
-                self.icon_names = Some(names);
+            Message::Icons(found) => {
+                self.icons = Some(found);
                 Task::none()
             }
             Message::Apps(found) => {

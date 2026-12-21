@@ -212,7 +212,10 @@ fn the_pickers_set_icons_and_applications() {
     let (_dir, mut editor) = editor();
     send(
         &mut editor,
-        Message::IconNames(Arc::new(vec!["folder".into()])),
+        Message::Icons(Arc::new(vec![IconFile {
+            name: "folder".into(),
+            path: "/icons/folder.svg".into(),
+        }])),
     );
     send(&mut editor, Message::Pick(Some(Picking::Icon)));
     assert_eq!(editor.picking, Some(Picking::Icon));

@@ -809,10 +809,10 @@ fn icon_picker(editor: &Editor) -> El<'_> {
         .spacing(8)
         .into(),
     );
-    match &editor.icon_names {
+    match &editor.icons {
         None => parts.push(caption("Looking for icons…")),
-        Some(names) => {
-            let found = picker::find_icons(names, &editor.query);
+        Some(all) => {
+            let found = picker::find_icons(all, &editor.query);
             if found.is_empty() {
                 parts.push(caption(format!(
                     "No icon has “{}” in its name.",
@@ -822,13 +822,16 @@ fn icon_picker(editor: &Editor) -> El<'_> {
                 let full = found.len() == picker::SHOWN;
                 let icons: Vec<El<'_>> = found
                     .into_iter()
-                    .map(|name| {
+                    .map(|found| {
                         widget::tooltip(
-                            button::custom(icon::from_name(name).size(32).icon())
-                                .padding(8)
-                                .class(cosmic::theme::Button::Icon)
-                                .on_press(Message::PickIcon(name.to_owned())),
-                            text::caption(name),
+                            button::custom(
+                                widget::icon(icon::from_path(found.path.clone()))
+                                    .size(picker::PREVIEW),
+                            )
+                            .padding(8)
+                            .class(cosmic::theme::Button::Icon)
+                            .on_press(Message::PickIcon(found.name.clone())),
+                            text::caption(found.name.as_str()),
                             widget::tooltip::Position::Bottom,
                         )
                         .into()
@@ -844,7 +847,7 @@ fn icon_picker(editor: &Editor) -> El<'_> {
                     parts.push(caption(format!(
                         "The first {} of {} icons. Type to find others.",
                         picker::SHOWN,
-                        names.len()
+                        all.len()
                     )));
                 }
             }
