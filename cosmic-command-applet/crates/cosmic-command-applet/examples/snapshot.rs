@@ -416,9 +416,7 @@ fn editor_icons() -> Editor {
     editor.draft.select(Some(vec![0]));
     editor.picking = Some(Picking::Icon);
     editor.query = "folder".into();
-    editor.icon_names = Some(std::sync::Arc::new(picker::icon_names(
-        &picker::icon_folders(),
-    )));
+    editor.icons = Some(std::sync::Arc::new(picker::theme_icons()));
     editor
 }
 

@@ -87,12 +87,19 @@ pub fn view(editor: &Editor) -> El<'_> {
     ])
     .spacing(8)
     .height(Length::Fill);
-    let mut page = banners(editor);
-    page.push(body.into());
-    widget::column::with_children(page)
-        .spacing(8)
-        .padding([0, 8, 8, 8])
-        .into()
+    let banners = banners(editor);
+    let gap = if banners.is_empty() { 0 } else { 8 };
+    // The banners keep a column of their own so that one coming or going does not move the
+    // body in the widget tree, which would drop the focus of the field being typed in.
+    widget::column::with_children(vec![
+        widget::column::with_children(banners)
+            .spacing(8)
+            .padding([0, 0, gap, 0])
+            .into(),
+        body.into(),
+    ])
+    .padding([0, 8, 8, 8])
+    .into()
 }
 
 /// What needs saying above it all: a change to the file elsewhere, what just happened, and
@@ -802,10 +809,10 @@ fn icon_picker(editor: &Editor) -> El<'_> {
         .spacing(8)
         .into(),
     );
-    match &editor.icon_names {
+    match &editor.icons {
         None => parts.push(caption("Looking for icons…")),
-        Some(names) => {
-            let found = picker::find_icons(names, &editor.query);
+        Some(all) => {
+            let found = picker::find_icons(all, &editor.query);
             if found.is_empty() {
                 parts.push(caption(format!(
                     "No icon has “{}” in its name.",
@@ -815,13 +822,16 @@ fn icon_picker(editor: &Editor) -> El<'_> {
                 let full = found.len() == picker::SHOWN;
                 let icons: Vec<El<'_>> = found
                     .into_iter()
-                    .map(|name| {
+                    .map(|found| {
                         widget::tooltip(
-                            button::custom(icon::from_name(name).size(32).icon())
-                                .padding(8)
-                                .class(cosmic::theme::Button::Icon)
-                                .on_press(Message::PickIcon(name.to_owned())),
-                            text::caption(name),
+                            button::custom(
+                                widget::icon(icon::from_path(found.path.clone()))
+                                    .size(picker::PREVIEW),
+                            )
+                            .padding(8)
+                            .class(cosmic::theme::Button::Icon)
+                            .on_press(Message::PickIcon(found.name.clone())),
+                            text::caption(found.name.as_str()),
                             widget::tooltip::Position::Bottom,
                         )
                         .into()
@@ -837,7 +847,7 @@ fn icon_picker(editor: &Editor) -> El<'_> {
                     parts.push(caption(format!(
                         "The first {} of {} icons. Type to find others.",
                         picker::SHOWN,
-                        names.len()
+                        all.len()
                     )));
                 }
             }
