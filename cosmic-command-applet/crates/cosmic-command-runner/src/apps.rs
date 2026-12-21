@@ -43,16 +43,54 @@ fn find(id: &str) -> Option<DesktopEntry> {
 
 /// The command that starts the application `id`, and where its desktop file is.
 pub fn command(id: &str) -> Result<(Vec<String>, PathBuf), String> {
+    command_with(id, &[])
+}
+
+/// The command that starts the application `id` with `files`, and where its desktop file is.
+/// The files go where its desktop file says (`%f`, `%U` and the like), else at the end.
+pub fn command_with(id: &str, files: &[&str]) -> Result<(Vec<String>, PathBuf), String> {
     let entry = find(id).ok_or_else(|| format!("There is no application {id}."))?;
-    let argv = entry
-        .parse_exec()
-        .map_err(|error| format!("{id} cannot be started: {error}"))?;
+    let argv =
+        argv_with(&entry, files).map_err(|error| format!("{id} cannot be started: {error}"))?;
     Ok((argv, entry.path))
+}
+
+fn argv_with(
+    entry: &DesktopEntry,
+    files: &[&str],
+) -> Result<Vec<String>, freedesktop_desktop_entry::ExecError> {
+    let mut argv = entry.parse_exec_with_uris(files, &[] as &[&str])?;
+    for file in files {
+        if !argv.iter().any(|arg| arg == file) {
+            argv.push((*file).to_owned());
+        }
+    }
+    Ok(argv)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn files_go_where_the_desktop_file_says() {
+        let dir = tempfile::tempdir().unwrap();
+        let argv = |exec: &str| {
+            let path = dir.path().join("t.desktop");
+            std::fs::write(
+                &path,
+                format!("[Desktop Entry]\nType=Application\nName=T\nExec={exec}\n"),
+            )
+            .unwrap();
+            let entry = DesktopEntry::from_path(&path, None::<&[&str]>).unwrap();
+            argv_with(&entry, &["/c/menu.toml"]).unwrap()
+        };
+        assert_eq!(
+            argv("code --new-window %F"),
+            ["code", "--new-window", "/c/menu.toml"]
+        );
+        assert_eq!(argv("gedit"), ["gedit", "/c/menu.toml"]);
+    }
 
     #[test]
     fn a_missing_application_is_told() {

@@ -1043,8 +1043,9 @@ impl App {
             self.menu_error = Some(error.to_string());
             return Task::none();
         }
-        if let Err(error) = open::that_detached(&path) {
-            self.menu_error = Some(format!("Cannot open {}: {error}", path.display()));
+        // In the text editor: browsers claim TOML and would download it.
+        if let Err(error) = cosmic_command_runner::open::open_text(&path, "application/toml") {
+            self.menu_error = Some(error);
             return Task::none();
         }
         self.close_popup()
