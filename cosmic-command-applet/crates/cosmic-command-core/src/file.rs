@@ -676,6 +676,43 @@ live = { command = "nmcli -t -f NAME c show --active | head -1" }
         }
     }
 
+    /// The example in the README is a menu as it should be.
+    #[test]
+    fn the_readme_example_is_read_without_warnings() {
+        let readme = include_str!("../../../README.md");
+        let example = readme
+            .split("```toml\n")
+            .nth(1)
+            .and_then(|rest| rest.split("```").next())
+            .unwrap();
+        let loaded = parse(example).unwrap();
+        assert!(loaded.warnings.is_empty(), "{:?}", loaded.warnings);
+        let labels: Vec<&str> = loaded
+            .menu
+            .items
+            .iter()
+            .map(|item| item.label.as_str())
+            .collect();
+        assert_eq!(
+            labels,
+            [
+                "Projects",
+                "Deploy to staging",
+                "Network",
+                "VPN",
+                "System",
+                "Bookmarks"
+            ]
+        );
+        let kinds: Vec<&str> = loaded
+            .menu
+            .walk()
+            .iter()
+            .map(|item| item.kind_name())
+            .collect();
+        assert_eq!(kinds.len(), 11, "{kinds:?}");
+    }
+
     #[test]
     fn given_ids_are_kept_and_made_ones_left_out() {
         let menu = parse("[[item]]\nid = \"up\"\nlabel = \"Up\"\nrun = \"true\"\n[[item]]\nlabel = \"Down\"\nrun = \"false\"\n")

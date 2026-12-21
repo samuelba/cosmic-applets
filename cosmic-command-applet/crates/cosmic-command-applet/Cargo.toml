@@ -30,5 +30,51 @@ zbus = { version = "6.6", default-features = false, features = ["tokio", "servic
 tempfile.workspace = true
 png = "0.18"
 
+[package.metadata.deb]
+name = "cosmic-command-applet"
+maintainer = "Samuel Bachmann <samuel.bachmann@gmail.com>"
+copyright = "2026, Samuel Bachmann"
+license-file = ["../../../LICENSE", "0"]
+extended-description = """\
+A panel applet for the COSMIC desktop with a menu of your own: commands, toggles, folders, web \
+pages, applications and text to copy, with icons, separators and submenus. It shows how each \
+command went, with its output and a history of runs, notifies when one fails, and opens from a \
+keyboard shortcut. The menu is a TOML file, edited by hand or in the applet's editor window."""
+section = "utils"
+priority = "optional"
+# No revision, so the file is cosmic-command-applet_<version>_<arch>.deb, as the repository expects.
+revision = ""
+depends = "$auto"
+assets = [
+    ["target/release/cosmic-command-applet", "usr/bin/", "755"],
+    ["../../packaging/dev.samuelba.CosmicCommandApplet.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/dev.samuelba.CosmicCommandApplet.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicCommandApplet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCommandApplet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+    ["../../README.md", "usr/share/doc/cosmic-command-applet/", "644"],
+    # The apt repository the applets share, which postinst copies to /etc when it is missing.
+    ["../../../packaging/repo/cosmic-applets.sources", "usr/share/cosmic-command-applet/repo/", "644"],
+    ["../../../packaging/repo/cosmic-applets.asc", "usr/share/cosmic-command-applet/repo/", "644"],
+]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+maintainer-scripts = "../../../target/package/scripts/deb"
+
+[package.metadata.generate-rpm]
+license = "GPL-3.0-only"
+assets = [
+    { source = "target/release/cosmic-command-applet", dest = "/usr/bin/cosmic-command-applet", mode = "755" },
+    { source = "../../packaging/dev.samuelba.CosmicCommandApplet.desktop", dest = "/usr/share/applications/dev.samuelba.CosmicCommandApplet.desktop", mode = "644" },
+    { source = "../../packaging/dev.samuelba.CosmicCommandApplet.metainfo.xml", dest = "/usr/share/metainfo/dev.samuelba.CosmicCommandApplet.metainfo.xml", mode = "644" },
+    { source = "../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicCommandApplet.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.samuelba.CosmicCommandApplet.svg", mode = "644" },
+    { source = "../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCommandApplet-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCommandApplet-symbolic.svg", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/cosmic-command-applet/README.md", mode = "644", doc = true },
+    # The dnf repository the applets share, which %post copies to /etc when it is missing.
+    { source = "../../../packaging/repo/cosmic-applets.repo", dest = "/usr/share/cosmic-command-applet/repo/cosmic-applets.repo", mode = "644" },
+    { source = "../../../packaging/repo/cosmic-applets.asc", dest = "/usr/share/cosmic-command-applet/repo/cosmic-applets.asc", mode = "644" },
+]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+post_install_script = "../../../target/package/scripts/rpm/post"
+post_uninstall_script = "../../../target/package/scripts/rpm/postun"
+
 [lints]
 workspace = true

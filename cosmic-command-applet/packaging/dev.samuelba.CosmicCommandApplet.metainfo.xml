@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>dev.samuelba.CosmicCommandApplet</id>
+  <extends>com.system76.CosmicPanel</extends>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <name>Commands Applet</name>
+  <summary>A menu of your own commands, toggles, folders and pages in the COSMIC panel</summary>
+  <description>
+    <p>
+      A panel applet for the COSMIC desktop with a menu you make yourself: commands, toggles,
+      folders, web pages, applications and text to copy, in submenus and with icons of your
+      choice.
+    </p>
+    <ul>
+      <li>Commands that run in the background or in a terminal, with a question first if you like</li>
+      <li>How each run went: a spinner, the exit code, the output and a history of runs</li>
+      <li>Notifications when a command fails, and when it works if you ask for them</li>
+      <li>Toggles whose state a command checks, and labels that come from a command</li>
+      <li>Submenus, separators with headings, hidden items, and your own order</li>
+      <li>Keyboard use: arrows, Enter, numbers, and typing to find an item at any level</li>
+      <li>A keyboard shortcut that opens the menu</li>
+      <li>An editor window, or a plain TOML file that the menu reloads by itself</li>
+      <li>Checks for new versions and updates itself when installed with the script</li>
+    </ul>
+  </description>
+  <url type="homepage">https://samuelba.dev/cosmic-command-applet</url>
+  <url type="bugtracker">https://github.com/samuelba/cosmic-applets/issues</url>
+  <url type="vcs-browser">https://github.com/samuelba/cosmic-applets/tree/main/cosmic-command-applet</url>
+  <developer id="dev.samuelba">
+    <name>Samuel Bachmann</name>
+  </developer>
+  <provides>
+    <binary>cosmic-command-applet</binary>
+  </provides>
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+</component>

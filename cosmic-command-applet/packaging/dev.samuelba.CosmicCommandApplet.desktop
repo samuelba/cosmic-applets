@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Commands
+GenericName=Commands Applet
+Comment=A menu of your own commands, toggles, folders and pages in the panel
+Exec=cosmic-command-applet
+Icon=dev.samuelba.CosmicCommandApplet-symbolic
+Terminal=false
+Categories=COSMIC;
+Keywords=COSMIC;Applet;Command;Menu;Launcher;Toggle;Script;
+StartupNotify=true
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicShrinkable=true
+X-CosmicHoverPopup=Auto
