@@ -87,12 +87,19 @@ pub fn view(editor: &Editor) -> El<'_> {
     ])
     .spacing(8)
     .height(Length::Fill);
-    let mut page = banners(editor);
-    page.push(body.into());
-    widget::column::with_children(page)
-        .spacing(8)
-        .padding([0, 8, 8, 8])
-        .into()
+    let banners = banners(editor);
+    let gap = if banners.is_empty() { 0 } else { 8 };
+    // The banners keep a column of their own so that one coming or going does not move the
+    // body in the widget tree, which would drop the focus of the field being typed in.
+    widget::column::with_children(vec![
+        widget::column::with_children(banners)
+            .spacing(8)
+            .padding([0, 0, gap, 0])
+            .into(),
+        body.into(),
+    ])
+    .padding([0, 8, 8, 8])
+    .into()
 }
 
 /// What needs saying above it all: a change to the file elsewhere, what just happened, and
