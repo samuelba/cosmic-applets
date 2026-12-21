@@ -5,8 +5,7 @@
 
 ### Bug Fixes
 
-* **command:** use icons the Cosmic and Pop themes ship ([ababad9](https://github.com/samuelba/cosmic-applets/commit/ababad980ce6b930c592d4b2b8c06ffd1f1a3c2d))
-* **command:** use icons the Cosmic and Pop themes ship ([d3cc4d1](https://github.com/samuelba/cosmic-applets/commit/d3cc4d1d2361c0e8655a607b75409604a84a82af))
+* **command:** use icons the Cosmic and Pop themes ship (@samuelba) ([d3cc4d1](https://github.com/samuelba/cosmic-applets/commit/d3cc4d1d2361c0e8655a607b75409604a84a82af))
 
 ## 0.1.0 (2026-12-21)
 
