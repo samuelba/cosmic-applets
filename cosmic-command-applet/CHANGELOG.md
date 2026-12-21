@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-command-applet-v0.1.0...cosmic-command-applet-v0.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **command:** use icons the Cosmic and Pop themes ship (@samuelba) ([d3cc4d1](https://github.com/samuelba/cosmic-applets/commit/d3cc4d1d2361c0e8655a607b75409604a84a82af))
+
 ## 0.1.0 (2026-12-21)
 
 

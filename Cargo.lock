@@ -1123,7 +1123,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-command-applet"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cosmic-applet-terminal",
  "cosmic-applet-update",
@@ -1146,7 +1146,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-command-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "directories",
  "serde",
@@ -1160,7 +1160,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-command-runner"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cosmic-applet-terminal",
  "cosmic-command-core",
