@@ -5,8 +5,7 @@
 
 ### Features
 
-* **command:** show the editor's messages as toasts instead of banners ([8791160](https://github.com/samuelba/cosmic-applets/commit/87911608bede1e3bd36e57ead8d7ab640c656f28))
-* **command:** show the editor's messages as toasts instead of banners ([5773c65](https://github.com/samuelba/cosmic-applets/commit/5773c659f451140781456d40f6f78ea89ca7afd1))
+* **command:** show the editor's messages as toasts instead of banners (@samuelba) ([5773c65](https://github.com/samuelba/cosmic-applets/commit/5773c659f451140781456d40f6f78ea89ca7afd1))
 
 ## [0.1.2](https://github.com/samuelba/cosmic-applets/compare/cosmic-command-applet-v0.1.1...cosmic-command-applet-v0.1.2) (2026-12-21)
 
