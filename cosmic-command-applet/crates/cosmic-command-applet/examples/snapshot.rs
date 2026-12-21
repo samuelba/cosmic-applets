@@ -1,5 +1,5 @@
-//! Draws the popup and the panel button without a window, from a made-up menu, and saves them
-//! as pictures to look at:
+//! Draws the popup, the panel button and the editor without a window, from a made-up menu, and
+//! saves them as pictures to look at:
 //!
 //! ```sh
 //! cargo run -p cosmic-command-applet --example snapshot -- /tmp/command-snapshots
@@ -8,6 +8,7 @@
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use cosmic::Application as _;
 use cosmic::iced::core::renderer::{Headless, Style};
 use cosmic::iced::core::{Event as UiEvent, clipboard, mouse, window};
 use cosmic::iced::runtime::user_interface::{Cache, UserInterface};
@@ -15,6 +16,9 @@ use cosmic::iced::{Background, Border, Color, Length, Size};
 use cosmic::widget;
 use cosmic_command_applet::app::{App, Message, Page};
 use cosmic_command_applet::config::Config;
+use cosmic_command_applet::editor::draft::{Change, Text};
+use cosmic_command_applet::editor::picker::{self, Picking};
+use cosmic_command_applet::editor::{self, Editor, Trial};
 use cosmic_command_applet::icons::Look;
 use cosmic_command_applet::view;
 use cosmic_command_core::{
@@ -22,6 +26,7 @@ use cosmic_command_core::{
 };
 
 const POPUP_WIDTH: f32 = 360.0;
+const EDITOR: Size = Size::new(980.0, 700.0);
 const MAX_HEIGHT: f32 = 1600.0;
 const SCALE: f32 = 2.0;
 
@@ -261,20 +266,19 @@ fn empty() -> App {
 
 /// Draws an element at twice its size, as tall as it needs to be, and returns the pixels with
 /// their width and height.
-fn draw(element: Element<'_>, theme: &cosmic::Theme) -> (Vec<u8>, u32, u32) {
+fn draw<M>(
+    element: cosmic::Element<'_, M>,
+    theme: &cosmic::Theme,
+    size: Size,
+) -> (Vec<u8>, u32, u32) {
     let mut renderer = futures::executor::block_on(<cosmic::Renderer as Headless>::new(
         cosmic::font::default(),
         14.0.into(),
         None,
     ))
     .expect("a renderer that needs no window");
-    let mut interface = UserInterface::build(
-        element,
-        Size::new(POPUP_WIDTH, MAX_HEIGHT),
-        Cache::default(),
-        &mut renderer,
-    );
-    let mut messages: Vec<Message> = Vec::new();
+    let mut interface = UserInterface::build(element, size, Cache::default(), &mut renderer);
+    let mut messages: Vec<M> = Vec::new();
     let redraw = UiEvent::Window(window::Event::RedrawRequested(std::time::Instant::now()));
     let _ = interface.update(
         &[redraw],
@@ -296,8 +300,8 @@ fn draw(element: Element<'_>, theme: &cosmic::Theme) -> (Vec<u8>, u32, u32) {
     );
     #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
     let (width, height) = (
-        (POPUP_WIDTH * SCALE).round() as u32,
-        (MAX_HEIGHT * SCALE).round() as u32,
+        (size.width * SCALE).round() as u32,
+        (size.height * SCALE).round() as u32,
     );
     let pixels = renderer.screenshot(Size::new(width, height), SCALE, Color::TRANSPARENT);
     let drawn: Vec<u8> = pixels
@@ -321,7 +325,7 @@ fn save(path: &Path, (pixels, width, height): &(Vec<u8>, u32, u32)) -> std::io::
 }
 
 /// The content as the panel frames it.
-fn framed(content: Element<'_>, width: Length) -> Element<'_> {
+fn framed<M: 'static>(content: cosmic::Element<'_, M>, width: Length) -> cosmic::Element<'_, M> {
     widget::container(content)
         .width(width)
         .style(|theme: &cosmic::Theme| {
@@ -361,6 +365,85 @@ fn bars() -> Element<'static> {
     widget::Column::with_children([row(true), row(false)]).into()
 }
 
+fn editor() -> Editor {
+    let path = Path::new("/home/you/.config/cosmic-command-applet/menu.toml").to_owned();
+    Editor::with_menu(cosmic::app::Core::default(), menu(), Some(path))
+}
+
+/// The editor on the command that failed, with its variables and a try.
+fn editor_command() -> Editor {
+    let mut editor = editor();
+    editor.draft.select(Some(vec![3]));
+    for (row, (key, value)) in [("REGISTRY", "registry.local"), ("TAG", "1.4.2")]
+        .into_iter()
+        .enumerate()
+    {
+        editor.draft.change(Change::AddEnv);
+        editor
+            .draft
+            .change(Change::Text(Text::EnvKey(row), key.into()));
+        editor
+            .draft
+            .change(Change::Text(Text::EnvValue(row), value.into()));
+    }
+    editor.tried = Some((
+        vec![3],
+        Trial::Item,
+        "Failed with 2 · 4.3 s\nerror: the registry answered 401 Unauthorized".into(),
+    ));
+    editor
+}
+
+/// The editor on the toggle with a live label, after its check was tested.
+fn editor_toggle() -> Editor {
+    let mut editor = editor();
+    editor.draft.select(Some(vec![5]));
+    editor.tried = Some((vec![5], Trial::Check, "On: the check ends with 0.".into()));
+    editor
+}
+
+/// The editor adding an item to a submenu.
+fn editor_adding() -> Editor {
+    let mut editor = editor();
+    editor.draft.select(Some(vec![8, 3]));
+    editor.adding = true;
+    editor
+}
+
+/// The icon picker, with this computer's icons.
+fn editor_icons() -> Editor {
+    let mut editor = editor();
+    editor.draft.select(Some(vec![0]));
+    editor.picking = Some(Picking::Icon);
+    editor.query = "folder".into();
+    editor.icon_names = Some(std::sync::Arc::new(picker::icon_names(
+        &picker::icon_folders(),
+    )));
+    editor
+}
+
+/// The editor's window: its header's buttons over what it shows.
+fn window(editor: &Editor) -> cosmic::Element<'_, editor::Message> {
+    let mut header = vec![
+        widget::text::heading("Edit the menu")
+            .width(Length::Fill)
+            .into(),
+    ];
+    header.extend(editor.header_end());
+    let content = widget::Column::with_children([
+        widget::Row::with_children(header)
+            .spacing(8)
+            .padding(8)
+            .align_y(cosmic::iced::Alignment::Center)
+            .into(),
+        editor.view(),
+    ]);
+    framed(
+        widget::container(content).height(Length::Fill).into(),
+        Length::Fill,
+    )
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let folder = std::env::args()
         .nth(1)
@@ -379,6 +462,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ("broken", broken()),
         ("empty", empty()),
     ];
+    let editors = [
+        ("command", editor_command()),
+        ("toggle", editor_toggle()),
+        ("adding", editor_adding()),
+        ("icons", editor_icons()),
+    ];
     for (shade, theme) in [
         ("dark", cosmic::Theme::dark()),
         ("light", cosmic::Theme::light()),
@@ -386,13 +475,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         for (name, app) in &pictures {
             save(
                 &folder.join(format!("{name}-{shade}.png")),
-                &draw(framed(view::popup(app), Length::Fixed(POPUP_WIDTH)), &theme),
+                &draw(
+                    framed(view::popup(app), Length::Fixed(POPUP_WIDTH)),
+                    &theme,
+                    Size::new(POPUP_WIDTH, MAX_HEIGHT),
+                ),
             )?;
         }
         save(
             &folder.join(format!("panel-{shade}.png")),
-            &draw(bars(), &theme),
+            &draw(bars(), &theme, Size::new(POPUP_WIDTH, MAX_HEIGHT)),
         )?;
+        for (name, editor) in &editors {
+            save(
+                &folder.join(format!("editor-{name}-{shade}.png")),
+                &draw(window(editor), &theme, EDITOR),
+            )?;
+        }
     }
     println!("saved to {}", folder.display());
     Ok(())

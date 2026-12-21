@@ -1,9 +1,11 @@
-//! A COSMIC panel applet with a menu of your own commands.
+//! A COSMIC panel applet with a menu of your own commands. `--edit [file]` opens the window that
+//! edits the menu.
 
-use cosmic_command_applet::app;
+use cosmic_command_applet::{app, editor};
 
 fn main() -> cosmic::iced::Result {
-    let first = std::env::args().nth(1);
+    let mut args = std::env::args().skip(1);
+    let first = args.next();
     // The installer reads the version this way, without starting the applet.
     if first.as_deref() == Some("--version") {
         println!("{} {}", app::APPLET.name, app::APPLET.version);
@@ -16,5 +18,8 @@ fn main() -> cosmic::iced::Result {
         )
         .with_writer(std::io::stderr)
         .init();
+    if first.as_deref() == Some("--edit") {
+        return editor::run(args.next().map(std::path::PathBuf::from));
+    }
     cosmic::applet::run::<app::App>(())
 }

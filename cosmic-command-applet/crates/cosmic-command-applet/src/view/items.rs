@@ -2,12 +2,12 @@
 
 use cosmic::applet::padded_control;
 use cosmic::iced::Length;
-use cosmic::widget::{self, icon, space, text, toggler};
-use cosmic_command_core::{Icon, Item, Kind, Open};
+use cosmic::widget::{self, space, text, toggler};
+use cosmic_command_core::{Item, Kind};
 
 use super::{
     El, ICON, caption_line, column, dismissable, heading_row, icon_button, indented, line,
-    menu_row, named_icon, note, row, section_heading, settings, tinted, tinted_icon, two_lines,
+    menu_row, named_icon, note, row, section_heading, settings, tinted_icon, two_lines,
 };
 use crate::app::{App, Message, Page};
 
@@ -101,32 +101,7 @@ fn search_row(app: &App) -> El<'_> {
 
 /// The icon an item shows: its own, or one for what it does.
 fn item_icon(item: &Item) -> El<'static> {
-    match &item.icon {
-        Some(Icon::File(_)) => match item.icon.as_ref().and_then(Icon::path) {
-            Some(path) => widget::icon(icon::from_path(path)).size(ICON).into(),
-            None => space::horizontal().width(f32::from(ICON)).into(),
-        },
-        Some(Icon::Name(name)) => {
-            let symbol = icon::from_name(name.clone()).size(ICON).icon();
-            match item.tint {
-                Some(tint) => symbol.class(tinted(tint)).into(),
-                None => symbol.into(),
-            }
-        }
-        None => {
-            let name = match &item.kind {
-                Kind::Command(_) => "system-run-symbolic",
-                Kind::Open(Open::Url(_)) => "web-browser-symbolic",
-                Kind::Open(Open::Path(_)) => "folder-symbolic",
-                Kind::Open(Open::App(_)) => "application-x-executable-symbolic",
-                Kind::Open(Open::Copy(_)) => "edit-copy-symbolic",
-                Kind::Toggle(_) => "emblem-system-symbolic",
-                Kind::Submenu { .. } => "view-list-symbolic",
-                Kind::Separator => return space::horizontal().width(f32::from(ICON)).into(),
-            };
-            tinted_icon(name, item.tint)
-        }
-    }
+    crate::icons::item_icon(item, ICON)
 }
 
 /// What stands at the end of an item's row: a switch, a way into a submenu, or what is going on.

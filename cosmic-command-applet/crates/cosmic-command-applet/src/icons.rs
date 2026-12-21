@@ -1,8 +1,11 @@
 //! The applet's own icons: a menu under a prompt in the panel, with a dot while commands run and
 //! a mark when one failed.
 
-use cosmic::widget::icon;
-use cosmic_command_core::Tint;
+use std::rc::Rc;
+
+use cosmic::Element;
+use cosmic::widget::{self, icon, space};
+use cosmic_command_core::{Icon, Item, Kind, Open, Tint};
 
 const IDLE: &[u8] = include_bytes!("../icons/idle-symbolic.svg");
 const RUNNING: &[u8] = include_bytes!("../icons/running-symbolic.svg");
@@ -33,6 +36,53 @@ pub fn panel(look: Look, chosen: &str) -> icon::Handle {
         icon::from_svg_bytes(svg(look)).symbolic(true)
     } else {
         icon::from_name(chosen).handle()
+    }
+}
+
+/// The svg style that paints a symbolic icon in `tint`.
+pub fn tinted(tint: Tint) -> cosmic::theme::Svg {
+    cosmic::theme::Svg::Custom(Rc::new(move |theme| cosmic::iced::widget::svg::Style {
+        color: Some(color(theme, tint)),
+    }))
+}
+
+/// A symbolic icon of the theme, painted in `tint`.
+pub fn tinted_icon<'a, M: 'a>(name: &str, tint: Option<Tint>, size: u16) -> Element<'a, M> {
+    let symbol = icon::from_name(name.to_owned()).size(size).icon();
+    match tint {
+        Some(tint) => symbol.class(tinted(tint)).into(),
+        None => symbol.into(),
+    }
+}
+
+/// The icon of the theme an item of this kind shows when it names none.
+pub fn kind_icon(kind: &Kind) -> Option<&'static str> {
+    Some(match kind {
+        Kind::Command(_) => "system-run-symbolic",
+        Kind::Open(Open::Url(_)) => "web-browser-symbolic",
+        Kind::Open(Open::Path(_)) => "folder-symbolic",
+        Kind::Open(Open::App(_)) => "application-x-executable-symbolic",
+        Kind::Open(Open::Copy(_)) => "edit-copy-symbolic",
+        Kind::Toggle(_) => "emblem-system-symbolic",
+        Kind::Submenu { .. } => "view-list-symbolic",
+        Kind::Separator => return None,
+    })
+}
+
+/// An item's icon: the one it names, a file, or the one of its kind; room for one when it has
+/// none, so labels line up.
+pub fn item_icon<'a, M: 'a>(item: &Item, size: u16) -> Element<'a, M> {
+    let blank = || space::horizontal().width(f32::from(size)).into();
+    match &item.icon {
+        Some(Icon::File(_)) => match item.icon.as_ref().and_then(Icon::path) {
+            Some(path) => widget::icon(icon::from_path(path)).size(size).into(),
+            None => blank(),
+        },
+        Some(Icon::Name(name)) => tinted_icon(name, item.tint, size),
+        None => match kind_icon(&item.kind) {
+            Some(name) => tinted_icon(name, item.tint, size),
+            None => blank(),
+        },
     }
 }
 

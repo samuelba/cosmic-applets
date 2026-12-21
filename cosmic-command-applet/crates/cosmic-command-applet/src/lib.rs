@@ -4,6 +4,7 @@
 pub mod app;
 pub mod config;
 mod desktop;
+pub mod editor;
 pub mod icons;
 mod menu_watch;
 pub mod view;

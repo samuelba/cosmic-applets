@@ -6,8 +6,6 @@ mod menu_row;
 pub mod panel;
 mod settings;
 
-use std::rc::Rc;
-
 use cosmic::Element;
 use cosmic::applet::padded_control;
 use cosmic::iced::{Alignment, Length};
@@ -106,19 +104,10 @@ fn named_icon(name: &str) -> El<'static> {
 
 /// A symbolic icon of the theme, painted in `tint`.
 fn tinted_icon(name: &str, tint: Option<Tint>) -> El<'static> {
-    let symbol = icon::from_name(name.to_owned()).size(ICON).icon();
-    match tint {
-        Some(tint) => symbol.class(tinted(tint)).into(),
-        None => symbol.into(),
-    }
+    icons::tinted_icon(name, tint, ICON)
 }
 
-/// The svg style that paints a symbolic icon in `tint`.
-pub fn tinted(tint: Tint) -> cosmic::theme::Svg {
-    cosmic::theme::Svg::Custom(Rc::new(move |theme| cosmic::iced::widget::svg::Style {
-        color: Some(icons::color(theme, tint)),
-    }))
-}
+pub use icons::tinted;
 
 /// A small button with an icon and a tooltip, which does nothing while `message` is `None`.
 fn icon_button(name: &str, tooltip: &'static str, message: Option<Message>) -> El<'static> {
