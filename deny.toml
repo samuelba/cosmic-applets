@@ -49,6 +49,11 @@ expression = "MPL-2.0"
 license-files = []
 
 [[licenses.clarify]]
+crate = "cosmic-settings-config"
+expression = "MPL-2.0"
+license-files = []
+
+[[licenses.clarify]]
 crate = "cosmic-theme"
 expression = "MPL-2.0"
 license-files = []

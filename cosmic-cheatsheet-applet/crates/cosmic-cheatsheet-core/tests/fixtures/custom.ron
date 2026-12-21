@@ -1,0 +1,7 @@
+{
+    (modifiers: [Super], key: "f"): Disable,
+    (modifiers: [Ctrl, Shift], key: "Menu"): System(Screenshot),
+    (modifiers: [Super, Ctrl, Shift], key: "s", description: Some("Kirie Screenshot")): Spawn("kirie capture"),
+    (modifiers: [], key: "F12", description: Some("Dropshade")): Spawn("dropshade toggle"),
+    (modifiers: [Super], key: "y"): System(Terminal),
+}

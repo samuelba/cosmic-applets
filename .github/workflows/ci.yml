@@ -68,7 +68,7 @@ jobs:
           --package cosmic-applet-secrets --package cosmic-container-core
           --package cosmic-container-engine --package cosmic-applet-notice
           --package cosmic-applet-terminal --package cosmic-command-core
-          --package cosmic-command-runner
+          --package cosmic-command-runner --package cosmic-cheatsheet-core
 
   deny:
     runs-on: ubuntu-latest

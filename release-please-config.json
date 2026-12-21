@@ -106,6 +106,20 @@
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-command-core')].version" },
         { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-command-runner')].version" }
       ]
+    },
+    "cosmic-cheatsheet-applet": {
+      "release-type": "simple",
+      "component": "cosmic-cheatsheet-applet",
+      "package-name": "cosmic-cheatsheet-applet",
+      "initial-version": "0.1.0",
+      "changelog-path": "CHANGELOG.md",
+      "additional-paths": ["common"],
+      "extra-files": [
+        { "type": "toml", "path": "crates/cosmic-cheatsheet-applet/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "crates/cosmic-cheatsheet-core/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-cheatsheet-applet')].version" },
+        { "type": "toml", "path": "/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='cosmic-cheatsheet-core')].version" }
+      ]
     }
   }
 }

@@ -20,6 +20,7 @@ folder and is released, packaged and updated on its own.
 | [COSMIC Syncthing applet](cosmic-syncthing-applet) | Syncthing's folders and devices on this computer and other servers: pause, resume and rescan from the panel, with API keys in the keyring | `curl -fsSL https://samuelba.dev/cosmic-syncthing-applet/install.sh \| sh` |
 | [COSMIC containers applet](cosmic-container-applet) | Distroboxes, compose stacks and containers of Docker and Podman: start, stop, open a shell or the logs, see ports, CPU and memory, and hear when one crashes | `curl -fsSL https://samuelba.dev/cosmic-container-applet/install.sh \| sh` |
 | [COSMIC command applet](cosmic-command-applet) | A menu of your own commands, toggles, folders, pages and applications: see how each command went, with its output and a history, hear when one fails, and open the menu from a keyboard shortcut | `curl -fsSL https://samuelba.dev/cosmic-command-applet/install.sh \| sh` |
+| [COSMIC cheat sheet applet](cosmic-cheatsheet-applet) | COSMIC's keyboard shortcuts as a cheat sheet: find one by name or by keys, change, add and remove keys with a question before keys are taken, add commands of your own, and keep notes on other apps' shortcuts | `curl -fsSL https://samuelba.dev/cosmic-cheatsheet-applet/install.sh \| sh` |
 
 ## Layout
 

@@ -28,6 +28,9 @@ cosmic-container-core = { path = "cosmic-container-applet/crates/cosmic-containe
 cosmic-container-engine = { path = "cosmic-container-applet/crates/cosmic-container-engine" }
 cosmic-command-core = { path = "cosmic-command-applet/crates/cosmic-command-core" }
 cosmic-command-runner = { path = "cosmic-command-applet/crates/cosmic-command-runner" }
+cosmic-cheatsheet-core = { path = "cosmic-cheatsheet-applet/crates/cosmic-cheatsheet-core" }
+cosmic-settings-config = { git = "https://github.com/pop-os/cosmic-settings-daemon", rev = "ce59aedbff6b427094cfee094d9baaf76263967a" }
+nucleo-matcher = "0.3"
 anyhow = "1"
 bytes = "1"
 http-body-util = "0.1"

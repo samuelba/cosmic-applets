@@ -1,0 +1,21 @@
+[package]
+name = "cosmic-cheatsheet-core"
+description = "COSMIC's keyboard shortcuts as a cheat sheet: names, categories, search and edits"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-settings-config.workspace = true
+nucleo-matcher.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+ron = "0.12"
+
+[lints]
+workspace = true

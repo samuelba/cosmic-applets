@@ -1,0 +1,81 @@
+[package]
+name = "cosmic-cheatsheet-applet"
+description = "A COSMIC panel applet with a cheat sheet of the keyboard shortcuts, to find and change them"
+version = "0.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cosmic-applet-update.workspace = true
+cosmic = { package = "libcosmic", git = "https://github.com/pop-os/libcosmic.git", rev = "3df407f4374df36ef661674879ac75868f9a980f", default-features = false, features = ["applet", "applet-token", "wayland", "tokio", "xdg-portal"] }
+cosmic-cheatsheet-core.workspace = true
+cosmic-settings-config.workspace = true
+futures.workspace = true
+notify-rust = { version = "4", default-features = false, features = ["z"] }
+open = "5"
+semver = "1"
+serde.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+zbus = { version = "6.6", default-features = false, features = ["tokio", "service"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+png = "0.18"
+ron = "0.12"
+tokio = { workspace = true, features = ["process"] }
+
+[package.metadata.deb]
+name = "cosmic-cheatsheet-applet"
+maintainer = "Samuel Bachmann <samuel.bachmann@gmail.com>"
+copyright = "2026, Samuel Bachmann"
+license-file = ["../../../LICENSE", "0"]
+extended-description = """\
+A panel applet for the COSMIC desktop with a cheat sheet of the keyboard shortcuts that apply on \
+this computer: COSMIC's own, the ones you changed, your custom commands, and notes about the \
+shortcuts of other apps. Search them by name or by keys, change, add and remove keys with a \
+question before keys are taken from another shortcut, add commands of your own, and open the \
+sheet from a keyboard shortcut."""
+section = "utils"
+priority = "optional"
+# No revision, so the file is cosmic-cheatsheet-applet_<version>_<arch>.deb, as the repository expects.
+revision = ""
+depends = "$auto"
+assets = [
+    ["target/release/cosmic-cheatsheet-applet", "usr/bin/", "755"],
+    ["../../packaging/dev.samuelba.CosmicCheatsheetApplet.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/dev.samuelba.CosmicCheatsheetApplet.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicCheatsheetApplet.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+    ["../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCheatsheetApplet-symbolic.svg", "usr/share/icons/hicolor/symbolic/apps/", "644"],
+    ["../../README.md", "usr/share/doc/cosmic-cheatsheet-applet/", "644"],
+    # The apt repository the applets share, which postinst copies to /etc when it is missing.
+    ["../../../packaging/repo/cosmic-applets.sources", "usr/share/cosmic-cheatsheet-applet/repo/", "644"],
+    ["../../../packaging/repo/cosmic-applets.asc", "usr/share/cosmic-cheatsheet-applet/repo/", "644"],
+]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+maintainer-scripts = "../../../target/package/scripts/deb"
+
+[package.metadata.generate-rpm]
+license = "GPL-3.0-only"
+assets = [
+    { source = "target/release/cosmic-cheatsheet-applet", dest = "/usr/bin/cosmic-cheatsheet-applet", mode = "755" },
+    { source = "../../packaging/dev.samuelba.CosmicCheatsheetApplet.desktop", dest = "/usr/share/applications/dev.samuelba.CosmicCheatsheetApplet.desktop", mode = "644" },
+    { source = "../../packaging/dev.samuelba.CosmicCheatsheetApplet.metainfo.xml", dest = "/usr/share/metainfo/dev.samuelba.CosmicCheatsheetApplet.metainfo.xml", mode = "644" },
+    { source = "../../packaging/icons/hicolor/scalable/apps/dev.samuelba.CosmicCheatsheetApplet.svg", dest = "/usr/share/icons/hicolor/scalable/apps/dev.samuelba.CosmicCheatsheetApplet.svg", mode = "644" },
+    { source = "../../packaging/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCheatsheetApplet-symbolic.svg", dest = "/usr/share/icons/hicolor/symbolic/apps/dev.samuelba.CosmicCheatsheetApplet-symbolic.svg", mode = "644" },
+    { source = "../../README.md", dest = "/usr/share/doc/cosmic-cheatsheet-applet/README.md", mode = "644", doc = true },
+    # The dnf repository the applets share, which %post copies to /etc when it is missing.
+    { source = "../../../packaging/repo/cosmic-applets.repo", dest = "/usr/share/cosmic-cheatsheet-applet/repo/cosmic-applets.repo", mode = "644" },
+    { source = "../../../packaging/repo/cosmic-applets.asc", dest = "/usr/share/cosmic-cheatsheet-applet/repo/cosmic-applets.asc", mode = "644" },
+]
+# Rendered from packaging/repo/scripts by scripts/package.sh.
+post_install_script = "../../../target/package/scripts/rpm/post"
+post_uninstall_script = "../../../target/package/scripts/rpm/postun"
+
+[lints]
+workspace = true
