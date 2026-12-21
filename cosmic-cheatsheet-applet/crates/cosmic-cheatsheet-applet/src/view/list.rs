@@ -2,13 +2,14 @@
 
 use cosmic::applet::padded_control;
 use cosmic::iced::Length;
+use cosmic::iced::widget::{rich_text, span};
 use cosmic::widget::{self, text};
-use cosmic_cheatsheet_core::search::Query;
+use cosmic_cheatsheet_core::search::{Highlighter, Query};
 use cosmic_cheatsheet_core::{Category, Entry};
 
 use super::{
-    El, caps, caption_line, column, dismissable, edit, icon_button, keys_text, line, menu_row, row,
-    search_id, section_heading, settings, tinted_icon,
+    El, caption_line, column, dismissable, edit, icon_button, keys_text, line, lit_caps, menu_row,
+    row, search_id, section_heading, settings, tinted_icon,
 };
 use crate::app::{App, Message, Page};
 use crate::icons::{self, Tint};
@@ -32,6 +33,7 @@ pub(super) fn page(app: &App) -> El<'_> {
     let custom_shown = !searching && !app.config.is_hidden(&Category::Custom.key());
     let mut section: Option<&Category> = None;
     let mut new_shortcut_done = !custom_shown;
+    let mut highlighter = Highlighter::new(&app.query);
     for (place, &index) in visible.iter().enumerate() {
         let entry = &app.entries[index];
         if !searching && section != Some(&entry.category) {
@@ -45,7 +47,11 @@ pub(super) fn page(app: &App) -> El<'_> {
             section = Some(&entry.category);
             items.push(section_heading(entry.category.title()));
         }
-        items.push(entry_row(entry, Some(place) == app.highlight));
+        items.push(entry_row(
+            entry,
+            &mut highlighter,
+            Some(place) == app.highlight,
+        ));
         if app.unfolded.as_ref() == Some(&entry.source) {
             items.extend(edit::rows(app, entry));
         }
@@ -92,9 +98,10 @@ fn is_free(app: &App, binding: &cosmic_cheatsheet_core::Binding) -> bool {
     binding.key.is_some() && app.bound_to(binding).is_none()
 }
 
-/// An entry: its name, a dot when it differs from COSMIC's, and its first keys.
-fn entry_row(entry: &Entry, highlighted: bool) -> El<'_> {
-    let mut parts: Vec<El<'_>> = vec![text::body(entry.name.as_str()).width(Length::Fill).into()];
+/// An entry: its name, a dot when it differs from COSMIC's, and the keys the search matched best,
+/// or its first, with what the search matched in the accent colour.
+fn entry_row<'a>(entry: &'a Entry, highlighter: &mut Highlighter, highlighted: bool) -> El<'a> {
+    let mut parts: Vec<El<'a>> = vec![name(entry, &highlighter.name(entry))];
     if entry.modified {
         parts.push(
             widget::tooltip(
@@ -107,12 +114,11 @@ fn entry_row(entry: &Entry, highlighted: bool) -> El<'_> {
             .into(),
         );
     }
-    let mut active = entry.active_keys();
-    match active.next() {
-        Some(keys) => parts.push(caps(keys)),
+    match highlighter.keys(entry) {
+        Some((keys, lit)) => parts.push(lit_caps(keys, &lit)),
         None => parts.push(text::caption("No keys").into()),
     }
-    let more = active.count();
+    let more = entry.active_keys().count().saturating_sub(1);
     if more > 0 {
         parts.push(text::caption(format!("+{more}")).into());
     }
@@ -121,6 +127,46 @@ fn entry_row(entry: &Entry, highlighted: bool) -> El<'_> {
         Message::Unfold(entry.source.clone()),
         highlighted,
     )
+}
+
+fn name<'a>(entry: &'a Entry, lit: &[usize]) -> El<'a> {
+    if lit.is_empty() {
+        return text::body(entry.name.as_str()).width(Length::Fill).into();
+    }
+    let accent: cosmic::iced::Color = cosmic::theme::active().cosmic().accent_text_color().into();
+    let mut spans = Vec::new();
+    let mut piece = String::new();
+    let mut piece_lit = false;
+    for (at, letter) in entry.name.chars().enumerate() {
+        let letter_lit = lit.binary_search(&at).is_ok();
+        if letter_lit != piece_lit && !piece.is_empty() {
+            spans.push(name_span(std::mem::take(&mut piece), piece_lit, accent));
+        }
+        piece_lit = letter_lit;
+        piece.push(letter);
+    }
+    spans.push(name_span(piece, piece_lit, accent));
+    rich_text(spans)
+        .size(14)
+        .line_height(cosmic::iced::widget::text::LineHeight::Absolute(
+            21.0.into(),
+        ))
+        .font(cosmic::font::default())
+        .width(Length::Fill)
+        .into()
+}
+
+fn name_span(
+    piece: String,
+    lit: bool,
+    accent: cosmic::iced::Color,
+) -> cosmic::iced::widget::text::Span<'static, (), cosmic::font::Font> {
+    let piece = span(piece);
+    if lit {
+        piece.color(accent).font(cosmic::font::bold())
+    } else {
+        piece
+    }
 }
 
 fn new_shortcut_row() -> El<'static> {

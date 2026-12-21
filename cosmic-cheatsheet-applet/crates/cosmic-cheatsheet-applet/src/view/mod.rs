@@ -89,14 +89,29 @@ pub fn overlay(app: &App) -> El<'_> {
 }
 
 /// One key as a key cap.
-fn cap(label: String, faded: bool) -> El<'static> {
+#[derive(Clone, Copy)]
+enum Look {
+    Plain,
+    /// A removed key.
+    Faded,
+    /// A key the search matched.
+    Lit,
+}
+
+fn cap(label: String, look: Look) -> El<'static> {
     widget::container(text::caption(label))
         .padding([1, 6])
         .style(move |theme: &cosmic::Theme| {
             let cosmic = theme.cosmic();
             let mut color: Color = cosmic.on_bg_component_color().into();
-            if faded {
-                color.a = 0.5;
+            let mut edge: Color = cosmic.bg_component_divider().into();
+            match look {
+                Look::Plain => {}
+                Look::Faded => color.a = 0.5,
+                Look::Lit => {
+                    color = cosmic.accent_text_color().into();
+                    edge = cosmic.accent_color().into();
+                }
             }
             widget::container::Style {
                 text_color: Some(color),
@@ -104,7 +119,7 @@ fn cap(label: String, faded: bool) -> El<'static> {
                 border: Border {
                     radius: cosmic.corner_radii.radius_s.into(),
                     width: 1.0,
-                    color: cosmic.bg_component_divider().into(),
+                    color: edge,
                 },
                 ..widget::container::Style::default()
             }
@@ -121,12 +136,27 @@ fn cap_row(parts: Vec<El<'static>>) -> El<'static> {
 
 /// Key caps for keys, a step after another for a sequence.
 fn caps(keys: &Keys) -> El<'static> {
+    lit_caps(keys, &[])
+}
+
+/// Key caps for keys, with those `lit` says the search matched in the accent colour.
+fn lit_caps(keys: &Keys, lit: &[bool]) -> El<'static> {
+    let mut lit = lit.iter().copied();
     let mut parts: Vec<El<'static>> = Vec::new();
     for (index, step) in keys.steps.iter().enumerate() {
         if index > 0 {
             parts.push(text::caption("then").into());
         }
-        parts.extend(step.iter().map(|key| cap(key.clone(), keys.disabled)));
+        for key in step {
+            let look = if keys.disabled {
+                Look::Faded
+            } else if lit.next().unwrap_or(false) {
+                Look::Lit
+            } else {
+                Look::Plain
+            };
+            parts.push(cap(key.clone(), look));
+        }
     }
     cap_row(parts)
 }
@@ -135,7 +165,7 @@ fn binding_caps(binding: &Binding) -> El<'static> {
     cap_row(
         names::key_labels(binding)
             .into_iter()
-            .map(|key| cap(key, false))
+            .map(|key| cap(key, Look::Plain))
             .collect(),
     )
 }

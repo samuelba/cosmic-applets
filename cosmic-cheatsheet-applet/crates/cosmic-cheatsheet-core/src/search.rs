@@ -2,13 +2,14 @@
 //!
 //! A query with a `+`, or a lone modifier, is keys: `Super+Shift` lists every binding that holds
 //! at least Super and Shift. Any other query is matched fuzzily against the name, the category,
-//! the keys and the command, and entries whose name contains it rank first.
+//! the keys and the command, and entries whose name contains it rank first. A [`Highlighter`]
+//! says which letters of a name and which key caps a query matched.
 
 use cosmic_settings_config::shortcuts::Binding;
 use nucleo_matcher::pattern::{CaseMatching, Normalization, Pattern};
 use nucleo_matcher::{Config, Matcher, Utf32Str};
 
-use crate::model::Entry;
+use crate::model::{Entry, Keys};
 use crate::names;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -164,4 +165,164 @@ enum Tier {
     Anywhere,
     FuzzyName,
     FuzzyAnywhere,
+}
+
+/// What a query matched in the entries it found: letters of their names and caps of their keys.
+pub struct Highlighter {
+    query: Query,
+    pattern: Pattern,
+    /// The text query in lower case, a character for each character.
+    needle: Vec<char>,
+    /// The key caps the words of a text query name, such as `Super` for `win`.
+    words: Vec<String>,
+    matcher: Matcher,
+    buffer: Vec<char>,
+    indices: Vec<u32>,
+}
+
+impl std::fmt::Debug for Highlighter {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Highlighter")
+            .field("query", &self.query)
+            .finish_non_exhaustive()
+    }
+}
+
+impl Highlighter {
+    pub fn new(query: &str) -> Self {
+        let query = parse(query);
+        let text = match &query {
+            Query::Text(text) => text.as_str(),
+            Query::All | Query::Keys(_) => "",
+        };
+        Self {
+            pattern: Pattern::parse(text, CaseMatching::Ignore, Normalization::Smart),
+            needle: lower(text),
+            words: text.split_whitespace().map(names::normalize_key).collect(),
+            query,
+            matcher: Matcher::new(Config::DEFAULT),
+            buffer: Vec::new(),
+            indices: Vec::new(),
+        }
+    }
+
+    /// The positions of the characters of the entry's name that the query matched: where the
+    /// name holds the query, or fuzzily when nothing else of the entry holds it.
+    pub fn name(&mut self, entry: &Entry) -> Vec<usize> {
+        if !matches!(self.query, Query::Text(_)) {
+            return Vec::new();
+        }
+        if let Some(start) = find(&lower(&entry.name), &self.needle) {
+            return (start..start + self.needle.len()).collect();
+        }
+        if find(&lower(&haystack(entry)), &self.needle).is_some() {
+            return Vec::new();
+        }
+        self.indices.clear();
+        let name = Utf32Str::new(&entry.name, &mut self.buffer);
+        if self
+            .pattern
+            .indices(name, &mut self.matcher, &mut self.indices)
+            .is_none()
+        {
+            return Vec::new();
+        }
+        let mut lit: Vec<usize> = self.indices.iter().map(|&at| at as usize).collect();
+        lit.sort_unstable();
+        lit.dedup();
+        lit
+    }
+
+    /// The keys of the entry to show with it, with their caps the query matched: the keys
+    /// with the most of those, the first when none matched. Removed keys are never shown.
+    pub fn keys<'e>(&mut self, entry: &'e Entry) -> Option<(&'e Keys, Vec<bool>)> {
+        let mut shown: Option<(&Keys, Vec<bool>, usize)> = None;
+        for keys in entry.active_keys() {
+            let lit = self.caps(keys);
+            let count = lit.iter().filter(|&&lit| lit).count();
+            if shown.as_ref().is_none_or(|(_, _, best)| count > *best) {
+                shown = Some((keys, lit, count));
+            }
+        }
+        shown.map(|(keys, lit, _)| (keys, lit))
+    }
+
+    /// For each key cap of `keys`, step after step, whether the query matched it: keys searched
+    /// for, a word naming the key, or every letter of the cap in a fuzzy match.
+    pub fn caps(&mut self, keys: &Keys) -> Vec<bool> {
+        let labels: Vec<&String> = keys.steps.iter().flatten().collect();
+        if keys.disabled {
+            return vec![false; labels.len()];
+        }
+        match &self.query {
+            Query::All => vec![false; labels.len()],
+            Query::Keys(query) => {
+                let found = keys
+                    .binding
+                    .as_ref()
+                    .is_some_and(|binding| query.is_subset(binding));
+                let wanted = names::key_labels(query);
+                labels
+                    .iter()
+                    .map(|label| found && wanted.contains(label))
+                    .collect()
+            }
+            Query::Text(_) => {
+                let spelled = self.spelled(&labels);
+                labels
+                    .iter()
+                    .zip(spelled)
+                    .map(|(label, spelled)| {
+                        spelled
+                            || self
+                                .words
+                                .iter()
+                                .any(|word| word.eq_ignore_ascii_case(label))
+                    })
+                    .collect()
+            }
+        }
+    }
+
+    /// For each label, whether a fuzzy match of the query over the labels, one after another,
+    /// takes every letter of it.
+    fn spelled(&mut self, labels: &[&String]) -> Vec<bool> {
+        let joined: String = labels.iter().map(|label| label.as_str()).collect();
+        self.indices.clear();
+        let haystack = Utf32Str::new(&joined, &mut self.buffer);
+        if self
+            .pattern
+            .indices(haystack, &mut self.matcher, &mut self.indices)
+            .is_none()
+        {
+            return vec![false; labels.len()];
+        }
+        let mut start = 0;
+        labels
+            .iter()
+            .map(|label| {
+                let end = start + label.chars().count();
+                let spelled =
+                    (start..end).all(|at| self.indices.iter().any(|&index| index as usize == at));
+                start = end;
+                spelled
+            })
+            .collect()
+    }
+}
+
+/// Lower case, a character for each character, so positions stay those of the original.
+fn lower(text: &str) -> Vec<char> {
+    text.chars()
+        .map(|c| c.to_lowercase().next().unwrap_or(c))
+        .collect()
+}
+
+fn find(haystack: &[char], needle: &[char]) -> Option<usize> {
+    if needle.is_empty() {
+        return None;
+    }
+    haystack
+        .windows(needle.len())
+        .position(|window| window == needle)
 }

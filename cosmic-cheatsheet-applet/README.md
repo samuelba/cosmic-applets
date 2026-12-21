@@ -17,7 +17,7 @@ a typo, or by its keys. Change, add and remove keys right there, with a question
 taken from another shortcut. The sheet follows changes made in COSMIC Settings as they happen.
 
 <p align="center">
-  <img src="docs/popup.png" width="720" alt="In the light theme, a search for the keys Super+Shift lists the shortcuts that use them as key caps. In the dark theme, Open a terminal is unfolded and its keys are being changed to Super+Q, which Close the window uses, with Cancel and Replace">
+  <img src="docs/popup.png" width="720" alt="In the light theme, a search for the keys Super+Shift lists the shortcuts that use them, with Super and Shift lit in their key caps. In the dark theme, a search for terminal lights up the word in Open a terminal, which is unfolded and its keys are being changed to Super+Q, which Close the window uses, with Cancel and Replace">
 </p>
 
 <p align="center">
@@ -96,7 +96,7 @@ applet is in more than one panel, one of them answers. When it is in none, a not
 | | |
 |---|---|
 | **Sheet** | Every shortcut COSMIC has, in the sections and with the names COSMIC Settings uses: Navigate, Move windows, Manage windows, Window tiling, System, Accessibility and Custom. Each row shows its keys as key caps, and a dot when you changed them. Sections can be hidden in the settings. |
-| **Search** | Type in the field at the top. A shortcut is found by its name, its section and what a command runs, with a typo or two (`trmnl` finds *Open a terminal*). Keys such as `Super+Shift` find every shortcut that uses them, and keys nothing uses say so: *Super+Ctrl+K is free.* `Win`, `Meta`, `Control` and `Esc` work too. |
+| **Search** | Type in the field at the top. A shortcut is found by its name, its section and what a command runs, with a typo or two (`trmnl` finds *Open a terminal*). Keys such as `Super+Shift` find every shortcut that uses them, and keys nothing uses say so: *Super+Ctrl+K is free.* `Win`, `Meta`, `Control` and `Esc` work too. What matched lights up in the accent colour: the letters of a name, and the key caps. A shortcut with several keys shows the ones that matched. |
 | **Change** | Click a shortcut, or press Enter on it, to see all its keys. The pencil changes keys, the minus removes them, **Add keys** adds more, **Reset** brings back COSMIC's. A removed default stays listed, faded, to bind again. When the keys belong to another shortcut, the sheet asks before it takes them. |
 | **Your commands** | **New shortcut…** at the end of Custom runs a command of your choice from keys of your choice, as COSMIC Settings' custom shortcuts do. **Delete** removes one again. |
 | **Notes** | Shortcuts of other apps, for the sheet only: an app, what the keys do, and the keys, such as `Ctrl+Shift+T`. Commas separate alternatives and spaces separate steps (`Ctrl+K Ctrl+S`). They are listed by app, below COSMIC's. |

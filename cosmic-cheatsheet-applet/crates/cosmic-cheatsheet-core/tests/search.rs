@@ -2,8 +2,8 @@
 
 mod common;
 
-use common::{entries, keys};
-use cosmic_cheatsheet_core::search::{self, Query, parse, parse_binding};
+use common::{entries, keys, named};
+use cosmic_cheatsheet_core::search::{self, Highlighter, Query, parse, parse_binding};
 use cosmic_cheatsheet_core::{Entry, Modifiers};
 
 fn names(entries: &[Entry], query: &str) -> Vec<String> {
@@ -127,4 +127,105 @@ fn nothing_matches_nonsense() {
 #[test]
 fn fuzzy_queries_fall_back_to_commands() {
     assert_eq!(names(&entries(), "krcptr"), ["Kirie Screenshot"]);
+}
+
+fn lit(highlighter: &mut Highlighter, entry: &Entry) -> String {
+    let lit = highlighter.name(entry);
+    entry
+        .name
+        .chars()
+        .enumerate()
+        .filter(|(at, _)| lit.contains(at))
+        .map(|(_, c)| c)
+        .collect()
+}
+
+#[test]
+fn names_light_up_where_they_hold_the_query() {
+    let entries = entries();
+    let terminal = named(&entries, "Open a terminal");
+    assert_eq!(Highlighter::new("TERM").name(terminal), [7, 8, 9, 10]);
+    assert_eq!(lit(&mut Highlighter::new("trmnl"), terminal), "trmnl");
+}
+
+#[test]
+fn names_stay_dark_when_the_query_is_elsewhere() {
+    let entries = entries();
+    let lock = named(&entries, "Lock the screen");
+    assert!(Highlighter::new("esc").name(lock).is_empty());
+    assert!(Highlighter::new("").name(lock).is_empty());
+    assert!(Highlighter::new("Super+Esc").name(lock).is_empty());
+}
+
+#[test]
+fn searched_keys_light_up_their_caps() {
+    let entries = entries();
+    let mut highlighter = Highlighter::new("super+shift");
+    let left = named(&entries, "Move window left");
+    assert_eq!(highlighter.caps(&left.keys[0]), [true, true, false]);
+    let close = named(&entries, "Close window");
+    assert!(
+        close
+            .keys
+            .iter()
+            .all(|keys| !highlighter.caps(keys).contains(&true))
+    );
+}
+
+#[test]
+fn words_of_the_query_light_up_their_caps() {
+    let entries = entries();
+    let lock = named(&entries, "Lock the screen");
+    assert_eq!(Highlighter::new("esc").caps(&lock.keys[0]), [false, true]);
+    assert_eq!(Highlighter::new("win").caps(&lock.keys[0]), [true, false]);
+    assert_eq!(Highlighter::new("lock").caps(&lock.keys[0]), [false, false]);
+}
+
+#[test]
+fn removed_keys_never_light_up() {
+    let entries = entries();
+    let maximize = named(&entries, "Maximize window");
+    let removed = maximize.keys.iter().find(|keys| keys.disabled).unwrap();
+    assert!(!Highlighter::new("Super").caps(removed).contains(&true));
+}
+
+#[test]
+fn caps_light_up_when_the_query_spells_them_out() {
+    let entries = entries();
+    let terminal = named(&entries, "Open a terminal");
+    let super_t = terminal
+        .keys
+        .iter()
+        .find(|keys| keys.steps == [vec!["Super".to_owned(), "T".to_owned()]])
+        .unwrap();
+    assert_eq!(Highlighter::new("supert").caps(super_t), [true, true]);
+    assert_eq!(Highlighter::new("supet").caps(super_t), [false, true]);
+    let lock = named(&entries, "Lock the screen");
+    assert_eq!(
+        Highlighter::new("superesc").caps(&lock.keys[0]),
+        [true, true]
+    );
+    assert_eq!(
+        Highlighter::new("supert").caps(&lock.keys[0]),
+        [false, false]
+    );
+}
+
+#[test]
+fn rows_show_the_keys_that_matched() {
+    let entries = entries();
+    let terminal = named(&entries, "Open a terminal");
+    let steps = |shown: Option<(&cosmic_cheatsheet_core::Keys, Vec<bool>)>| {
+        shown.map(|(keys, lit)| (keys.steps.concat(), lit))
+    };
+    let super_y = Some((vec!["Super".to_owned(), "Y".to_owned()], vec![true, true]));
+    assert_eq!(steps(Highlighter::new("supery").keys(terminal)), super_y);
+    assert_eq!(steps(Highlighter::new("Super+Y").keys(terminal)), super_y);
+    assert_eq!(
+        steps(Highlighter::new("terminal").keys(terminal)),
+        Some((vec!["Super".to_owned(), "T".to_owned()], vec![false, false]))
+    );
+    let maximize = named(&entries, "Maximize window");
+    let shown = Highlighter::new("Super").keys(maximize);
+    assert!(shown.is_none_or(|(keys, _)| !keys.disabled));
 }
