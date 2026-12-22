@@ -5,8 +5,7 @@
 
 ### Features
 
-* **command:** let a command hide its outcome ([dd3f3e0](https://github.com/samuelba/cosmic-applets/commit/dd3f3e0ca31c63e8f84e32df63115b2118ffa29b))
-* **command:** let a command hide its outcome ([d4ad566](https://github.com/samuelba/cosmic-applets/commit/d4ad5669717b74fdaefd102749d350dc8ab61789))
+* **command:** let a command hide its outcome (@samuelba) ([d4ad566](https://github.com/samuelba/cosmic-applets/commit/d4ad5669717b74fdaefd102749d350dc8ab61789))
 
 ## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-command-applet-v0.1.2...cosmic-command-applet-v0.2.0) (2026-12-21)
 
