@@ -1262,7 +1262,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-container-applet"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "cosmic-applet-notice",
  "cosmic-applet-terminal",
@@ -1285,7 +1285,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-container-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "jiff 1.1.1",
  "serde",
@@ -1295,7 +1295,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-container-engine"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "bytes",
  "cosmic-container-core",
