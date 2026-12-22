@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/samuelba/cosmic-applets/compare/cosmic-container-applet-v0.1.1...cosmic-container-applet-v0.2.0) (2026-12-22)
+
+
+### Features
+
+* **command:** add the command applet ([f643c11](https://github.com/samuelba/cosmic-applets/commit/f643c1111a10cb407de1ee941844d6a470094e81))
+
 ## [0.1.1](https://github.com/samuelba/cosmic-applets/compare/cosmic-container-applet-v0.1.0...cosmic-container-applet-v0.1.1) (2026-12-20)
 
 
