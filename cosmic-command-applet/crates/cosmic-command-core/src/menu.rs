@@ -64,6 +64,8 @@ pub struct Command {
     /// Seconds after which it is stopped.
     pub timeout: Option<u64>,
     pub notify: Notify,
+    /// When its row tells how it went.
+    pub outcome: ShowOutcome,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -75,6 +77,27 @@ pub enum Notify {
     /// When it fails or works.
     Always,
     Never,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ShowOutcome {
+    /// When it fails or works.
+    #[default]
+    Always,
+    /// When it fails.
+    Error,
+    Never,
+}
+
+impl ShowOutcome {
+    pub fn shows(self, ok: bool) -> bool {
+        match self {
+            Self::Always => true,
+            Self::Error => !ok,
+            Self::Never => false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -410,6 +433,13 @@ pub fn slug(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_outcome_is_shown_as_asked() {
+        assert!(ShowOutcome::Always.shows(true) && ShowOutcome::Always.shows(false));
+        assert!(!ShowOutcome::Error.shows(true) && ShowOutcome::Error.shows(false));
+        assert!(!ShowOutcome::Never.shows(true) && !ShowOutcome::Never.shows(false));
+    }
 
     #[test]
     fn icons_are_files_or_names() {

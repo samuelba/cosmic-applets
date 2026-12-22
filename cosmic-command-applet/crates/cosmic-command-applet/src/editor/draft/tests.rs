@@ -190,12 +190,14 @@ fn command_fields() {
     draft.change(Change::Hold(true));
     draft.change(Change::Confirm(true));
     draft.change(Change::Notify(Notify::Always));
+    draft.change(Change::Outcome(ShowOutcome::Never));
     draft.change(Change::Text(Text::Cwd, "~/src".into()));
     draft.change(Change::Text(Text::Shell, "bash -ic".into()));
     draft.change(Change::Text(Text::Timeout, "1a5".into()));
     let made = command(&draft).clone();
     assert!(made.terminal && made.hold && made.confirm);
     assert_eq!(made.notify, Notify::Always);
+    assert_eq!(made.outcome, ShowOutcome::Never);
     assert_eq!(made.cwd.as_deref(), Some("~/src"));
     assert_eq!(made.shell.as_deref(), Some("bash -ic"));
     assert_eq!(made.timeout, Some(15));

@@ -11,7 +11,8 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 use crate::menu::{
-    Command, DEFAULT_EVERY, Icon, Item, Kind, Live, Menu, Notify, Open, Tint, Toggle, ToggleState,
+    Command, DEFAULT_EVERY, Icon, Item, Kind, Live, Menu, Notify, Open, ShowOutcome, Tint, Toggle,
+    ToggleState,
 };
 
 /// The folder under the config folder, and the file in it.
@@ -95,6 +96,8 @@ struct RawItem {
     timeout: Option<u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     notify: Option<Notify>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    outcome: Option<ShowOutcome>,
     #[serde(default, skip_serializing_if = "is_false")]
     inline: bool,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -280,6 +283,7 @@ impl Checker<'_> {
                 ("confirm", raw.confirm),
                 ("timeout", raw.timeout.is_some()),
                 ("notify", raw.notify.is_some()),
+                ("outcome", raw.outcome.is_some()),
             ];
             for (key, given) in only_commands {
                 if given {
@@ -314,6 +318,7 @@ impl Checker<'_> {
                 confirm: raw.confirm,
                 timeout: raw.timeout,
                 notify: raw.notify.unwrap_or_default(),
+                outcome: raw.outcome.unwrap_or_default(),
             })
         } else if let Some(open) = raw.open {
             self.extra(path, &open.extra, "open.");
@@ -471,6 +476,7 @@ fn raw_item(item: &Item) -> RawItem {
             raw.confirm = command.confirm;
             raw.timeout = command.timeout;
             raw.notify = (command.notify != Notify::default()).then_some(command.notify);
+            raw.outcome = (command.outcome != ShowOutcome::default()).then_some(command.outcome);
         }
         Kind::Open(open) => {
             let mut target = RawOpen::default();
@@ -632,6 +638,7 @@ label = "Reboot"
 run = "systemctl reboot"
 confirm = true
 tint = "destructive"
+outcome = "never"
 
 [[item]]
 separator = true
@@ -661,6 +668,11 @@ live = { command = "nmcli -t -f NAME c show --active | head -1" }
         assert!(system[1].is_separator());
         assert_eq!(system[2].tint, Some(Tint::Destructive));
         assert_eq!(system[2].id, "system/reboot");
+        let Kind::Command(reboot) = &system[2].kind else {
+            panic!("not a command");
+        };
+        assert_eq!(reboot.outcome, ShowOutcome::Never);
+        assert_eq!(update.outcome, ShowOutcome::Always);
         assert!(menu.items[2].label.is_empty());
         let Kind::Toggle(vpn) = &menu.items[3].kind else {
             panic!("not a toggle");
@@ -825,7 +837,8 @@ live = { command = "nmcli -t -f NAME c show --active | head -1" }
             "colour = 1\n[[item]]\nlabel = \"A\"\nopen = { copy = \"t\", x = 1 }\nterminal = true\ninline = true\ncolour = 2\nlive = { command = \"date\", y = 2 }\n\
              [[item]]\nlabel = \"T\"\ntoggle = { on = \"a\", off = \"b\", every = 3 }\n\
              [[item]]\nlabel = \"S\"\nitems = []\nlive = { command = \"x\" }\n\
-             [[item]]\nlabel = \"H\"\nrun = \"x\"\nhold = true\n",
+             [[item]]\nlabel = \"H\"\nrun = \"x\"\nhold = true\n\
+             [[item]]\nlabel = \"O\"\nopen = { copy = \"t\" }\noutcome = \"never\"\n",
         )
         .unwrap();
         let warnings = loaded.warnings.join("\n");
@@ -839,6 +852,7 @@ live = { command = "nmcli -t -f NAME c show --active | head -1" }
             "T: “every” is only for toggles with a check",
             "S: “live” is not for separators and submenus",
             "H: “hold” is only for commands that run in a terminal",
+            "O: “outcome” is only for commands",
         ] {
             assert!(warnings.contains(expected), "{expected} in {warnings}");
         }

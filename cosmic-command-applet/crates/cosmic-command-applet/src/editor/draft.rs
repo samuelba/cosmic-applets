@@ -5,7 +5,9 @@ use cosmic_command_core::ToggleState;
 use cosmic_command_core::file;
 use cosmic_command_core::menu::DEFAULT_EVERY;
 use cosmic_command_core::tree::{self, Path};
-use cosmic_command_core::{Command, Icon, Item, Kind, Live, Menu, Notify, Open, Tint, Toggle};
+use cosmic_command_core::{
+    Command, Icon, Item, Kind, Live, Menu, Notify, Open, ShowOutcome, Tint, Toggle,
+};
 
 /// How many steps can be undone.
 const UNDO_KEPT: usize = 100;
@@ -154,6 +156,7 @@ pub enum Change {
     Icon(Option<Icon>),
     Tint(Option<Tint>),
     Notify(Notify),
+    Outcome(ShowOutcome),
     Terminal(bool),
     Hold(bool),
     Confirm(bool),
@@ -463,12 +466,17 @@ impl Draft {
                     };
                 }
             }
-            Change::Notify(_) | Change::Terminal(_) | Change::Hold(_) | Change::Confirm(_) => {
+            Change::Notify(_)
+            | Change::Outcome(_)
+            | Change::Terminal(_)
+            | Change::Hold(_)
+            | Change::Confirm(_) => {
                 let Kind::Command(command) = &mut item.kind else {
                     return;
                 };
                 match change {
                     Change::Notify(notify) => command.notify = notify,
+                    Change::Outcome(outcome) => command.outcome = outcome,
                     Change::Terminal(on) => {
                         command.terminal = on;
                         command.hold &= on;
