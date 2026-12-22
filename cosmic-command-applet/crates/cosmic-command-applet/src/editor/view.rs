@@ -7,7 +7,9 @@ use cosmic::Element;
 use cosmic::iced::{Alignment, Background, Color, Length};
 use cosmic::widget::{self, button, divider, icon, settings, space, text};
 use cosmic_command_core::tree::Path;
-use cosmic_command_core::{Command, Item, Kind, Notify, Open, Tint, Toggle, ToggleState};
+use cosmic_command_core::{
+    Command, Item, Kind, Notify, Open, ShowOutcome, Tint, Toggle, ToggleState,
+};
 
 use super::draft::{Change, Choice, Text, seconds_text};
 use super::picker::{self, Picking};
@@ -30,6 +32,8 @@ const KINDS: [&str; 8] = [
 const TINTS: [&str; 5] = ["The theme's", "Accent", "Success", "Warning", "Destructive"];
 const NOTIFY: [&str; 3] = ["When it fails", "When it ends", "Never"];
 const NOTIFIES: [Notify; 3] = [Notify::Error, Notify::Always, Notify::Never];
+const OUTCOME: [&str; 3] = ["Always", "When it fails", "Never"];
+const OUTCOMES: [ShowOutcome; 3] = [ShowOutcome::Always, ShowOutcome::Error, ShowOutcome::Never];
 /// How far each level of the tree sits in.
 const INDENT: f32 = 20.0;
 const TREE_WIDTH: f32 = 320.0;
@@ -598,6 +602,7 @@ fn command_section(command: &Command) -> El<'_> {
         ));
     }
     let notify_index = NOTIFIES.iter().position(|each| *each == command.notify);
+    let outcome_index = OUTCOMES.iter().position(|each| *each == command.outcome);
     section
         .add(toggler(
             "Ask before it runs",
@@ -608,6 +613,12 @@ fn command_section(command: &Command) -> El<'_> {
             "Notify",
             widget::dropdown(&NOTIFY[..], notify_index, |index| {
                 Message::Change(Change::Notify(NOTIFIES[index]))
+            }),
+        ))
+        .add(settings::item(
+            "Show how it went",
+            widget::dropdown(&OUTCOME[..], outcome_index, |index| {
+                Message::Change(Change::Outcome(OUTCOMES[index]))
             }),
         ))
         .into()

@@ -10,5 +10,7 @@ pub mod toggles;
 pub mod tree;
 
 pub use file::{FileError, Loaded};
-pub use menu::{Command, Icon, Item, Kind, Live, Menu, Notify, Open, Tint, Toggle, ToggleState};
+pub use menu::{
+    Command, Icon, Item, Kind, Live, Menu, Notify, Open, ShowOutcome, Tint, Toggle, ToggleState,
+};
 pub use run::{Outcome, Run};

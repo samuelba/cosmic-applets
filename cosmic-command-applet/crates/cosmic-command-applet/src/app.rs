@@ -17,7 +17,8 @@ use cosmic_applet_update::{Applet, InstallKind, Release, UpdateError};
 use cosmic_command_core::filter::{self, Hit};
 use cosmic_command_core::menu::CHECK_TIMEOUT;
 use cosmic_command_core::{
-    Item, Kind, Menu, Notify, Open, Outcome, Run, ToggleState, file, history, toggles, tree,
+    Item, Kind, Menu, Notify, Open, Outcome, Run, ShowOutcome, ToggleState, file, history, toggles,
+    tree,
 };
 use cosmic_command_runner::{Job, Programs, Runner, terminal};
 use semver::Version;
@@ -577,7 +578,7 @@ impl App {
             Err(problem) => {
                 let run = not_started(item, problem);
                 self.record(&run);
-                self.ended(&run, command.notify);
+                self.ended(&run, command.notify, command.outcome);
                 Task::none()
             }
         }
@@ -639,32 +640,38 @@ impl App {
         if !current && result.outcome == Outcome::Cancelled {
             return;
         }
-        let notify = match self.menu.find(id).map(|item| &item.kind) {
-            Some(Kind::Command(command)) => command.notify,
-            _ => Notify::Error,
+        let (notify, outcome) = match self.menu.find(id).map(|item| &item.kind) {
+            Some(Kind::Command(command)) => (command.notify, command.outcome),
+            _ => (Notify::Error, ShowOutcome::default()),
         };
-        self.ended(result, notify);
+        self.ended(result, notify, outcome);
     }
 
     /// Tells how a run went: in the popup when it is open, else by a notification too.
-    fn ended(&mut self, run: &Run, notify_policy: Notify) {
+    fn ended(&mut self, run: &Run, notify_policy: Notify, outcome: ShowOutcome) {
         let ok = run.outcome.is_ok();
-        if run.outcome == Outcome::Cancelled && self.is_open() {
+        let cancelled_here = run.outcome == Outcome::Cancelled && self.is_open();
+        let shown = outcome.shows(ok) && !cancelled_here;
+        if !shown {
             self.notes.remove(&run.item_id);
+        }
+        if cancelled_here {
             return;
         }
-        self.notes.insert(
-            run.item_id.clone(),
-            Note {
-                text: run.summary(),
-                problem: !ok,
-                run: run.has_output().then(|| Box::new(run.clone())),
-            },
-        );
+        if shown {
+            self.notes.insert(
+                run.item_id.clone(),
+                Note {
+                    text: run.summary(),
+                    problem: !ok,
+                    run: run.has_output().then(|| Box::new(run.clone())),
+                },
+            );
+        }
         if self.is_open() {
             return;
         }
-        if !ok {
+        if !ok && shown {
             self.failed_unseen = true;
         }
         if wants_notice(notify_policy, ok, self.config.notify_success) {
@@ -722,7 +729,7 @@ impl App {
         };
         if !result.outcome.is_ok() {
             self.toggles.insert(id.to_owned(), !on);
-            self.ended(result, Notify::Error);
+            self.ended(result, Notify::Error, ShowOutcome::default());
             return Task::none();
         }
         match &item.kind {

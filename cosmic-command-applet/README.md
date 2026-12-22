@@ -168,6 +168,7 @@ hold = true            # the terminal stays open afterwards
 label = "Reboot"
 run = "systemctl reboot"
 confirm = true         # asks first
+outcome = "never"      # its row does not say how it went: always (the default), error or never
 
 [[item]]
 label = "Bookmarks"
@@ -193,6 +194,7 @@ items = [
 | `terminal`, `hold` | commands | Run it in a terminal, and keep the terminal open afterwards |
 | `confirm` | commands | Ask before running it |
 | `notify` | commands | `error`, `always` or `never` |
+| `outcome` | commands | When its row says how it went: `always`, `error` or `never` |
 | `open` | open items | One of `url`, `path`, `app` (a desktop ID) or `copy` (text) |
 | `toggle` | toggles | `on` and `off` commands, an optional `check` command and how often it runs (`every`, in seconds, 30 by default) |
 | `live` | every item | A `command` whose first line of output stands next to the label, and `every` |

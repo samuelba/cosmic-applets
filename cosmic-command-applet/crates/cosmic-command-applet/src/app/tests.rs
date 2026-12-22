@@ -242,6 +242,41 @@ fn a_failure_while_closed_marks_the_panel_and_stays() {
 }
 
 #[test]
+fn commands_show_their_outcome_as_asked() {
+    let mut app = app();
+    let mut menu = Menu {
+        items: vec![
+            command("Quiet", |c| c.outcome = ShowOutcome::Never),
+            command("Errors", |c| c.outcome = ShowOutcome::Error),
+        ],
+    };
+    menu.assign_ids();
+    app.set_menu(menu, Vec::new());
+    for (id, outcome) in [
+        ("quiet", Outcome::Exited(1)),
+        ("errors", Outcome::Exited(0)),
+    ] {
+        let _ = app.update(Message::Activate(id.into()));
+        let number = app.running[id].run;
+        let _ = app.update(Message::Done(id.into(), number, Box::new(run(id, outcome))));
+    }
+    assert!(app.notes.is_empty());
+    assert_eq!(
+        app.look(),
+        Look::Idle,
+        "a hidden failure does not mark the panel"
+    );
+    let _ = app.update(Message::Activate("errors".into()));
+    let number = app.running["errors"].run;
+    let _ = app.update(Message::Done(
+        "errors".into(),
+        number,
+        Box::new(run("errors", Outcome::Exited(1))),
+    ));
+    assert!(app.notes["errors"].problem);
+}
+
+#[test]
 fn an_older_run_does_not_end_a_newer_one() {
     let mut app = app();
     open(&mut app);
